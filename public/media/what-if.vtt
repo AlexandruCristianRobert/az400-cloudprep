@@ -1,0 +1,84 @@
+WEBVTT
+
+00:00:00.320 --> 00:00:04.787
+A pull request updates a Bicep file
+for a production resource group.
+
+00:00:04.987 --> 00:00:08.216
+The reviewer wants to know which
+live resources would change.
+
+00:00:08.416 --> 00:00:12.861
+Compiling the file can catch mistakes,
+but it can't answer that question.
+
+00:00:13.281 --> 00:00:16.959
+In the Azure CLI, run the
+group-level what-if command.
+
+00:00:17.159 --> 00:00:20.708
+Specify the target resource
+group and the Bicep file.
+
+00:00:20.908 --> 00:00:25.055
+Use the intended parameters so the
+preview matches the planned release.
+
+00:00:25.255 --> 00:00:29.337
+Azure Resource Manager predicts
+changes without applying them.
+
+00:00:29.757 --> 00:00:32.837
+Imagine the output predicts
+a new storage account.
+
+00:00:33.037 --> 00:00:36.608
+It also shows a change to an
+existing virtual network.
+
+00:00:36.808 --> 00:00:41.317
+If the request was only for storage,
+investigate that network change.
+
+00:00:41.517 --> 00:00:45.152
+Compare the proposed values
+with the current configuration.
+
+00:00:45.572 --> 00:00:49.612
+By default, provider validation
+checks deployment permissions.
+
+00:00:49.812 --> 00:00:53.404
+A pull request identity
+might only have read access.
+
+00:00:53.604 --> 00:00:58.924
+With a recent Azure CLI, provider no
+RBAC can preview with read access.
+
+00:00:59.124 --> 00:01:01.735
+It still performs resource provider checks.
+
+00:01:02.155 --> 00:01:06.664
+That read-only preview succeeds.
+Does this prove the release can deploy?
+
+00:01:08.564 --> 00:01:12.348
+No. It hasn't checked the deployment
+identity's write permissions.
+
+00:01:12.768 --> 00:01:17.683
+Run full provider validation with the
+deployment identity before release.
+
+00:01:17.883 --> 00:01:22.029
+Read the diagnostics for resources
+that could not be evaluated.
+
+00:01:22.229 --> 00:01:25.736
+An empty change list can
+hide incomplete analysis.
+
+00:01:25.936 --> 00:01:30.168
+Review the evidence, then authorize
+the actual deployment separately.

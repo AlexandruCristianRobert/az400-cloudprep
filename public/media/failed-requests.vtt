@@ -1,0 +1,77 @@
+WEBVTT
+
+00:00:00.320 --> 00:00:05.149
+You deployed a change at ten fifteen.
+Customers report checkout failures.
+
+00:00:05.349 --> 00:00:09.176
+How do you see when failed requests
+increased during the last hour?
+
+00:00:09.376 --> 00:00:14.227
+Let's build a query in the Log Analytics
+workspace for Application Insights.
+
+00:00:14.647 --> 00:00:19.071
+The AppRequests table describes
+incoming application requests.
+
+00:00:19.271 --> 00:00:23.887
+Filter TimeGenerated to the past
+hour using the ago function.
+
+00:00:24.087 --> 00:00:28.596
+In the workspace schema, this column
+records when request processing began.
+
+00:00:29.016 --> 00:00:31.605
+Now keep rows where Success equals false.
+
+00:00:31.805 --> 00:00:34.352
+That gives you individual failure records.
+
+00:00:34.552 --> 00:00:37.952
+To see a trend, you need to
+group these records by time.
+
+00:00:38.372 --> 00:00:42.647
+Use summarize, grouping by the
+bin function on TimeGenerated.
+
+00:00:42.847 --> 00:00:47.335
+With five-minute bins, ten seventeen
+falls into the ten fifteen bucket.
+
+00:00:47.535 --> 00:00:52.492
+Sum ItemCount to include how many
+requests each sampled row represents.
+
+00:00:52.692 --> 00:00:55.836
+A plain count would tell you
+how many rows were stored.
+
+00:00:56.256 --> 00:00:59.464
+Add render timechart to
+draw the result in Logs.
+
+00:00:59.664 --> 00:01:03.896
+In this example, the spike starts in
+the first bucket after deployment.
+
+00:01:04.096 --> 00:01:08.200
+This gives you a window to investigate.
+It doesn't prove the cause.
+
+00:01:08.620 --> 00:01:12.852
+One last check. Does a higher failure
+count mean a higher failure rate?
+
+00:01:14.752 --> 00:01:16.829
+No. Traffic might have doubled.
+
+00:01:17.029 --> 00:01:19.704
+For a rate, keep successful requests too.
+
+00:01:19.904 --> 00:01:23.624
+Divide failures by all requests
+in the same time bucket.

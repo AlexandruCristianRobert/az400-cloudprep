@@ -1,0 +1,2132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Scanning Practice Lab</title>
+<style>
+:root{
+  --bg:#f6f8fc; --panel:#ffffff; --text:#15213a; --muted:#5d6678; --line:#e1e5ec;
+  --accent:#365df4; --accent-soft:#edf1ff; --ok:#127a3c; --ok-soft:#e5f5eb; --bad:#b42318; --bad-soft:#fdecea;
+  --warn:#a35200; --warn-soft:#fdf1e3;
+  --code-bg:#0f1720; --code-text:#d6dde8;
+  --k:#7cc4ff; --s:#f2b880; --c:#7d8a9c; --d:#d7a6ff; --n:#9fe3a8; --t:#6fd6c9;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+    --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+    --warn:#f0b450; --warn-soft:#2b2112;
+    --code-bg:#0a0d12;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+  --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+  --warn:#f0b450; --warn-soft:#2b2112;
+  --code-bg:#0a0d12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code,pre,textarea{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:18px;margin:0 8px 4px}
+aside .sub{color:var(--muted);font-size:13px;margin:0 8px 14px}
+.progress{height:6px;background:var(--line);border-radius:4px;margin:0 8px 6px;overflow:hidden}
+.progress>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+.ptext{font-size:12px;color:var(--muted);margin:0 8px 14px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--text);
+  padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button:hover{background:var(--accent-soft)}
+nav button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav .num{flex:0 0 24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+nav button.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+nav .cnt{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400}
+nav .group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+.sidefoot{margin:18px 8px 0;display:grid;gap:10px;justify-items:start}
+.sidefoot a{font-size:13px;color:var(--accent)}
+.theme{font-size:13px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;cursor:pointer}
+main{padding:32px 40px 80px;max-width:980px;width:100%}
+.tag{display:inline-block;font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:20px;margin-bottom:8px}
+h2{font-size:28px;margin:0 0 8px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:8px 0}
+.lead{color:var(--muted);font-size:17px}
+:not(pre)>code{background:var(--accent-soft);padding:1px 6px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+.codewrap{position:relative;margin:12px 0}
+pre{background:var(--code-bg);color:var(--code-text);padding:16px 18px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.55;margin:0}
+.file{font-size:12px;color:var(--muted);margin:12px 0 -6px;font-family:Consolas,monospace}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;background:#ffffff1a;color:#cfd8e3;border:0;border-radius:6px;padding:4px 9px;cursor:pointer}
+.copy:hover{background:#ffffff33}
+.tk{color:var(--k)} .ts{color:var(--s)} .tc{color:var(--c);font-style:italic} .td{color:var(--d)} .tn{color:var(--n)} .tt{color:var(--t)}
+.tdash{color:var(--c)}
+ul.tips,ol.tips{padding-left:20px} .tips li{margin:4px 0}
+table.ref{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+table.ref th,table.ref td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.ref th{background:var(--accent-soft);font-weight:600}
+.tablewrap{overflow-x:auto}
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15px}
+.note.exam{border-left-color:var(--warn);background:var(--warn-soft)}
+.exercise{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.exercise h3{margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exercise h3 .kind{font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 10px}
+.exercise h3 .badge{font-size:12px;background:var(--ok);color:#fff;border-radius:20px;padding:2px 10px;display:none}
+.exercise.solved h3 .badge{display:inline-block}
+.exercise.solved{border-color:var(--ok)}
+textarea{width:100%;min-height:220px;background:var(--code-bg);color:var(--code-text);border:1px solid var(--line);border-radius:10px;
+  padding:14px;font-size:14px;line-height:1.55;resize:vertical;tab-size:2;outline:none;white-space:pre;overflow:auto}
+textarea.short{min-height:120px;white-space:pre-wrap}
+textarea:focus{border-color:var(--accent)}
+.edhelp{font-size:12px;color:var(--muted);margin:4px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.small{padding:2px 9px;font-size:13px}
+.results{list-style:none;padding:0;margin:10px 0}
+.results li{padding:6px 12px;border-radius:7px;margin:4px 0;font-size:14px}
+.results li.pass{background:var(--ok-soft);color:var(--ok)}
+.results li.fail{background:var(--bad-soft);color:var(--bad)}
+.results li .sub{display:block;font-size:13px;margin:2px 0 0 18px;opacity:.9}
+.hint{display:none;background:var(--accent-soft);padding:10px 14px;border-radius:8px;font-size:15px;margin:8px 0}
+.why{display:none;border-left:3px solid var(--ok);background:var(--ok-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:15px}
+.solution{display:none;margin:10px 0}
+.solution .solhead{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+/* choice */
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin-top:5px;flex:0 0 auto}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* order */
+.order{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.order li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.order li .pos{flex:0 0 24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:600}
+.order li .txt{flex:1}
+.order li .mv{display:flex;gap:4px}
+.order li.right{border-color:var(--ok);background:var(--ok-soft)}
+.order li.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* match */
+.match{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.match td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+.match td:first-child{width:58%}
+.match select{width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px}
+.match tr.right td{background:var(--ok-soft)}
+.match tr.wrong td{background:var(--bad-soft)}
+/* fill */
+.fill{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0;line-height:2.3}
+.fill.mono{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre-wrap;line-height:2.2}
+.fill input{font:inherit;font-size:14px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);min-width:90px}
+.fill input.right{border-color:var(--ok);background:var(--ok-soft)}
+.fill input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* lines */
+.lines{background:var(--code-bg);border-radius:10px;padding:8px 0;margin:12px 0;overflow:auto}
+.lines .ln{display:flex;gap:12px;padding:2px 14px;cursor:pointer;color:var(--code-text);font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre;border-left:3px solid transparent}
+.lines .ln:hover{background:#ffffff12}
+.lines .ln .no{color:var(--c);user-select:none;min-width:20px;text-align:right}
+.lines .ln.sel{background:#f2b88026;border-left-color:var(--s)}
+.lines .ln.right{background:#4cc27a2e;border-left-color:var(--n)}
+.lines .ln.wrong{background:#ff7b7230;border-left-color:#ff7b72}
+.lines.prose .ln{font-family:inherit;white-space:normal}
+.navfoot{display:flex;justify-content:space-between;margin-top:30px}
+.menu{display:none}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;inset:0 30% 0 0;z-index:5;transform:translateX(-105%);transition:transform .2s;height:100vh}
+  aside.open{transform:none;box-shadow:0 0 40px #0006}
+  main{padding:16px 16px 60px}
+  .menu{display:inline-block;margin-bottom:12px}
+  h2{font-size:23px}
+  .match td{display:block;width:100% !important;border:0;padding:4px 6px}
+  .match tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}
+}
+
+.lab-links{display:flex;align-items:center;justify-content:space-between;margin:0 8px 12px}
+.lab-links a{color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}
+.lab-links a:hover{text-decoration:underline}
+h2{line-height:1.28;letter-spacing:-.025em}
+main{min-width:0;overflow-wrap:anywhere}
+main input,main select{max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:820px){
+  aside:not(.open){visibility:hidden}
+  aside{width:min(330px,90%);height:100dvh}
+  .lab-links .menu{margin:0}
+  nav button,.btn,.theme{min-height:40px}
+  .btn.small{min-height:32px}
+  input,select,textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="lab-links">
+      <a href="../#/labs" target="_top">← All labs</a>
+      <button class="btn menu" id="hideMenu">Close</button>
+    </div>
+    <h1>Security Scanning Lab</h1>
+    <p class="sub">AZ-400 · 4.3 Security &amp; compliance scanning</p>
+    <div class="progress"><div id="bar"></div></div>
+    <p class="ptext" id="ptext"></p>
+    <nav id="nav"></nav>
+    <div class="sidefoot">
+      <button class="theme" id="themeBtn">Toggle theme</button>
+      <button class="theme" id="resetAllBtn">Reset progress</button>
+      <a href="../#/labs/azure-pipelines" target="_top">Open the Azure Pipelines Practice Lab</a>
+      <a href="../#/labs/bicep" target="_top">Open the Bicep Practice Lab</a>
+      <a href="../#/labs/flow-of-work" target="_top">Open the Flow of Work Practice Lab</a>
+    </div>
+  </aside>
+  <main>
+    <button class="btn menu" id="menuBtn" aria-controls="side" aria-expanded="false">☰ Modules</button>
+    <div id="content"></div>
+  </main>
+</div>
+
+<script>
+/* ===================================================================
+   MODULE DATA
+   Exercise types (all share: id, title, q, hint, why):
+     mc     options[], answer: index
+     multi  options[], answer: [indexes]           (select all that apply)
+     order  items[] in the CORRECT order (shown shuffled)
+     match  rows: [[left html, correct choice]], choices[]
+     fill   tpl with [[0]], [[1]]… blanks, blanks: [[accepted…]]  (first = shown in solution)
+     lines  code: [lines], answer: [line indexes]  (click the faulty lines)
+     text   lang: "yaml" | "text", starter, checks: [{l, t: api => bool}], solution
+            yaml → api is the YAML query api (h, item, count, first, src)
+            text → api is { src, lines }
+   =================================================================== */
+const MODULES = [
+/* ================================================================ 1 */
+{
+  group:"Strategy",
+  title:"Scanning strategy & shift-left",
+  tag:"code · secrets · dependencies · licences · containers",
+  intro:`A security scanning strategy answers two questions: <b>what</b> do we scan for, and <b>where</b> in the flow does each scan run? The exam expects you to know the four scan families named in the objective (<b>code, secret, dependency, licence</b>) plus <b>container image</b> scanning, and to place each one as early as it can usefully run ("shift left") while still re-scanning later, because new vulnerabilities are published every day.`,
+  sections:[
+    {h:"What each scan finds", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Scan</th><th>Finds</th><th>GitHub</th><th>Azure DevOps (Azure Repos)</th></tr>
+<tr><td><b>Code scanning</b> (SAST)</td><td>Vulnerable patterns in <i>your own</i> code: injection, path traversal, unsafe deserialization…</td><td>Code scanning with CodeQL (or third-party SARIF)</td><td>GHAzDO code scanning: <code>AdvancedSecurity-Codeql-*</code> tasks</td></tr>
+<tr><td><b>Secret scanning</b></td><td>Credentials, keys and tokens committed to the repo (whole history)</td><td>Secret scanning + push protection</td><td>GHAzDO secret scanning + push protection</td></tr>
+<tr><td><b>Dependency scanning</b> (SCA)</td><td>Known vulnerabilities (CVEs / advisories) in open-source packages, direct and transitive</td><td>Dependency graph, Dependabot alerts, dependency review</td><td>GHAzDO dependency scanning: <code>AdvancedSecurity-Dependency-Scanning@1</code></td></tr>
+<tr><td><b>Licence scanning</b></td><td>Open-source licences that conflict with your policy (e.g. strong copyleft in closed-source software)</td><td>Dependency review (<code>allow-licenses</code>), SBOM export</td><td>Third-party tools, SBOM generation</td></tr>
+<tr><td><b>Container image scanning</b></td><td>Vulnerable OS packages and libraries inside images</td><td>Scanner in the workflow (e.g. Trivy) → SARIF upload</td><td>Scanner in the pipeline; Defender for Cloud scans registries</td></tr>
+</table></div>`},
+    {h:"Where each scan runs", lang:"text", code:`IDE / pre-commit   linters, IDE security extensions             fastest feedback, optional
+git push           secret scanning PUSH PROTECTION              blocks the secret before it lands
+pull request       dependency review, CodeQL on the PR,         blocks new problems before merge
+                   status checks / build validation
+CI build           CodeQL, dependency scan, IaC scan,           build artifacts + SARIF results
+                   image build + image scan, SBOM
+registry           continuous image re-scanning (Defender)      new CVEs against old images
+runtime / cloud    Defender for Cloud posture, attack paths     what is actually exposed
+schedule           weekly CodeQL / repo re-scan                 new queries + new advisories`},
+    {h:"Two rules of thumb", p:`<b>Prevent early, detect continuously.</b> Gates at push and pull request stop new problems cheaply; scheduled and registry scans catch issues in code that has not changed but is now known to be vulnerable. And <b>block on new, track the backlog</b>: fail a pull request on <i>newly introduced</i> high/critical findings, and handle existing alerts through triage, not by blocking every merge.`}
+  ],
+  tip:`"Stop the secret before it ever reaches the repository" = <b>push protection</b>. "Stop a pull request from adding a vulnerable package" = <b>dependency review</b> (GitHub) or a dependency scanning task in a <b>build validation</b> pipeline (Azure DevOps). "Find vulnerabilities in code we wrote" = <b>CodeQL</b>. "Know which open-source components and licences we ship" = <b>SBOM / licence scanning</b>.`,
+  exercises:[
+    {id:"st1", type:"match", title:"Which scan catches it?",
+     q:`Match each finding to the type of scan that is designed to catch it.`,
+     choices:["Code scanning (SAST)","Secret scanning","Dependency scanning (SCA)","Licence scanning","Container image scanning"],
+     rows:[
+       ["User input concatenated into a SQL query in a controller you wrote","Code scanning (SAST)"],
+       ["An Azure Storage account key committed in <code>appsettings.json</code> two years ago","Secret scanning"],
+       ["A vulnerable version of a logging library pulled in as a <i>transitive</i> npm dependency","Dependency scanning (SCA)"],
+       ["A new package is AGPL-3.0 licensed, but your product is closed-source SaaS","Licence scanning"],
+       ["The base image of your Dockerfile ships an unpatched OpenSSL package","Container image scanning"]
+     ],
+     hint:`Ask: is the problem in <i>our</i> code, in a <i>credential</i>, in a <i>package version</i>, in a package's <i>legal terms</i>, or in an <i>image layer</i>?`,
+     why:`SAST analyses the code you wrote; secret scanning looks for credentials across the full history; SCA compares package versions (including transitive ones) with advisory databases; licence scanning checks package licences against policy; image scanning inspects the OS packages and libraries inside image layers.`},
+    {id:"st2", type:"order", title:"Shift left: order the checkpoints",
+     q:`Put these security checkpoints in the order a change meets them, from the developer's machine to production.`,
+     items:[
+       "IDE extensions and pre-commit checks on the developer's machine",
+       "Push protection blocks a commit that contains a secret",
+       "Pull request: dependency review and CodeQL results as required checks",
+       "CI build: build and scan the container image, generate an SBOM",
+       "Registry: stored images are re-scanned as new CVEs are published",
+       "Runtime: Defender for Cloud shows exposure and attack paths"
+     ],
+     hint:`Follow the code: local → push → PR → build → registry → running workload.`,
+     why:`Each layer catches what earlier layers could not: push protection works at push time, PR checks gate the merge, the build produces artefacts (images, SBOMs) to scan, the registry is re-scanned because CVEs appear after the build, and runtime context tells you what is actually exposed.`},
+    {id:"st3", type:"mc", title:"Cheapest place to stop a secret",
+     q:`A developer is about to push a commit that contains a GitHub personal access token. Where is the <b>cheapest and safest</b> place to stop it?`,
+     options:[
+       "In a nightly pipeline that scans the main branch",
+       "With push protection, which rejects the push before the secret reaches the remote repository",
+       "With a Dependabot alert after the push",
+       "In the pull request, by asking reviewers to look for secrets"
+     ], answer:1,
+     hint:`Once the secret is in the remote repository it is exposed and must be rotated.`,
+     why:`Push protection rejects the push, so the secret never reaches the shared repository and nothing has to be revoked. Anything later (PR review, nightly scan) means the secret is already exposed and must be treated as compromised. Dependabot has nothing to do with secrets.`},
+    {id:"st4", type:"multi", title:"What belongs in the PR gate?",
+     q:`You are designing the checks that must pass before a pull request can merge into <code>main</code>. Which are good fits? <i>Select all that apply.</i>`,
+     options:[
+       "Dependency review that fails on newly added packages with high or critical vulnerabilities",
+       "CodeQL analysis of the pull request, with results shown as annotations",
+       "A status check that blocks <b>new</b> high and critical alerts introduced by the PR",
+       "Rotating every production secret on each pull request",
+       "Blocking every PR until the whole repository has zero open alerts of any severity"
+     ], answer:[0,1,2],
+     hint:`Gate on what the PR <i>changes</i>. Don't make every PR pay for the existing backlog.`,
+     why:`PR gates should evaluate what the change introduces: new vulnerable dependencies, new code findings, new high/critical alerts. Rotating secrets per PR is nonsense, and blocking on the entire backlog stalls delivery; the backlog is handled by triage, security campaigns and remediation work.`},
+    {id:"st5", type:"mc", title:"Why scan unchanged code?",
+     q:`Code scanning already runs on every pull request. Why do default setups also run on a <b>weekly schedule</b>?`,
+     options:[
+       "Because pull request scans don't produce alerts",
+       "Because new queries and newly disclosed vulnerabilities can reveal problems in code that hasn't changed",
+       "Because GitHub deletes alerts after seven days",
+       "Because scheduled scans are free and PR scans are billed"
+     ], answer:1,
+     hint:`The code stays the same; what changes over time?`,
+     why:`The analysis rules and the advisory data keep improving. A scheduled scan of the default branch picks up findings from new or improved queries and newly published vulnerabilities, even when nobody has touched the code.`}
+  ]
+},
+/* ================================================================ 2 */
+{
+  group:"GitHub Advanced Security",
+  title:"GHAS products on GitHub",
+  tag:"Secret Protection · Code Security · what's free",
+  intro:`Since April 2025, GitHub Advanced Security is sold as two separate products: <b>GitHub Secret Protection</b> and <b>GitHub Code Security</b>. Organisations on <b>GitHub Team</b> or <b>GitHub Enterprise</b> can buy either or both, per active committer. Many features are free on <b>public</b> repositories, and Dependabot alerts and the dependency graph are available on every plan.`,
+  sections:[
+    {h:"Who gets what", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Product</th><th>Main features</th><th>Free on public repos?</th></tr>
+<tr><td><b>GitHub Secret Protection</b></td><td>Secret scanning, push protection, AI-detected (Copilot) secrets, custom patterns, delegated bypass for push protection, delegated alert dismissal, security campaigns, security overview</td><td>Secret scanning and push protection: yes</td></tr>
+<tr><td><b>GitHub Code Security</b></td><td>Code scanning (CodeQL and third-party SARIF), CodeQL CLI, Copilot Autofix, dependency review, custom auto-triage rules for Dependabot, security campaigns, security overview</td><td>Code scanning, CodeQL CLI, Copilot Autofix: yes</td></tr>
+<tr><td><b>Every plan</b></td><td>Dependency graph, Dependabot alerts, Dependabot security and version updates</td><td>n/a</td></tr>
+</table></div>
+<p>For <b>private and internal</b> repositories, you need the matching product before you can turn the feature on.</p>`},
+    {h:"Enabling at scale", p:`You can turn features on per repository (repository <b>Settings</b> → <b>Advanced Security</b>), but in an organisation you normally use <b>security configurations</b>: a named set of enablement settings (for example the <i>GitHub-recommended</i> configuration or your own custom one) that you apply to many repositories at once and can set as the default for new repositories. <b>Security overview</b> then shows coverage and alert counts across the organisation.`}
+  ],
+  tip:`Product names matter. The old single "GitHub Advanced Security" licence is now <b>Secret Protection</b> (everything about secrets) plus <b>Code Security</b> (code scanning, dependency review, Autofix). Dependabot alerts don't need either product.`,
+  exercises:[
+    {id:"gh1", type:"match", title:"Which product includes it?",
+     q:`For a <b>private</b> repository in an organisation on GitHub Team, match each feature to what you need.`,
+     choices:["GitHub Secret Protection","GitHub Code Security","Included in every plan"],
+     rows:[
+       ["Push protection","GitHub Secret Protection"],
+       ["Custom secret patterns","GitHub Secret Protection"],
+       ["Code scanning with CodeQL","GitHub Code Security"],
+       ["Dependency review on pull requests","GitHub Code Security"],
+       ["Copilot Autofix for code scanning alerts","GitHub Code Security"],
+       ["Dependabot alerts","Included in every plan"]
+     ],
+     hint:`Anything about secrets → Secret Protection. Code analysis and PR dependency checks → Code Security. Dependabot alerts are universal.`,
+     why:`Secret Protection bundles secret scanning, push protection, custom patterns and delegated bypass/dismissal. Code Security bundles code scanning, the CodeQL CLI, Copilot Autofix and dependency review. The dependency graph and Dependabot alerts are available on all plans.`},
+    {id:"gh2", type:"mc", title:"Buy only what you need",
+     q:`A company on <b>GitHub Team</b> wants to stop credentials being pushed to its <b>private</b> repositories. Code analysis is already covered by another tool, and the budget is tight. What should they buy?`,
+     options:[
+       "GitHub Code Security",
+       "GitHub Secret Protection",
+       "Both products, because they can only be bought together",
+       "Nothing: push protection is free for private repositories"
+     ], answer:1,
+     hint:`The two products are sold separately.`,
+     why:`Push protection and secret scanning for private repositories are part of GitHub Secret Protection, which can be bought on its own. Code Security would add code scanning and dependency review, which they don't need. Push protection is only free for public repositories.`},
+    {id:"gh3", type:"mc", title:"Open-source project",
+     q:`A maintainer of a <b>public</b> open-source repository wants CodeQL code scanning, secret scanning with push protection, and Dependabot alerts. What must they purchase?`,
+     options:[
+       "GitHub Code Security only",
+       "GitHub Secret Protection only",
+       "Both products",
+       "Nothing: these features are available for public repositories at no cost"
+     ], answer:3,
+     hint:`Check the "free on public repos" column.`,
+     why:`For public repositories, code scanning, secret scanning, push protection and Dependabot alerts are available without buying anything. The paid products matter for private and internal repositories.`},
+    {id:"gh4", type:"mc", title:"Turn it on for 300 repositories",
+     q:`Your organisation has bought both products and wants the same set of features enabled on all 300 existing repositories <b>and on every new repository</b>, with minimal manual work. What do you use?`,
+     options:[
+       "Edit Settings → Advanced Security in each repository by hand",
+       "Add a codeql.yml workflow to each repository",
+       "Apply a security configuration at the organisation level and set it as the default for new repositories",
+       "Create a dependabot.yml file in the organisation's .github repository"
+     ], answer:2,
+     hint:`There is an organisation-level object that bundles enablement settings.`,
+     why:`Security configurations bundle enablement settings (secret scanning, push protection, code scanning default setup, Dependabot…) and can be applied to many repositories at once and set as the default for new ones. Per-repository clicks don't scale, and a workflow file only covers code scanning.`}
+  ]
+},
+/* ================================================================ 3 */
+{
+  group:"GitHub Advanced Security",
+  title:"Code scanning with CodeQL",
+  tag:"default vs advanced setup · query suites · SARIF",
+  intro:`<b>CodeQL</b> builds a database from your code and runs queries against it to find vulnerabilities. Results become <b>code scanning alerts</b> in the repository's Security tab and annotations on pull requests. You can turn it on with <b>default setup</b> (no YAML) or <b>advanced setup</b> (a workflow file you control). Any other tool that produces <b>SARIF</b> can upload results to the same alert list.`,
+  sections:[
+    {h:"Default vs advanced setup", after:`<div class="tablewrap"><table class="ref">
+<tr><th></th><th>Default setup</th><th>Advanced setup</th></tr>
+<tr><td>Configuration</td><td>A few clicks; no workflow file</td><td>A workflow such as <code>.github/workflows/codeql.yml</code></td></tr>
+<tr><td>Languages</td><td>Detected automatically</td><td>You list them (often in a matrix)</td></tr>
+<tr><td>When it runs</td><td>Push to the default/protected branches, PRs to them, and a weekly schedule</td><td>Whatever triggers you write</td></tr>
+<tr><td>Queries</td><td><i>Default</i> or <i>Extended</i> suite</td><td>Any suite, query pack or custom query</td></tr>
+<tr><td>Builds</td><td>No custom build steps</td><td>Full control: <code>build-mode: none | autobuild | manual</code></td></tr>
+<tr><td>Best for</td><td>Getting coverage fast</td><td>Custom builds, monorepos, containers, custom queries</td></tr>
+</table></div>`},
+    {h:"An advanced setup workflow", file:".github/workflows/codeql.yml", lang:"yaml", code:`name: CodeQL
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '30 2 * * 1'          # weekly re-scan
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write      # upload results as alerts
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: \${{ matrix.language }}
+          queries: security-extended
+      # for compiled languages with build-mode: manual, your build goes here
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:\${{ matrix.language }}"`},
+    {h:"Query suites and build modes", lang:"text", code:`queries:  (default)              the standard, high-precision security queries
+          security-extended      default + more security queries (a bit noisier)
+          security-and-quality   security-extended + maintainability/reliability queries
+
+build-mode:  none        create the database from source, no build (interpreted
+                         languages; also C#, Java, C/C++)
+             autobuild   CodeQL tries to build the project itself
+             manual      you add the build steps between init and analyze`},
+    {h:"Alerts and third-party results", p:`Alerts show severity, the data flow from source to sink, and remediation help; <b>Copilot Autofix</b> can propose a fix. When you dismiss an alert you pick a reason: <b>False positive</b>, <b>Used in tests</b> or <b>Won't fix</b>. Other SAST tools can write <b>SARIF 2.1.0</b> and upload it with <code>github/codeql-action/upload-sarif</code> (job permission <code>security-events: write</code>), and <code>category</code> keeps several analyses of the same commit apart.`}
+  ],
+  tip:`Missing <code>security-events: write</code> is the classic reason results don't upload. Order is always <b>init → (build) → analyze</b>. "More security queries" = <code>security-extended</code>; "security plus code quality" = <code>security-and-quality</code>. "Get results from a non-CodeQL tool into the Security tab" = <b>SARIF + upload-sarif</b>.`,
+  exercises:[
+    {id:"cq1", type:"match", title:"Default or advanced setup?",
+     q:`Which setup type fits each requirement?`,
+     choices:["Default setup","Advanced setup"],
+     rows:[
+       ["Turn on CodeQL for a Python repo in two minutes, no YAML","Default setup"],
+       ["The C++ code needs a custom <code>cmake</code> build before analysis","Advanced setup"],
+       ["The analysis must run inside the team's own build container","Advanced setup"],
+       ["Languages should be re-detected automatically when a Go service is added","Default setup"],
+       ["Run a custom query pack written by the security team","Advanced setup"]
+     ],
+     hint:`Default setup = no workflow file, automatic language detection, built-in suites only.`,
+     why:`Default setup is fastest and auto-detects languages, but you can't add build steps, containers or custom query packs. Anything that needs control over the job (builds, containers, custom queries, unusual triggers) needs an advanced setup workflow.`},
+    {id:"cq2", type:"text", lang:"yaml", title:"Write a CodeQL workflow",
+     q:`Write <code>.github/workflows/codeql.yml</code> that:
+      <ul class="tips">
+        <li>runs on pushes and pull requests to <code>main</code>, plus a weekly <code>schedule</code></li>
+        <li>has one job on <code>ubuntu-latest</code> with permission <code>security-events: write</code></li>
+        <li>analyses <code>javascript-typescript</code> and <code>python</code> (a matrix or a list is fine)</li>
+        <li>checks out the code, runs <code>github/codeql-action/init</code> with the <code>security-extended</code> query suite, then <code>github/codeql-action/analyze</code></li>
+      </ul>`,
+     starter:`# .github/workflows/codeql.yml
+name: CodeQL
+`,
+     checks:[
+       {l:"Triggers: push and pull_request on main", t:a => a.h("on.push.branches[]","main") && a.h("on.pull_request.branches[]","main")},
+       {l:"A weekly schedule with a cron expression", t:a => a.h("on.schedule[].cron",/\S/)},
+       {l:"Job runs on ubuntu-latest", t:a => a.h("jobs.*.runs-on","ubuntu-latest")},
+       {l:"security-events: write permission", t:a => a.h("**permissions.security-events","write")},
+       {l:"Languages javascript-typescript and python", t:a => /javascript-typescript/.test(a.src) && /\bpython\b/.test(a.src) && (a.h("jobs.*.strategy.matrix.language[]") || a.h("jobs.*.steps[].with.languages",/javascript-typescript/))},
+       {l:"Checks out the repository", t:a => a.h("jobs.*.steps[].uses",/^actions\/checkout@/)},
+       {l:"init step with queries: security-extended", t:a => a.item("jobs.*.steps",{uses:/^github\/codeql-action\/init@/, "with.queries":/security-extended/})},
+       {l:"init passes the languages", t:a => a.item("jobs.*.steps",{uses:/^github\/codeql-action\/init@/, "with.languages":/\S/})},
+       {l:"analyze step after init", t:a => a.first("jobs.*.steps[].uses",/codeql-action\/init@/) < a.first("jobs.*.steps[].uses",/codeql-action\/analyze@/) && isFinite(a.first("jobs.*.steps[].uses",/codeql-action\/analyze@/))}
+     ],
+     hint:`Put <code>permissions:</code> under the job (or at the top level). Use <code>strategy.matrix.language: [javascript-typescript, python]</code> and pass <code>\${{ matrix.language }}</code> to <code>init</code>'s <code>languages</code> input. <code>queries</code> is also an <code>init</code> input.`,
+     solution:`name: CodeQL
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '30 2 * * 1'
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: \${{ matrix.language }}
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:\${{ matrix.language }}"`,
+     why:`The matrix gives one analysis per language. <code>security-events: write</code> lets the analyze step upload results as alerts. The schedule re-scans unchanged code against new queries. <code>category</code> keeps the two languages' results separate.`},
+    {id:"cq3", type:"fill", title:"Suites and build modes", mono:true,
+     q:`Fill in the <code>init</code> inputs. The team wants the default security queries <b>plus extra security and code-quality queries</b>, and the Java code should be analysed <b>without building it</b>.`,
+     tpl:`- uses: github/codeql-action/init@v4
+  with:
+    languages: java-kotlin
+    queries: [[0]]
+    build-mode: [[1]]`,
+     blanks:[["security-and-quality"],["none"]],
+     hint:`One suite name contains both "security" and "quality". The no-build mode is a single word.`,
+     why:`<code>security-and-quality</code> = <code>security-extended</code> plus maintainability and reliability queries. <code>build-mode: none</code> builds the CodeQL database straight from source, which is supported for Java and C# (and C/C++) as well as interpreted languages. <code>manual</code> would need your own build steps; <code>autobuild</code> lets CodeQL try to build.`},
+    {id:"cq4", type:"lines", title:"Why are there no alerts?",
+     q:`This workflow runs green but no code scanning alerts ever appear, and the C# analysis reports that no code was seen. Click the <b>two</b> lines that cause the problems.`,
+     code:[
+       "jobs:",
+       "  analyze:",
+       "    runs-on: windows-latest",
+       "    permissions:",
+       "      security-events: read",
+       "    steps:",
+       "      - uses: actions/checkout@v6",
+       "      - uses: github/codeql-action/init@v4",
+       "        with:",
+       "          languages: csharp",
+       "          build-mode: manual",
+       "      - uses: github/codeql-action/analyze@v4",
+       "      - run: dotnet build MyApp.sln"
+     ], answer:[4,12],
+     hint:`One problem is about uploading results, the other about the order of the steps.`,
+     why:`Uploading alerts needs <code>security-events: write</code>, not <code>read</code>. With <code>build-mode: manual</code>, CodeQL watches the compiler between <code>init</code> and <code>analyze</code>, so the build must run <b>before</b> <code>analyze</code>. Running it afterwards leaves an empty database.`},
+    {id:"cq5", type:"mc", title:"Bring your own scanner",
+     q:`The team already uses a commercial SAST tool and wants its findings to show up as code scanning alerts in GitHub, next to the CodeQL results. What do you do?`,
+     options:[
+       "Paste the findings into a GitHub issue",
+       "Have the tool write SARIF and upload it with github/codeql-action/upload-sarif, giving it its own category",
+       "Rename the tool's report to codeql-results.json and commit it",
+       "Add the tool's name to dependabot.yml"
+     ], answer:1,
+     hint:`Code scanning takes in one standard results format.`,
+     why:`Code scanning accepts SARIF 2.1.0 from any tool. The <code>upload-sarif</code> action (with <code>security-events: write</code>) turns the results into alerts, and a distinct <code>category</code> stops them from replacing other analyses of the same commit.`},
+    {id:"cq6", type:"mc", title:"Triage a test-only finding",
+     q:`CodeQL raises a SQL injection alert in <code>tests/fixtures/InsecureSample.cs</code>, a file that deliberately contains vulnerable code to test the scanner and is never shipped. What is the right action?`,
+     options:[
+       "Dismiss the alert with the reason \"Used in tests\"",
+       "Dismiss the alert as \"False positive\"",
+       "Disable code scanning for the repository",
+       "Leave it open forever"
+     ], answer:0,
+     hint:`The finding is accurate; the code just never runs in production.`,
+     why:`The pattern really is a SQL injection, so it isn't a false positive. "Used in tests" records why it doesn't matter, and that reason stays in the audit trail. (You could also exclude the folder from analysis in the CodeQL configuration.)`}
+  ]
+},
+/* ================================================================ 4 */
+{
+  group:"GitHub Advanced Security",
+  title:"Containers: CodeQL in a container & image scanning",
+  tag:"container: · Trivy · SARIF · registry scanning",
+  intro:`The objective has two halves. <b>Running CodeQL in a container</b>: the CodeQL job uses your build image (<code>container:</code> on the job) so the build tools match production. <b>Scanning container images</b>: scan the image you built in the pipeline, upload the results, and keep scanning images in the <b>registry</b> because new CVEs appear after the build.`,
+  sections:[
+    {h:"CodeQL inside a job container", file:".github/workflows/codeql.yml (excerpt)", lang:"yaml", code:`jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      actions: read
+    container:
+      image: ghcr.io/contoso/build-env:1.4   # every step runs in this container
+    steps:
+      - uses: actions/checkout@v6
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: java-kotlin
+          build-mode: manual
+      - run: ./gradlew build --no-daemon      # build in the SAME container
+      - uses: github/codeql-action/analyze@v4`,
+     after:`<ul class="tips">
+<li>All steps (init, build, analyze) must run in the <b>same container</b>; if the build runs somewhere else, CodeQL reports that no source code was seen during the build.</li>
+<li>The image needs the tools a GitHub runner normally has, for example <b>Git on the PATH</b>.</li>
+<li>The CodeQL CLI needs a <b>glibc</b>-based distribution; musl-based images such as <b>Alpine</b> aren't supported.</li>
+</ul>`},
+    {h:"Scanning the image in the pipeline", lang:"yaml", code:`      - run: docker build -t contoso/web:\${{ github.sha }} .
+      - uses: aquasecurity/trivy-action@v0.36.0      # pin to a release or commit SHA
+        with:
+          image-ref: contoso/web:\${{ github.sha }}
+          format: sarif
+          output: trivy-results.sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-results.sarif
+          category: container-image`,
+     after:`<p>Trivy is one example; any scanner that outputs SARIF works the same way. The Microsoft Security DevOps action and extension (next modules) can also run Trivy for you. In Azure Pipelines you run the scanner as a script/task and publish the results.</p>`},
+    {h:"Scanning in the registry", p:`<b>Microsoft Defender for Cloud</b> (the Defender for Containers or Defender CSPM plan) provides <b>agentless vulnerability assessment</b> for images in Azure Container Registry, powered by Microsoft Defender Vulnerability Management. Images are scanned when they are pushed and <b>re-scanned regularly</b>, so an image built months ago gets flagged when a new CVE affects it. Findings appear under recommendations such as <i>Azure registry container images should have vulnerabilities resolved</i>. Connectors also cover external registries such as Docker Hub and JFrog Artifactory. To keep base images current, add the <code>docker</code> ecosystem to <code>dependabot.yml</code>.`}
+  ],
+  tip:`"Configure an action to run CodeQL analysis in a container" = put <code>container:</code> on the CodeQL <b>job</b> and run init, build and analyze inside it. "An image already in the registry is affected by a newly published CVE" = <b>Defender for Cloud registry scanning</b>, not the pipeline scan (that only ran at build time).`,
+  exercises:[
+    {id:"ct1", type:"text", lang:"yaml", title:"Run CodeQL in your build container",
+     q:`Write the <code>jobs:</code> section of a workflow that analyses <b>Java</b> inside the container image <code>ghcr.io/contoso/build-env:1.4</code>:
+      <ul class="tips">
+        <li>one job on <code>ubuntu-latest</code> that runs in that container</li>
+        <li><code>security-events: write</code> permission</li>
+        <li>checkout → CodeQL <code>init</code> (language <code>java-kotlin</code> or <code>java</code>, <code>build-mode: manual</code>) → <code>run: ./gradlew build</code> → CodeQL <code>analyze</code></li>
+      </ul>`,
+     starter:`jobs:
+`,
+     checks:[
+       {l:"Job runs on ubuntu-latest", t:a => a.h("jobs.*.runs-on","ubuntu-latest")},
+       {l:"Job runs in ghcr.io/contoso/build-env:1.4", t:a => a.h("jobs.*.container.image",/^ghcr\.io\/contoso\/build-env:1\.4$/) || a.h("jobs.*.container",/^ghcr\.io\/contoso\/build-env:1\.4$/)},
+       {l:"security-events: write permission", t:a => a.h("**permissions.security-events","write")},
+       {l:"CodeQL init with java-kotlin (or java)", t:a => a.item("jobs.*.steps",{uses:/^github\/codeql-action\/init@/, "with.languages":/^(java-kotlin|java)$/})},
+       {l:"init uses build-mode: manual", t:a => a.item("jobs.*.steps",{uses:/^github\/codeql-action\/init@/, "with.build-mode":"manual"})},
+       {l:"Build runs between init and analyze", t:a => { const i = a.first("jobs.*.steps[].uses",/codeql-action\/init@/), b = a.first("jobs.*.steps[].run",/gradlew build/), z = a.first("jobs.*.steps[].uses",/codeql-action\/analyze@/); return isFinite(z) && i < b && b < z; }},
+       {l:"Checks out the code first", t:a => isFinite(a.first("jobs.*.steps[].uses",/^actions\/checkout@/)) && a.first("jobs.*.steps[].uses",/^actions\/checkout@/) < a.first("jobs.*.steps[].uses",/codeql-action\/init@/)}
+     ],
+     hint:`<code>container:</code> sits at the same level as <code>runs-on:</code> and <code>steps:</code>, with an <code>image:</code> key (or the image as a plain string). <code>build-mode</code> is an input of <code>init</code>.`,
+     solution:`jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    container:
+      image: ghcr.io/contoso/build-env:1.4
+    steps:
+      - uses: actions/checkout@v6
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: java-kotlin
+          build-mode: manual
+      - run: ./gradlew build
+      - uses: github/codeql-action/analyze@v4`,
+     why:`With <code>container:</code> on the job, every step (including the CodeQL actions) runs inside your build image, so CodeQL sees the same compilers and dependencies as production builds. The build must sit between <code>init</code> and <code>analyze</code> so CodeQL can trace the compilation.`},
+    {id:"ct2", type:"lines", title:"Why does CodeQL fail in the container?",
+     q:`CodeQL fails in this containerised job. Click the <b>two</b> lines that break it.`,
+     code:[
+       "jobs:",
+       "  analyze:",
+       "    runs-on: ubuntu-latest",
+       "    permissions:",
+       "      security-events: write",
+       "    container:",
+       "      image: alpine:3.20",
+       "    steps:",
+       "      - uses: actions/checkout@v6",
+       "      - uses: github/codeql-action/init@v4",
+       "        with:",
+       "          languages: cpp",
+       "          build-mode: manual",
+       "      - run: docker run --rm -v $PWD:/src gcc:14 make -C /src",
+       "      - uses: github/codeql-action/analyze@v4"
+     ], answer:[6,13],
+     hint:`Think about the C library the CodeQL CLI needs, and about <i>where</i> the compiler actually runs.`,
+     why:`Alpine is musl-based, and the CodeQL CLI doesn't support non-glibc distributions. The build step starts a <i>different</i> container with <code>docker run</code>, so CodeQL never sees the compiler and reports that no source code was seen during the build. Use a glibc-based image with the build tools and run <code>make</code> directly in the job container.`},
+    {id:"ct3", type:"text", lang:"yaml", title:"Scan the image and upload SARIF",
+     q:`Write the <code>steps:</code> of a job (it already has <code>security-events: write</code>) that:
+      <ul class="tips">
+        <li>checks out the code and runs <code>docker build -t contoso/web:latest .</code></li>
+        <li>scans <code>contoso/web:latest</code> with <code>aquasecurity/trivy-action</code> (any version), output format <code>sarif</code> to file <code>trivy-results.sarif</code></li>
+        <li>uploads that file with <code>github/codeql-action/upload-sarif</code></li>
+      </ul>`,
+     starter:`steps:
+`,
+     checks:[
+       {l:"Checks out the code", t:a => a.h("steps[].uses",/^actions\/checkout@/)},
+       {l:"Builds the image contoso/web:latest", t:a => a.h("steps[].run",/docker build[^\n]*-t\s+contoso\/web:latest/)},
+       {l:"Trivy step scans image-ref contoso/web:latest", t:a => a.item("steps",{uses:/^aquasecurity\/trivy-action@/, "with.image-ref":"contoso/web:latest"})},
+       {l:"Trivy writes SARIF to trivy-results.sarif", t:a => a.item("steps",{uses:/^aquasecurity\/trivy-action@/, "with.format":"sarif", "with.output":"trivy-results.sarif"})},
+       {l:"upload-sarif uploads trivy-results.sarif", t:a => a.item("steps",{uses:/^github\/codeql-action\/upload-sarif@/, "with.sarif_file":"trivy-results.sarif"})},
+       {l:"Order: build → scan → upload", t:a => { const b = a.first("steps[].run",/docker build/), s = a.first("steps[].uses",/trivy-action@/), u = a.first("steps[].uses",/upload-sarif@/); return isFinite(u) && b < s && s < u; }}
+     ],
+     hint:`Inputs go under <code>with:</code>. The SARIF upload action's input is <code>sarif_file</code> (underscore).`,
+     solution:`steps:
+  - uses: actions/checkout@v6
+  - run: docker build -t contoso/web:latest .
+  - uses: aquasecurity/trivy-action@v0.36.0
+    with:
+      image-ref: contoso/web:latest
+      format: sarif
+      output: trivy-results.sarif
+  - uses: github/codeql-action/upload-sarif@v4
+    if: always()
+    with:
+      sarif_file: trivy-results.sarif
+      category: container-image`,
+     why:`The image is scanned before it's pushed anywhere, and the SARIF upload turns OS-package and library CVEs into code scanning alerts. <code>if: always()</code> uploads the results even if an earlier step fails, and a <code>category</code> keeps them apart from CodeQL's. For production, pin third-party actions to a full commit SHA.`},
+    {id:"ct4", type:"mc", title:"The image that was clean at build time",
+     q:`An image passed its pipeline scan three months ago and is still running in AKS. Today a critical CVE is published for a library inside it. Nobody has rebuilt the image. What will surface the problem?`,
+     options:[
+       "The pipeline image scan, because it re-runs by itself",
+       "Defender for Cloud's vulnerability assessment of the container registry, which re-scans stored images",
+       "CodeQL default setup's weekly scan",
+       "Push protection"
+     ], answer:1,
+     hint:`Which scanner looks at images that already exist, without a new build?`,
+     why:`Pipeline scans only run when the pipeline runs. Defender for Cloud (Defender for Containers or Defender CSPM) scans registry images when they're pushed and re-scans them regularly, so a new CVE gets flagged for existing images. CodeQL analyses source code, not image layers.`},
+    {id:"ct5", type:"order", title:"A secure container supply chain",
+     q:`Order the steps of a container delivery flow with scanning built in.`,
+     items:[
+       "Dependabot (docker ecosystem) proposes a newer base image in a pull request",
+       "The pipeline builds the image and scans it, failing on critical findings",
+       "The image is pushed to Azure Container Registry",
+       "Defender for Cloud scans the image in the registry and keeps re-scanning it",
+       "The image is deployed to AKS and Defender maps the running workload back to its repository"
+     ],
+     hint:`Start with the source (the Dockerfile's base image) and end with the running workload.`,
+     why:`Keep the base image current (Dependabot), gate the build (pipeline scan), store it (ACR), keep watching it (registry re-scanning), and connect runtime risk back to code (code-to-cloud mapping in Defender CSPM).`}
+  ]
+},
+/* ================================================================ 5 */
+{
+  group:"GitHub Advanced Security",
+  title:"Secret scanning & push protection",
+  tag:"alerts · push protection · bypass · custom patterns",
+  intro:`<b>Secret scanning</b> searches the whole Git history (plus issues, PRs and other content on GitHub) for credentials and raises <b>alerts</b>. <b>Push protection</b> goes further: it checks pushes for supported secrets and <b>blocks</b> them before they reach the repository. Scanning detects what already leaked; push protection prevents new leaks.`,
+  sections:[
+    {h:"What gets detected", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Kind</th><th>Examples</th></tr>
+<tr><td><b>Provider (partner) patterns</b></td><td>Tokens with a recognisable format from cloud and SaaS providers: Azure, AWS, GitHub, Slack…</td></tr>
+<tr><td><b>Non-provider patterns</b></td><td>Generic secrets such as private keys, connection strings, HTTP auth headers</td></tr>
+<tr><td><b>Custom patterns</b></td><td>Your own regular expressions (e.g. internal API keys), defined at repository, organisation or enterprise level; you can dry-run them and turn on push protection for them</td></tr>
+<tr><td><b>AI-detected secrets</b></td><td>Copilot secret scanning finds unstructured secrets such as passwords</td></tr>
+</table></div>
+<p><b>Validity checks</b> ask the provider whether a detected token is still active, so you can work on live credentials first. For public repositories, partner secrets are also reported to the provider through the secret scanning partner program.</p>`},
+    {h:"When a push is blocked", lang:"text", code:`Push rejected: secret detected (Azure Storage Account Access Key) in config/app.json:12
+
+  Option 1  Remove it: amend / rebase the commit, push again   ← preferred
+  Option 2  Bypass with a reason (if allowed):
+              • It's used in tests
+              • It's a false positive
+              • I'll fix it later        → an alert is created
+  Delegated bypass: contributors must REQUEST a bypass;
+              designated reviewers approve or deny it`},
+    {h:"Remediating a leaked secret", p:`Deleting the line is <b>not</b> enough: the secret is still in history and may already have been copied. <b>Revoke or rotate it at the provider first</b>, move the new value to a secret store (Azure Key Vault, GitHub/Azure Pipelines secrets), clean history if your policy requires it, then close the alert (on GitHub the close reasons are <i>Revoked</i>, <i>False positive</i>, <i>Used in tests</i> and <i>Won't fix</i>).`},
+    {h:"The same idea in Azure Repos", p:`GitHub Advanced Security for Azure DevOps (or GitHub Secret Protection for Azure DevOps) scans the whole history and enables push protection automatically. To push a blocked secret anyway, a developer adds <code>skip-secret-scanning:true</code> to the commit message; an alert is still created. For fake example values, Microsoft recommends prefixing them with <code>Placeholder</code>.`}
+  ],
+  tip:`Push protection = <b>prevent</b> (blocks the push); secret scanning alerts = <b>detect</b> (whole history). First step after a real leak is always <b>revoke/rotate</b>, not "delete the commit". "Only the security team may approve pushing a flagged secret" = <b>delegated bypass</b>. Organisation-specific token format = <b>custom pattern</b>.`,
+  exercises:[
+    {id:"ss1", type:"mc", title:"Detect or prevent?",
+     q:`Secret scanning has been on for a year and produces alerts, but developers keep committing new tokens, and each one has to be rotated. Which feature stops the new leaks?`,
+     options:[
+       "Validity checks",
+       "Push protection",
+       "Dependabot security updates",
+       "Weekly scheduled secret scans"
+     ], answer:1,
+     hint:`Alerts arrive <i>after</i> the push.`,
+     why:`Alerts are raised after the secret is already in the repository. Push protection checks the push itself and rejects it, so the secret never lands and nothing has to be rotated. Validity checks only help you prioritise existing alerts.`},
+    {id:"ss2", type:"order", title:"A real key leaked: what now?",
+     q:`A valid Azure Storage key was pushed to <code>main</code> last week and a secret scanning alert is open. Order the response.`,
+     items:[
+       "Revoke or rotate the key at the provider (regenerate the storage key)",
+       "Store the new key in Azure Key Vault and update the services that use it",
+       "Remove the key from the code (and from history if policy requires it)",
+       "Close the alert as revoked and check logs for misuse of the old key"
+     ],
+     hint:`Until the credential is invalid, every other step is just cosmetics.`,
+     why:`Once a secret is pushed you must assume it has been copied, so invalidating it comes first. Then roll out the replacement from a proper secret store, remove the leak from the code, and close the alert with the right reason while you investigate whether the old key was used.`},
+    {id:"ss3", type:"match", title:"Pick the bypass reason",
+     q:`Push protection blocks each of these pushes. If bypassing is justified, which reason fits?`,
+     choices:["It's used in tests","It's a false positive","I'll fix it later"],
+     rows:[
+       ["A dummy token inside a unit-test fixture that has never been valid","It's used in tests"],
+       ["The flagged string is a random build ID that only <i>looks</i> like a token","It's a false positive"],
+       ["A real token in an urgent hotfix; the team will rotate it right after the release","I'll fix it later"]
+     ],
+     hint:`Is it real? Is it only test data? Or is it real and you're accepting the risk for now?`,
+     why:`The bypass reason ends up in the audit log and the alert. "Used in tests" = intentionally fake test data, "False positive" = not a secret at all, "I'll fix it later" = a real secret you know must be remediated, so an open alert is created for it.`},
+    {id:"ss4", type:"multi", title:"Custom patterns and delegated bypass",
+     q:`Which statements about GitHub secret scanning are true? <i>Select all that apply.</i>`,
+     options:[
+       "Custom patterns are regular expressions you can define at repository, organisation or enterprise level",
+       "You can dry-run a custom pattern to see its matches before publishing it",
+       "Push protection can be enabled for custom patterns",
+       "With delegated bypass, contributors request a bypass and designated reviewers approve or deny it",
+       "Custom patterns are defined in .github/dependabot.yml",
+       "Custom patterns only work in public repositories"
+     ], answer:[0,1,2,3],
+     hint:`Two options mix up unrelated features or licensing.`,
+     why:`Custom patterns (part of Secret Protection) are regexes at repo, org or enterprise scope, can be dry-run against repositories, and can be added to push protection. Delegated bypass turns "anyone can bypass" into a request-and-approve flow. <code>dependabot.yml</code> configures Dependabot, not secret scanning.`},
+    {id:"ss5", type:"fill", title:"Push protection in Azure Repos", mono:true,
+     q:`An Azure Repos push is blocked by GitHub Advanced Security for Azure DevOps push protection. The flagged value is an intentional fake for a documentation sample. Fill in (1) the value prefix Microsoft recommends for fake secrets and (2) the commit message text that bypasses push protection if you really must push it.`,
+     tpl:`"connectionString": "[[0]]-AccountKey=abc123..."
+
+git commit -m "Add docs sample [[1]]"`,
+     blanks:[["Placeholder"],["skip-secret-scanning:true"]],
+     hint:`(1) is a single English word. (2) is a <code>key:value</code> flag that says "skip" the scanning.`,
+     why:`Prefixing fake values with <code>Placeholder</code> keeps them from being treated as real credentials. Adding <code>skip-secret-scanning:true</code> to the commit message bypasses push protection in Azure Repos, but an alert is still generated after the push, so use it only for false positives or safe values.`}
+  ]
+},
+/* ================================================================ 6 */
+{
+  group:"GitHub Advanced Security",
+  title:"Dependabot & the dependency graph",
+  tag:"alerts · security updates · version updates · dependency review",
+  intro:`Dependency scanning on GitHub is a chain: the <b>dependency graph</b> knows what you use, the <b>GitHub Advisory Database</b> knows what's vulnerable, <b>Dependabot alerts</b> connect the two, and <b>Dependabot security/version updates</b> open pull requests to fix it. <b>Dependency review</b> stops a pull request from adding new vulnerable packages in the first place.`,
+  sections:[
+    {h:"The pieces", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Feature</th><th>What it does</th><th>Configured by</th></tr>
+<tr><td><b>Dependency graph</b></td><td>Direct and transitive dependencies parsed from manifests and lock files; the <b>dependency submission API</b> adds dependencies resolved at build time</td><td>Repository settings (on by default for public repos)</td></tr>
+<tr><td><b>Dependabot alerts</b></td><td>Alert when a dependency matches an advisory in the GitHub Advisory Database</td><td>Repository / org settings</td></tr>
+<tr><td><b>Dependabot security updates</b></td><td>PR that bumps a vulnerable dependency to the minimum fixed version</td><td>Settings (needs alerts on); fine-tune in <code>dependabot.yml</code></td></tr>
+<tr><td><b>Dependabot version updates</b></td><td>Scheduled PRs that keep dependencies current, vulnerable or not</td><td><code>.github/dependabot.yml</code></td></tr>
+<tr><td><b>Dependency review</b></td><td>Shows dependency changes in a PR with vulnerabilities and licences; the <code>dependency-review-action</code> can fail the PR</td><td>Workflow + required status check</td></tr>
+<tr><td><b>Auto-triage rules</b></td><td>Auto-dismiss or snooze low-impact alerts (GitHub presets, or custom rules)</td><td>Repository / org settings</td></tr>
+</table></div>`},
+    {h:"dependabot.yml", file:".github/dependabot.yml", lang:"yaml", code:`version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"                # where package.json lives
+    schedule:
+      interval: "weekly"          # daily | weekly | monthly | quarterly | semiannually | yearly | cron
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:        # one PR for many small bumps
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "express"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "monthly"`,
+     after:`<p>Use <code>directories:</code> (a list, globs allowed) instead of <code>directory:</code> for monorepos. A group can apply to security updates with <code>applies-to: security-updates</code> (the default is <code>version-updates</code>). Setting <code>open-pull-requests-limit: 0</code> stops <b>version update</b> PRs for that ecosystem; security update PRs keep coming.</p>`}
+  ],
+  tip:`Alerts = "you have a problem"; <b>security updates</b> = "here is a PR with the minimum fix"; <b>version updates</b> = "stay current on a schedule" (needs <code>dependabot.yml</code>); <b>dependency review</b> = "don't let this PR add the problem". Build-time-resolved dependencies missing from the graph → <b>dependency submission API</b>.`,
+  exercises:[
+    {id:"db1", type:"match", title:"Which Dependabot feature?",
+     q:`Match each need to the feature that meets it.`,
+     choices:["Dependency graph","Dependabot alerts","Dependabot security updates","Dependabot version updates","Dependency review"],
+     rows:[
+       ["Get notified when a package you already use gets a new advisory","Dependabot alerts"],
+       ["Automatically receive a PR that upgrades the vulnerable package to the first fixed version","Dependabot security updates"],
+       ["Keep all GitHub Actions in workflows on their latest versions every week","Dependabot version updates"],
+       ["Fail a PR that adds a package with a known critical vulnerability","Dependency review"],
+       ["See every direct and transitive dependency of the repository and export it","Dependency graph"]
+     ],
+     hint:`Version updates are the only one that runs on a schedule you define in a file.`,
+     why:`The graph is the inventory; alerts match it against advisories; security updates fix alerts with minimal bumps; version updates follow your <code>dependabot.yml</code> schedule whether or not there's a vulnerability; dependency review checks the <i>diff</i> of a pull request.`},
+    {id:"db2", type:"text", lang:"yaml", title:"Write dependabot.yml",
+     q:`Write <code>.github/dependabot.yml</code> that:
+      <ul class="tips">
+        <li>checks <code>npm</code> in <code>/</code> <b>weekly</b>, grouping <code>minor</code> and <code>patch</code> updates into one group (any group name)</li>
+        <li>checks <code>github-actions</code> in <code>/</code> <b>weekly</b></li>
+        <li>checks <code>docker</code> in <code>/</code> <b>monthly</b></li>
+      </ul>`,
+     starter:`# .github/dependabot.yml
+`,
+     checks:[
+       {l:"version: 2", t:a => a.h("version","2")},
+       {l:"npm in / weekly", t:a => a.item("updates",{"package-ecosystem":"npm", directory:"/", "schedule.interval":"weekly"}) || a.item("updates",{"package-ecosystem":"npm", "directories[]":"/", "schedule.interval":"weekly"})},
+       {l:"npm groups minor and patch updates", t:a => a.item("updates",{"package-ecosystem":"npm", "groups.*.update-types[]":"minor"}) && a.item("updates",{"package-ecosystem":"npm", "groups.*.update-types[]":"patch"})},
+       {l:"github-actions in / weekly", t:a => a.item("updates",{"package-ecosystem":"github-actions", directory:"/", "schedule.interval":"weekly"}) || a.item("updates",{"package-ecosystem":"github-actions", "directories[]":"/", "schedule.interval":"weekly"})},
+       {l:"docker in / monthly", t:a => a.item("updates",{"package-ecosystem":"docker", directory:"/", "schedule.interval":"monthly"}) || a.item("updates",{"package-ecosystem":"docker", "directories[]":"/", "schedule.interval":"monthly"})}
+     ],
+     hint:`<code>updates</code> is a list: each entry starts with <code>- package-ecosystem:</code>. <code>groups</code> is a map of group names; each group has <code>update-types: ["minor", "patch"]</code>.`,
+     solution:`version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      npm-minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "monthly"`,
+     why:`One <code>updates</code> entry per ecosystem and directory. Grouping minor/patch bumps cuts PR noise, the <code>github-actions</code> ecosystem keeps workflow actions patched, and the <code>docker</code> ecosystem bumps base images in Dockerfiles, which also lowers container scan findings.`},
+    {id:"db3", type:"lines", title:"Spot the errors in dependabot.yml",
+     q:`Dependabot rejects this file. Click the <b>three</b> invalid lines.`,
+     code:[
+       "version: 1",
+       "updates:",
+       "  - package-ecosystem: \"nodejs\"",
+       "    directory: \"/\"",
+       "    schedule:",
+       "      interval: \"hourly\"",
+       "  - package-ecosystem: \"nuget\"",
+       "    directory: \"/src\"",
+       "    schedule:",
+       "      interval: \"daily\""
+     ], answer:[0,2,5],
+     hint:`Check the file version, the ecosystem name for JavaScript packages, and the allowed schedule intervals.`,
+     why:`The file must say <code>version: 2</code>. The JavaScript ecosystem is <code>npm</code> (it also covers Yarn and pnpm), not <code>nodejs</code>. <code>interval</code> accepts <code>daily</code>, <code>weekly</code>, <code>monthly</code>, <code>quarterly</code>, <code>semiannually</code>, <code>yearly</code> or <code>cron</code>; there is no <code>hourly</code>.`},
+    {id:"db4", type:"mc", title:"Pause the noise, keep the fixes",
+     q:`The team wants Dependabot to stop opening routine version-bump PRs for npm for now, but still get PRs that fix <b>vulnerable</b> npm packages. What's the simplest change?`,
+     options:[
+       "Disable Dependabot alerts",
+       "Set open-pull-requests-limit: 0 on the npm entry in dependabot.yml",
+       "Delete the dependency graph",
+       "Set the npm schedule interval to never"
+     ], answer:1,
+     hint:`One setting only applies to version updates.`,
+     why:`<code>open-pull-requests-limit: 0</code> disables version update PRs for that ecosystem; security update PRs are unaffected. Turning off alerts would also stop security updates, and <code>never</code> isn't a valid interval.`},
+    {id:"db5", type:"mc", title:"Dependencies the graph can't see",
+     q:`A Gradle project resolves most of its dependencies at build time, so the dependency graph (and therefore Dependabot alerts) misses many transitive packages. How do you fix the coverage?`,
+     options:[
+       "Commit the build output folder",
+       "Submit the resolved dependencies from the build with the dependency submission API (for example via a submission action in the workflow)",
+       "Switch on push protection",
+       "Add the packages to CODEOWNERS"
+     ], answer:1,
+     hint:`The graph can be fed from a build, not only from files in the repository.`,
+     why:`The dependency submission API lets a workflow upload the dependencies it actually resolved during the build. They then appear in the dependency graph and get Dependabot alerts like any other dependency.`},
+    {id:"db6", type:"text", lang:"yaml", title:"Fail PRs that add vulnerable packages",
+     q:`Write a workflow that runs on <code>pull_request</code> and fails if the PR adds dependencies with <b>high</b> (or critical) vulnerabilities:
+      <ul class="tips">
+        <li>one job on <code>ubuntu-latest</code> with <code>contents: read</code></li>
+        <li>steps: checkout, then <code>actions/dependency-review-action</code> (any version) with <code>fail-on-severity: high</code></li>
+      </ul>`,
+     starter:`name: Dependency review
+`,
+     checks:[
+       {l:"Triggered by pull_request", t:a => a.h("on.pull_request") || a.h("on","pull_request") || a.h("on[]","pull_request")},
+       {l:"Job runs on ubuntu-latest", t:a => a.h("jobs.*.runs-on","ubuntu-latest")},
+       {l:"contents: read permission", t:a => a.h("**permissions.contents","read")},
+       {l:"Checks out the code", t:a => a.h("jobs.*.steps[].uses",/^actions\/checkout@/)},
+       {l:"dependency-review-action with fail-on-severity: high", t:a => a.item("jobs.*.steps",{uses:/^actions\/dependency-review-action@/, "with.fail-on-severity":"high"})}
+     ],
+     hint:`<code>on: pull_request</code> is enough as a trigger. The severity input is <code>fail-on-severity</code>, with values low, moderate, high, critical.`,
+     solution:`name: Dependency review
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high`,
+     why:`The action compares the dependencies of the base and head of the PR and fails when a newly added package has a vulnerability at or above the threshold. Make the job a <b>required status check</b> in a branch ruleset so the PR can't merge. For private repositories, dependency review needs GitHub Code Security.`}
+  ]
+},
+/* ================================================================ 7 */
+{
+  group:"Azure DevOps & Defender",
+  title:"GitHub Advanced Security for Azure DevOps",
+  tag:"enablement · CodeQL tasks · dependency scanning · alerts",
+  intro:`<b>GitHub Advanced Security for Azure DevOps</b> (GHAzDO) brings secret scanning, dependency scanning and CodeQL code scanning to <b>Azure Repos Git</b> repositories (Azure DevOps Services only). It is also sold as two standalone products: <b>GitHub Secret Protection for Azure DevOps</b> and <b>GitHub Code Security for Azure DevOps</b>. Billing is per active committer, through the Azure subscription linked to the organisation.`,
+  sections:[
+    {h:"Enabling it", lang:"text", code:`Repository   Project settings → Repos → Repositories → <repo>  → toggle Secret Protection / Code Security
+Project      Project settings → Repos → Settings              → Enable all (+ auto-enable new repos)
+Organization Organization settings → Repositories            → Enable all (+ auto-enable new projects)
+             → "Begin billing" (shows the estimated active committers)`,
+     after:`<div class="tablewrap"><table class="ref">
+<tr><th>Product</th><th>Includes</th></tr>
+<tr><td><b>Secret Protection for Azure DevOps</b></td><td>Push protection, secret scanning alerts, security overview</td></tr>
+<tr><td><b>Code Security for Azure DevOps</b></td><td>Dependency alerts (dependency scanning), CodeQL code scanning, findings from third-party tools, security overview</td></tr>
+</table></div>
+<p>Permissions: <b>Contributors</b> can view alerts, <b>Project Administrators</b> can dismiss them, and <b>Project Collection Administrators</b> (or the <i>Advanced Security: manage settings</i> permission) manage enablement. Alerts live under <b>Repos → Advanced Security</b>.</p>`},
+    {h:"Code and dependency scanning are pipeline-based", p:`Secret scanning runs on its own once enabled. Dependency and code scanning need a pipeline. <b>Default setup</b> options exist for both: CodeQL default setup runs on a weekly schedule from organisation-wide settings (agent pool + schedule) and covers C#, C/C++, Java, JavaScript/TypeScript, Python, Ruby and Rust (<b>not Go or Swift</b>); the dependency scanning option adds the task to pipelines that build the default branch. For full control, use <b>advanced setup</b> with the tasks:`,
+     lang:"yaml", code:`trigger:
+  - main
+pool:
+  vmImage: ubuntu-latest
+steps:
+  - task: AdvancedSecurity-Codeql-Init@1
+    inputs:
+      languages: 'csharp'               # csharp, cpp, go, java, javascript, python, ruby, rust, swift
+      querysuite: 'security-extended'   # code-scanning | security-extended | security-experimental | security-and-quality
+      # buildtype: 'None'               # Manual (default) or None
+      # enableAutomaticCodeQLInstall: true   # self-hosted agents
+  - task: DotNetCoreCLI@2               # your restore/build steps
+    inputs:
+      command: 'build'
+  - task: AdvancedSecurity-Dependency-Scanning@1
+  - task: AdvancedSecurity-Codeql-Analyze@1`,
+     after:`<p><code>AdvancedSecurity-Codeql-Autobuild@1</code> can replace your own build steps. SARIF from other tools is published with <code>AdvancedSecurity-Publish@1</code> (not needed for the CodeQL or dependency scanning tasks themselves).</p>`},
+    {h:"Pull requests", p:`When a <b>build validation</b> policy runs a pipeline with these tasks, new findings appear as <b>PR annotations</b>. Two status checks can be added as branch policies: <code>AdvancedSecurity/AllHighAndCritical</code> (block until every high/critical alert is fixed) and <code>AdvancedSecurity/NewHighAndCritical</code> (block only new ones; needs the build validation scan of the PR branch).`}
+  ],
+  tip:`Task order: <b>Codeql-Init → build (or Codeql-Autobuild) → Codeql-Analyze</b>; <b>Dependency-Scanning</b> goes after the package restore. Self-hosted agent without the CodeQL bundle → <code>enableAutomaticCodeQLInstall: true</code>. Go repo → advanced setup (default setup doesn't cover Go). Bypass push protection in Azure Repos → <code>skip-secret-scanning:true</code> in the commit message.`,
+  exercises:[
+    {id:"az1", type:"match", title:"Which standalone product?",
+     q:`Your organisation uses the standalone products. Which one must be enabled on the repository for each capability?`,
+     choices:["Secret Protection for Azure DevOps","Code Security for Azure DevOps"],
+     rows:[
+       ["Push protection on git push to Azure Repos","Secret Protection for Azure DevOps"],
+       ["Alerts for credentials already in the repository's history","Secret Protection for Azure DevOps"],
+       ["AdvancedSecurity-Dependency-Scanning@1 results","Code Security for Azure DevOps"],
+       ["CodeQL default setup","Code Security for Azure DevOps"],
+       ["SARIF from a third-party scanner published with AdvancedSecurity-Publish@1","Code Security for Azure DevOps"]
+     ],
+     hint:`Same split as on GitHub: secrets on one side, code and dependencies on the other.`,
+     why:`Secret Protection for Azure DevOps covers push protection and secret scanning alerts. Code Security for Azure DevOps covers dependency scanning, CodeQL (default and advanced setup) and third-party findings. Both include the security overview.`},
+    {id:"az2", type:"order", title:"From zero to CodeQL alerts in Azure Repos",
+     q:`Order the steps to get CodeQL alerts for a C# repository using advanced setup.`,
+     items:[
+       "Enable Code Security (or Advanced Security) on the repository and begin billing",
+       "Add AdvancedSecurity-Codeql-Init@1 with languages: csharp",
+       "Add the restore and build steps for the solution",
+       "Add AdvancedSecurity-Codeql-Analyze@1",
+       "Run the pipeline and review alerts under Repos → Advanced Security"
+     ],
+     hint:`The product must be on before the tasks are useful, and the tasks follow the init → build → analyze pattern.`,
+     why:`Without enablement the tasks' results are hidden. The init task sets up the CodeQL database, the build lets CodeQL observe the compilation (for <code>buildtype: Manual</code>), and the analyze task runs the queries and uploads the results, which appear in the Advanced Security hub.`},
+    {id:"az3", type:"text", lang:"yaml", title:"Write the GHAzDO pipeline",
+     q:`Write <code>azure-pipelines.yml</code> for a .NET repository in Azure Repos:
+      <ul class="tips">
+        <li>trigger on <code>main</code>, pool <code>vmImage: ubuntu-latest</code></li>
+        <li>CodeQL init for <code>csharp</code> with the <code>security-extended</code> query suite</li>
+        <li>a build step (a <code>script: dotnet build</code> or a <code>DotNetCoreCLI@2</code> task)</li>
+        <li>dependency scanning, then CodeQL analyze</li>
+      </ul>`,
+     starter:`# azure-pipelines.yml
+`,
+     checks:[
+       {l:"Trigger includes main", t:a => a.h("trigger[]","main") || a.h("trigger","main") || a.h("trigger.branches.include[]","main")},
+       {l:"Pool uses vmImage ubuntu-latest", t:a => a.h("pool.vmImage","ubuntu-latest") || a.h("**pool.vmImage","ubuntu-latest")},
+       {l:"AdvancedSecurity-Codeql-Init@1 with languages: csharp", t:a => a.item("**steps",{task:/^AdvancedSecurity-Codeql-Init@1$/i, "inputs.languages":/\bcsharp\b/})},
+       {l:"querysuite: security-extended", t:a => a.item("**steps",{task:/^AdvancedSecurity-Codeql-Init@1$/i, "inputs.querysuite":"security-extended"})},
+       {l:"A build step after init", t:a => { const i = a.first("**steps[].task",/Codeql-Init@1/i); const b = Math.min(a.first("**steps[].script",/dotnet build/), a.first("**steps[].task",/^DotNetCoreCLI@2$/i)); return isFinite(b) && i < b; }},
+       {l:"AdvancedSecurity-Dependency-Scanning@1", t:a => a.h("**steps[].task",/^AdvancedSecurity-Dependency-Scanning@1$/i)},
+       {l:"AdvancedSecurity-Codeql-Analyze@1 after the build", t:a => { const b = Math.min(a.first("**steps[].script",/dotnet build/), a.first("**steps[].task",/^DotNetCoreCLI@2$/i)); const z = a.first("**steps[].task",/^AdvancedSecurity-Codeql-Analyze@1$/i); return isFinite(z) && b < z; }}
+     ],
+     hint:`Each step is <code>- task: Name@1</code> with an <code>inputs:</code> map. The query suite input is spelled <code>querysuite</code> (one word, lower case).`,
+     solution:`trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: AdvancedSecurity-Codeql-Init@1
+    inputs:
+      languages: 'csharp'
+      querysuite: 'security-extended'
+
+  - task: DotNetCoreCLI@2
+    inputs:
+      command: 'build'
+      projects: '**/*.sln'
+
+  - task: AdvancedSecurity-Dependency-Scanning@1
+
+  - task: AdvancedSecurity-Codeql-Analyze@1`,
+     why:`Init prepares the CodeQL database and the query suite, the build is traced, dependency scanning inspects the restored packages, and analyze runs the queries and publishes the alerts to Repos → Advanced Security. Use the same pipeline as a build validation policy to get PR annotations.`},
+    {id:"az4", type:"fill", title:"Tune the init task", mono:true,
+     q:`The pipeline runs on a <b>self-hosted</b> agent that doesn't have the CodeQL bundle, analyses Java <b>without building it</b>, and should also run the code-quality queries. Fill in the inputs.`,
+     tpl:`- task: AdvancedSecurity-Codeql-Init@1
+  inputs:
+    languages: 'java'
+    querysuite: '[[0]]'
+    buildtype: '[[1]]'
+    enableAutomaticCodeQLInstall: [[2]]`,
+     blanks:[["security-and-quality"],["None"],["true"]],
+     hint:`The build type values are <code>Manual</code> and <code>None</code>. The install switch is a boolean.`,
+     why:`<code>security-and-quality</code> adds quality queries to the security ones. <code>buildtype: None</code> creates the database without a build (supported for Java and C#, and interpreted languages). <code>enableAutomaticCodeQLInstall: true</code> makes the task install or update CodeQL on the self-hosted agent.`},
+    {id:"az5", type:"mc", title:"Default setup for a Go service",
+     q:`An organisation enabled CodeQL <b>default setup</b> for all Azure Repos. A team notices that its <b>Go</b> microservice has no code scanning results. What should they do?`,
+     options:[
+       "Wait for the next weekly run",
+       "Configure advanced setup: a pipeline with the CodeQL tasks and languages: go",
+       "Enable push protection",
+       "Add Go to the organisation's default setup language list"
+     ], answer:1,
+     hint:`Check which languages default setup supports.`,
+     why:`Default setup in Azure DevOps covers C#, C/C++, Java, JavaScript/TypeScript, Python, Ruby and Rust. Go and Swift need advanced setup with the <code>AdvancedSecurity-Codeql-*</code> tasks.`},
+    {id:"az6", type:"mc", title:"Block new vulnerabilities, not old ones",
+     q:`The repository has 40 existing high-severity alerts that will take months to fix. Leadership wants to stop <b>new</b> high and critical vulnerabilities from being merged into <code>main</code> starting today, without blocking every PR on the backlog. What do you configure?`,
+     options:[
+       "Status check AdvancedSecurity/AllHighAndCritical as a required branch policy",
+       "A build validation policy running the Advanced Security tasks, plus the AdvancedSecurity/NewHighAndCritical status check as a required policy",
+       "Push protection",
+       "Dismiss all 40 alerts as risk accepted"
+     ], answer:1,
+     hint:`One status check looks at all alerts; the other only at those introduced by the PR.`,
+     why:`<code>NewHighAndCritical</code> only blocks vulnerabilities introduced by the pull request, and it needs a build validation pipeline that scans the PR branch. <code>AllHighAndCritical</code> would block every PR until the backlog is fixed. Mass-dismissing alerts hides real risk.`},
+    {id:"az7", type:"mc", title:"Who can dismiss an alert?",
+     q:`A developer with <b>Contributor</b> rights can see a dependency alert but can't close it as "Risk accepted". By default, who can dismiss Advanced Security alerts?`,
+     options:[
+       "Any Contributor",
+       "Project Administrators",
+       "Only the person who wrote the vulnerable code",
+       "Readers"
+     ], answer:1,
+     hint:`Viewing and dismissing need different permission levels.`,
+     why:`By default Contributors can view alerts and Project Administrators can dismiss them (reasons: risk accepted or false positive). Advanced Security permissions can be adjusted, and managing enablement needs Project Collection Administrator or the "Advanced Security: manage settings" permission.`}
+  ]
+},
+/* ================================================================ 8 */
+{
+  group:"Azure DevOps & Defender",
+  title:"Defender for Cloud DevOps security",
+  tag:"connectors · MSDO · PR annotations · CSPM",
+  intro:`<b>DevOps security in Microsoft Defender for Cloud</b> gives the security team one console across <b>Azure DevOps, GitHub and GitLab</b>. You connect each platform with a <b>connector</b>; Defender then shows an inventory, posture recommendations and scan findings (code, secrets, dependencies, IaC). The <b>Microsoft Security DevOps (MSDO)</b> extension for Azure Pipelines and action for GitHub run open-source analysers in your pipelines and feed their results back.`,
+  sections:[
+    {h:"Connect", lang:"text", code:`Defender for Cloud → Environment settings → Add environment → Azure DevOps | GitHub | GitLab
+Permissions:  Azure: Subscription Contributor or Security Admin (to create the connector)
+              Azure DevOps: Project Collection Administrator   GitHub: Organization Owner
+              GitLab: Group Owner                              Viewing findings: Security Reader`},
+    {h:"Free vs paid", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Capability</th><th>Foundational CSPM (free)</th><th>Defender CSPM (paid)</th></tr>
+<tr><td>Inventory of DevOps resources</td><td>✔</td><td>✔</td></tr>
+<tr><td>Recommendations: DevOps environment misconfigurations</td><td>✔</td><td>✔</td></tr>
+<tr><td>Recommendations: code, secret, dependency and IaC findings</td><td>✔ (needs a scanner: GHAS/GHAzDO, MSDO or agentless code scanning)</td><td>✔</td></tr>
+<tr><td>Pull request annotations</td><td></td><td>✔</td></tr>
+<tr><td>Code-to-cloud mapping (containers, IaC)</td><td></td><td>✔</td></tr>
+<tr><td>Attack path analysis, cloud security explorer, SBOM queries</td><td></td><td>✔</td></tr>
+</table></div>`},
+    {h:"Microsoft Security DevOps in Azure Pipelines", lang:"yaml", code:`steps:
+  - task: MicrosoftSecurityDevOps@1
+    displayName: Microsoft Security DevOps
+    inputs:
+      categories: 'IaC, containers'   # code | artifacts | IaC | containers (default: all)
+      # tools: 'templateanalyzer, trivy'   # bandit, binskim, checkov, eslint, templateanalyzer, terrascan, trivy
+      break: true                     # fail the step on high-severity results`,
+     after:`<p>Install the <b>Microsoft Security DevOps</b> extension from the Marketplace first (Project Collection Administrator). Results are published as SARIF to the <code>CodeAnalysisLogs</code> pipeline artifact, which is the name Defender for Cloud watches. Third-party SARIF can be published to the same artifact with <code>PublishBuildArtifacts@1</code>. The <i>SARIF SAST Scans Tab</i> extension shows results in the run's <b>Scans</b> tab. MSDO's old secret scanner (CredScan) is deprecated; secrets are covered by GHAzDO.</p>`},
+    {h:"…and in GitHub Actions", lang:"yaml", code:`permissions:
+  contents: read
+  id-token: write          # federation with Defender for Cloud
+  actions: read
+  security-events: write   # only needed to upload SARIF to code scanning (GHAS)
+steps:
+  - uses: actions/checkout@v6
+  - uses: microsoft/security-devops-action@v1
+    id: msdo
+  - uses: github/codeql-action/upload-sarif@v4
+    with:
+      sarif_file: \${{ steps.msdo.outputs.sarifFile }}`},
+    {h:"Pull request annotations", p:`<b>Azure DevOps</b>: needs Defender CSPM, the MSDO extension in a pipeline that runs as a <b>build validation</b> policy on the target branch, and annotations switched on in <b>Defender for Cloud → DevOps security → Manage resources</b> (optionally per category and minimum severity). Currently only <b>Infrastructure-as-Code</b> findings are annotated. <b>GitHub</b>: annotations come through GitHub Advanced Security, with the MSDO workflow triggered on <code>pull_request</code>. GitLab merge requests don't get annotations.`},
+    {h:"Agentless code scanning (preview)", p:`Through the Azure DevOps and GitHub connectors, Defender can also scan the <b>default branch</b> of repositories <b>without any pipeline changes</b> (code vulnerabilities, IaC misconfigurations, open-source dependencies) and generate a queryable SBOM.`}
+  ],
+  tip:`"Security team wants one view across Azure DevOps and GitHub" = <b>Defender for Cloud DevOps connectors</b>. "Run Checkov / Template Analyzer / Trivy in the pipeline and send results to Defender" = <b>MSDO</b> (<code>MicrosoftSecurityDevOps@1</code> or <code>microsoft/security-devops-action</code>). PR annotations and code-to-cloud mapping = <b>Defender CSPM</b>. In Azure DevOps the artifact name <code>CodeAnalysisLogs</code> matters.`,
+  exercises:[
+    {id:"df1", type:"match", title:"Free or paid plan?",
+     q:`For an Azure DevOps connector, which Defender for Cloud plan do you need at minimum?`,
+     choices:["Foundational CSPM (free)","Defender CSPM"],
+     rows:[
+       ["Inventory of connected organisations, projects and repositories","Foundational CSPM (free)"],
+       ["Recommendations for DevOps environment misconfigurations","Foundational CSPM (free)"],
+       ["Recommendations for exposed secrets found by GHAzDO","Foundational CSPM (free)"],
+       ["Pull request annotations","Defender CSPM"],
+       ["Mapping a running container back to the pipeline and repository that built it","Defender CSPM"],
+       ["Attack path analysis that includes DevOps resources","Defender CSPM"]
+     ],
+     hint:`Visibility and recommendations are free; contextual features (annotations, code-to-cloud, attack paths) are paid.`,
+     why:`Foundational CSPM gives inventory and recommendations, as long as a scanner (GHAzDO, MSDO or agentless scanning) produces the findings. Defender CSPM adds PR annotations, code-to-cloud mapping, attack paths, cloud security explorer and SBOM queries.`},
+    {id:"df2", type:"text", lang:"yaml", title:"Add MSDO to an Azure pipeline",
+     q:`Write the <code>steps:</code> of an Azure pipeline that runs <b>Microsoft Security DevOps</b>:
+      <ul class="tips">
+        <li>task <code>MicrosoftSecurityDevOps@1</code> with a <code>displayName</code></li>
+        <li>run only the <code>IaC</code> and <code>containers</code> categories</li>
+        <li>fail the step on high-severity results</li>
+      </ul>`,
+     starter:`steps:
+`,
+     checks:[
+       {l:"MicrosoftSecurityDevOps@1 task", t:a => a.h("**steps[].task",/^MicrosoftSecurityDevOps@1$/i)},
+       {l:"Has a displayName", t:a => a.item("**steps",{task:/^MicrosoftSecurityDevOps@1$/i, displayName:/\S/})},
+       {l:"categories include IaC and containers", t:a => a.item("**steps",{task:/^MicrosoftSecurityDevOps@1$/i, "inputs.categories":/\biac\b/i}) && a.item("**steps",{task:/^MicrosoftSecurityDevOps@1$/i, "inputs.categories":/\bcontainers\b/i})},
+       {l:"break: true", t:a => a.item("**steps",{task:/^MicrosoftSecurityDevOps@1$/i, "inputs.break":"true"})}
+     ],
+     hint:`Inputs: <code>categories</code> is a comma-separated string; the fail switch is called <code>break</code>.`,
+     solution:`steps:
+  - task: MicrosoftSecurityDevOps@1
+    displayName: 'Microsoft Security DevOps'
+    inputs:
+      categories: 'IaC, containers'
+      break: true`,
+     why:`<code>categories: 'IaC, containers'</code> runs the IaC analysers (such as Template Analyzer and Checkov) and the container scanner (Trivy). <code>break: true</code> fails the step on high-severity results. The SARIF output goes to the <code>CodeAnalysisLogs</code> artifact, where Defender for Cloud picks it up.`},
+    {id:"df3", type:"mc", title:"Annotations don't appear",
+     q:`An Azure DevOps organisation is connected to Defender for Cloud with <b>Defender CSPM</b>, and the MSDO task runs in the CI pipeline. Bicep misconfigurations show up in Defender, but <b>no annotations</b> appear on pull requests. What is the most likely missing piece?`,
+     options:[
+       "The pipeline isn't configured as a build validation policy on the target branch, and/or annotations aren't switched on under DevOps security → Manage resources",
+       "PR annotations only work for GitLab",
+       "Bicep findings can't be annotated; only CodeQL results can",
+       "The repository needs Dependabot"
+     ], answer:0,
+     hint:`Annotations need a PR-triggered run plus a setting in the Defender portal.`,
+     why:`For Azure DevOps you need a build validation policy so the MSDO pipeline runs on the PR, and annotations must be enabled per repository in Defender for Cloud (DevOps security → Manage resources). IaC findings such as Bicep, ARM and Terraform are exactly what's currently annotated.`},
+    {id:"df4", type:"fill", title:"Feed third-party SARIF to Defender", mono:true,
+     q:`A pipeline runs a third-party scanner that writes <code>results.sarif</code>. Fill in the step so Defender for Cloud ingests the findings for the onboarded Azure DevOps repository.`,
+     tpl:`- task: [[0]]
+  inputs:
+    PathtoPublish: 'results.sarif'
+    ArtifactName: '[[1]]'`,
+     blanks:[["PublishBuildArtifacts@1"],["CodeAnalysisLogs"]],
+     hint:`It's the classic "publish build artifacts" task, and the artifact name is the one MSDO also uses.`,
+     why:`Defender for Cloud continuously watches the <code>CodeAnalysisLogs</code> artifact of pipelines in onboarded repositories. Publishing SARIF there with <code>PublishBuildArtifacts@1</code> brings third-party findings into the "code scanning findings should be resolved" recommendation.`},
+    {id:"df5", type:"text", lang:"yaml", title:"MSDO in GitHub Actions",
+     q:`Write a job (under <code>jobs:</code>) that runs the MSDO action and uploads its SARIF to GitHub code scanning:
+      <ul class="tips">
+        <li><code>runs-on: ubuntu-latest</code>, permissions <code>contents: read</code>, <code>id-token: write</code>, <code>security-events: write</code></li>
+        <li>checkout → <code>microsoft/security-devops-action</code> with <code>id: msdo</code> → <code>github/codeql-action/upload-sarif</code> with <code>sarif_file: \${{ steps.msdo.outputs.sarifFile }}</code></li>
+      </ul>`,
+     starter:`jobs:
+`,
+     checks:[
+       {l:"runs-on: ubuntu-latest", t:a => a.h("jobs.*.runs-on","ubuntu-latest")},
+       {l:"id-token: write", t:a => a.h("**permissions.id-token","write")},
+       {l:"security-events: write", t:a => a.h("**permissions.security-events","write")},
+       {l:"contents: read", t:a => a.h("**permissions.contents","read")},
+       {l:"MSDO action with id msdo", t:a => a.item("jobs.*.steps",{uses:/^microsoft\/security-devops-action@/, id:"msdo"})},
+       {l:"upload-sarif uses steps.msdo.outputs.sarifFile", t:a => a.item("jobs.*.steps",{uses:/^github\/codeql-action\/upload-sarif@/, "with.sarif_file":/steps\.msdo\.outputs\.sarifFile/})},
+       {l:"Order: checkout → MSDO → upload", t:a => { const c = a.first("jobs.*.steps[].uses",/^actions\/checkout@/), m = a.first("jobs.*.steps[].uses",/security-devops-action@/), u = a.first("jobs.*.steps[].uses",/upload-sarif@/); return isFinite(u) && c < m && m < u; }}
+     ],
+     hint:`<code>id</code> sits next to <code>uses</code> in the step, so the next step can read <code>steps.msdo.outputs.sarifFile</code>.`,
+     solution:`jobs:
+  msdo:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: microsoft/security-devops-action@v1
+        id: msdo
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: \${{ steps.msdo.outputs.sarifFile }}`,
+     why:`<code>id-token: write</code> lets the action federate with Defender for Cloud. The action exposes the SARIF path as the <code>sarifFile</code> output, and <code>upload-sarif</code> (with <code>security-events: write</code>) turns the results into code scanning alerts, which needs GitHub Advanced Security on private repositories.`},
+    {id:"df6", type:"multi", title:"What can Defender connect to?",
+     q:`Which can be onboarded to Defender for Cloud DevOps security with a connector? <i>Select all that apply.</i>`,
+     options:[
+       "Azure DevOps Services organisations",
+       "GitHub (Enterprise Cloud) organisations",
+       "GitLab (SaaS) groups",
+       "Azure DevOps Server on-premises collections",
+       "Bitbucket Server"
+     ], answer:[0,1,2],
+     hint:`Three cloud-hosted platforms are supported.`,
+     why:`DevOps security supports Azure DevOps Services, GitHub (Enterprise Cloud) and GitLab SaaS. On-premises Azure DevOps Server and Bitbucket aren't supported platforms.`}
+  ]
+},
+/* ================================================================ 9 */
+{
+  group:"Azure DevOps & Defender",
+  title:"GHAS + Defender for Cloud integration",
+  tag:"code-to-runtime · runtime risk · remediation",
+  intro:`The <b>GitHub Advanced Security integration with Microsoft Defender for Cloud</b> links source repositories to the cloud workloads they produce, in both directions. Security teams see which GHAS findings are in code that's <b>actually deployed and exposed</b>, and developers see that runtime context directly in GitHub.`,
+  sections:[
+    {h:"Prerequisites", lang:"text", code:`• A GitHub connector in Defender for Cloud (GitHub organisation onboarded)
+• A GitHub Advanced Security licence
+• Defender CSPM enabled on the subscription
+• Roles: Security Admin in Azure, Organization owner in GitHub
+• Optional: Microsoft Security Copilot for automated remediation
+• Commercial clouds only`},
+    {h:"What it adds", after:`<ul class="tips">
+<li><b>Automatic code-to-runtime mapping</b>: every running containerised workload is traced back to its repository of origin (and vice versa), without manual tagging.</li>
+<li><b>Production-aware prioritisation</b>: GHAS alerts get <b>runtime risk factors</b> from Defender CSPM's attack-path analysis: <b>Internet exposure</b>, <b>Sensitive data</b>, <b>Critical resources</b>, <b>Lateral movement</b>. You can filter GHAS alerts and security campaigns by them.</li>
+<li><b>Unified remediation</b>: from Defender, a security manager can create a <b>GitHub issue</b> on the originating repository with runtime context; engineering can assign it to a developer or to the Copilot coding agent. Status is synchronised back to Defender.</li>
+</ul>`},
+    {h:"In practice", p:`An image built from <code>contoso/payments-api</code> runs in AKS. Defender sees that the workload is internet-exposed and handles sensitive data, so the CVE in that image is raised to <b>critical</b> in GitHub's Security tab, and an issue with full runtime context can be assigned to the repository's code owners.`}
+  ],
+  tip:`"Prioritise the vulnerabilities in code that is actually running and exposed" or "trace a runtime finding back to the repository and owner" = <b>GHAS + Defender for Cloud integration</b> (needs a GitHub connector, a GHAS licence and <b>Defender CSPM</b>). This is a GitHub-only integration; for Azure Repos, Defender shows GHAzDO findings through the Azure DevOps connector.`,
+  exercises:[
+    {id:"dg1", type:"multi", title:"What do you need?",
+     q:`Which are prerequisites for the GitHub Advanced Security integration with Defender for Cloud? <i>Select all that apply.</i>`,
+     options:[
+       "A GitHub connector in Defender for Cloud",
+       "A GitHub Advanced Security licence",
+       "Defender CSPM enabled on the subscription",
+       "The Microsoft Security DevOps extension installed in Azure DevOps",
+       "GitLab Ultimate"
+     ], answer:[0,1,2],
+     hint:`It's GitHub-specific and builds on the paid posture plan.`,
+     why:`The integration needs the GitHub organisation onboarded through a connector, a GHAS licence for the findings, and Defender CSPM for the runtime context (attack paths). The Azure DevOps extension and GitLab aren't involved.`},
+    {id:"dg2", type:"match", title:"Runtime risk factors",
+     q:`Match each runtime risk factor to its meaning.`,
+     choices:["Internet exposure","Sensitive data","Critical resources","Lateral movement"],
+     rows:[
+       ["The workload can be reached from the public internet","Internet exposure"],
+       ["The workload processes regulated or confidential data","Sensitive data"],
+       ["The workload is tagged or classified as business-critical","Critical resources"],
+       ["An attacker could pivot through the workload to reach other resources","Lateral movement"]
+     ],
+     hint:`The names describe the risk quite literally.`,
+     why:`These factors come from Defender CSPM's attack-path analysis of the running workload and are attached to the GHAS alerts in the repository that built it, so teams can fix what's actually exploitable first.`},
+    {id:"dg3", type:"mc", title:"Which alert first?",
+     q:`A GitHub organisation has 2,000 open Dependabot and code scanning alerts. The CISO asks you to make sure the team fixes the vulnerabilities in workloads that are <b>actually running in Azure and reachable from the internet</b> first. What do you set up?`,
+     options:[
+       "A weekly CodeQL schedule",
+       "The GHAS integration with Defender for Cloud, then filter alerts (or a security campaign) by the Internet exposure runtime risk factor",
+       "Dependabot version updates for all ecosystems",
+       "Push protection with delegated bypass"
+     ], answer:1,
+     hint:`You need runtime context inside GitHub.`,
+     why:`Only Defender for Cloud knows which workloads are deployed and exposed. The integration maps them back to their repositories and adds runtime risk factors to the GHAS alerts, so you can filter and run campaigns on what matters most.`},
+    {id:"dg4", type:"order", title:"From runtime finding to fix",
+     q:`Order the flow of the integration.`,
+     items:[
+       "Onboard the GitHub organisation to Defender for Cloud with a connector",
+       "Defender maps running workloads back to their repositories of origin",
+       "GHAS alerts receive runtime risk factors such as Internet exposure",
+       "A security manager creates a GitHub issue from Defender with the runtime context",
+       "A developer (or the Copilot coding agent) fixes it, and the status syncs back to Defender"
+     ],
+     hint:`Connect → map → enrich → assign → fix.`,
+     why:`Mapping must exist before alerts can be enriched with runtime risk. Remediation then flows into the tools developers already use (GitHub issues, Copilot), and progress is visible to the security team in Defender.`}
+  ]
+},
+/* ================================================================ 10 */
+{
+  group:"Compliance",
+  title:"Licence compliance & SBOMs",
+  tag:"licence policies · dependency review · SPDX · CycloneDX",
+  intro:`Open-source components come with <b>licences</b>, and some of them conflict with how you distribute your software. Licence compliance means <b>knowing</b> what you ship (an inventory or SBOM) and <b>enforcing</b> a policy (allowed licences) before a new component gets in.`,
+  sections:[
+    {h:"Licence families", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Family</th><th>Examples</th><th>Typical policy for closed-source products</th></tr>
+<tr><td><b>Permissive</b></td><td>MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause</td><td>Allowed (keep notices / attribution)</td></tr>
+<tr><td><b>Weak copyleft</b></td><td>LGPL-2.1, LGPL-3.0, MPL-2.0</td><td>Review: changes to the component itself must be shared</td></tr>
+<tr><td><b>Strong copyleft</b></td><td>GPL-2.0, GPL-3.0</td><td>Usually blocked if you distribute the software</td></tr>
+<tr><td><b>Network copyleft</b></td><td>AGPL-3.0</td><td>Usually blocked, even for SaaS: network use counts as distribution</td></tr>
+</table></div>
+<p>Policies use <b>SPDX licence identifiers</b> such as <code>MIT</code> or <code>Apache-2.0</code>.</p>`},
+    {h:"Enforce it on pull requests", file:".github/workflows/dependency-review.yml (excerpt)", lang:"yaml", code:`      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC
+          comment-summary-in-pr: on-failure    # needs pull-requests: write`,
+     after:`<p><code>allow-licenses</code> fails the PR when a new dependency's licence isn't on the list. <code>deny-licenses</code> exists but is <b>deprecated</b> and can't be combined with <code>allow-licenses</code>. Larger organisations often add a dedicated software composition analysis tool from the Marketplace for full licence policy management.</p>`},
+    {h:"Software bill of materials (SBOM)", p:`An SBOM is a machine-readable list of every component (and version, supplier, licence) in your software. The two main formats are <b>SPDX</b> (Linux Foundation, also an ISO/IEC standard) and <b>CycloneDX</b> (OWASP). Ways to get one: <b>export</b> it from the GitHub <b>dependency graph</b> (SPDX JSON, via the UI or REST API); generate it in the build with the <b>Microsoft SBOM Tool</b> (SPDX) and publish it with the artefact; or query the SBOM produced by Defender for Cloud <b>agentless code scanning</b> (Defender CSPM). When a new CVE is announced, an SBOM tells you in minutes which products contain the component.`}
+  ],
+  tip:`"Block GPL/AGPL from entering via pull requests" = <b>dependency review</b> with <code>allow-licenses</code> (prefer allow-lists; <code>deny-licenses</code> is deprecated). "Customer or regulator asks for a list of all components" = <b>SBOM</b> (SPDX or CycloneDX), e.g. exported from the dependency graph.`,
+  exercises:[
+    {id:"lc1", type:"match", title:"Classify the licence",
+     q:`Match each SPDX licence to its family.`,
+     choices:["Permissive","Weak copyleft","Strong copyleft","Network copyleft"],
+     rows:[
+       ["MIT","Permissive"],
+       ["Apache-2.0","Permissive"],
+       ["LGPL-2.1","Weak copyleft"],
+       ["MPL-2.0","Weak copyleft"],
+       ["GPL-3.0","Strong copyleft"],
+       ["AGPL-3.0","Network copyleft"]
+     ],
+     hint:`"Lesser" and "Mozilla" licences are file/library-level copyleft; AGPL is the one that covers use over a network.`,
+     why:`Permissive licences only ask for attribution. Weak copyleft (LGPL, MPL) applies to the component itself. GPL extends to derivative works you distribute, and AGPL also treats offering the software over a network as distribution, which is why SaaS companies often block it.`},
+    {id:"lc2", type:"text", lang:"yaml", title:"Licence gate on pull requests",
+     q:`Write a workflow that, on <code>pull_request</code>, fails when a PR adds a dependency whose licence isn't <code>MIT</code>, <code>Apache-2.0</code> or <code>BSD-3-Clause</code>, and posts a summary comment <b>on failure</b>:
+      <ul class="tips">
+        <li>permissions <code>contents: read</code> and <code>pull-requests: write</code></li>
+        <li>one job on <code>ubuntu-latest</code>: checkout, then <code>actions/dependency-review-action</code> (any version)</li>
+        <li>inputs <code>allow-licenses</code> and <code>comment-summary-in-pr: on-failure</code></li>
+      </ul>`,
+     starter:`name: Licence check
+`,
+     checks:[
+       {l:"Triggered by pull_request", t:a => a.h("on.pull_request") || a.h("on","pull_request") || a.h("on[]","pull_request")},
+       {l:"contents: read and pull-requests: write", t:a => a.h("**permissions.contents","read") && a.h("**permissions.pull-requests","write")},
+       {l:"Job on ubuntu-latest with checkout", t:a => a.h("jobs.*.runs-on","ubuntu-latest") && a.h("jobs.*.steps[].uses",/^actions\/checkout@/)},
+       {l:"allow-licenses lists MIT, Apache-2.0 and BSD-3-Clause", t:a => ["MIT","Apache-2\\.0","BSD-3-Clause"].every(l => a.item("jobs.*.steps",{uses:/^actions\/dependency-review-action@/, "with.allow-licenses":new RegExp("(^|[\\s,])" + l + "($|[\\s,])")}))},
+       {l:"comment-summary-in-pr: on-failure", t:a => a.item("jobs.*.steps",{uses:/^actions\/dependency-review-action@/, "with.comment-summary-in-pr":"on-failure"})},
+       {l:"Doesn't also use the deprecated deny-licenses", t:a => !a.h("jobs.*.steps[].with.deny-licenses")}
+     ],
+     hint:`<code>allow-licenses</code> takes a comma-separated list of SPDX identifiers on one line.`,
+     solution:`name: Licence check
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/dependency-review-action@v5
+        with:
+          allow-licenses: MIT, Apache-2.0, BSD-3-Clause
+          comment-summary-in-pr: on-failure`,
+     why:`An allow-list is safer than a deny-list: any licence you didn't approve fails the check, including ones you never thought of. The PR comment needs <code>pull-requests: write</code>. Make the job a required status check so the policy is enforced.`},
+    {id:"lc3", type:"mc", title:"Allow-list or deny-list?",
+     q:`A colleague configures the dependency review action with both <code>allow-licenses: MIT, Apache-2.0</code> and <code>deny-licenses: GPL-3.0</code>. What's wrong?`,
+     options:[
+       "Nothing; using both is the recommended pattern",
+       "The two options can't be combined, and deny-licenses is deprecated: use allow-licenses only",
+       "Licence names must be lower case",
+       "Licence checks only work in Azure Pipelines"
+     ], answer:1,
+     hint:`Read the action's documentation on these two inputs.`,
+     why:`<code>allow-licenses</code> and <code>deny-licenses</code> are mutually exclusive, and <code>deny-licenses</code> is deprecated and may be removed in a future major version. An allow-list already rejects GPL-3.0 because it isn't on the list.`},
+    {id:"lc4", type:"match", title:"SBOM facts",
+     q:`Match each statement to the right term.`,
+     choices:["SPDX","CycloneDX","Dependency graph export","Microsoft SBOM Tool","Agentless code scanning"],
+     rows:[
+       ["SBOM format from the Linux Foundation, also an ISO/IEC standard","SPDX"],
+       ["SBOM format from OWASP","CycloneDX"],
+       ["Download an SPDX SBOM of a GitHub repository from Insights, or via the REST API","Dependency graph export"],
+       ["Generate an SPDX SBOM in your own build pipeline and ship it with the artefact","Microsoft SBOM Tool"],
+       ["Defender for Cloud scans connected repos without pipeline changes and creates a queryable SBOM","Agentless code scanning"]
+     ],
+     hint:`Two are formats, three are ways of producing an SBOM.`,
+     why:`SPDX and CycloneDX are the two dominant SBOM formats. GitHub can export the dependency graph as SPDX; the Microsoft SBOM Tool creates SPDX documents during the build; Defender for Cloud's agentless code scanning (Defender CSPM) builds an SBOM you can query across repositories.`},
+    {id:"lc5", type:"mc", title:"Why bother with an SBOM?",
+     q:`A critical vulnerability is announced in a widely used compression library. Which practice lets you answer "which of our 120 services ship the affected version?" within minutes?`,
+     options:[
+       "Push protection",
+       "Keeping an up-to-date SBOM for each release (or querying the dependency graph / Defender's SBOM)",
+       "Running CodeQL with security-and-quality",
+       "Requiring two PR reviewers"
+     ], answer:1,
+     hint:`You need an inventory of components per product and version.`,
+     why:`An SBOM is an inventory of components and versions per build. With SBOMs (or a central dependency inventory) you can search for the affected package immediately instead of inspecting 120 repositories by hand.`}
+  ]
+},
+/* ================================================================ 11 */
+{
+  group:"Review",
+  title:"Mixed exam scenarios",
+  tag:"pick the right tool for the situation",
+  intro:`Exam questions describe a situation and ask for the best tool, setting or order. Use the tips from each module: identify the <b>platform</b> (GitHub or Azure Repos), the <b>scan type</b> (code, secrets, dependencies, licences, containers), the <b>point in the flow</b> (push, PR, build, registry, runtime) and <b>who needs to see</b> the result (developers in the PR or the security team in Defender).`,
+  sections:[
+    {h:"Decision cheat sheet", lang:"text", code:`Secret must never reach the repo ............ push protection (GitHub or Azure Repos)
+Find secrets already in history ............. secret scanning alerts
+Vulnerable package added in a PR ............ dependency review action  |  GHAzDO dependency scanning + build validation
+Known-vulnerable package already in use ..... Dependabot alerts (+ security updates)
+Keep packages current ....................... Dependabot version updates (dependabot.yml)
+Vulnerability in our own code ............... CodeQL: default setup, or advanced setup for builds/containers
+Third-party scanner results ................. SARIF → upload-sarif  |  AdvancedSecurity-Publish@1 / CodeAnalysisLogs
+Image in a registry, new CVE ................ Defender for Cloud registry vulnerability assessment
+One security view across ADO/GitHub/GitLab .. Defender for Cloud DevOps security connectors
+IaC findings as PR comments in ADO .......... MSDO + build validation + PR annotations (Defender CSPM)
+Prioritise by runtime exposure .............. GHAS + Defender for Cloud integration
+Licence policy / component inventory ........ allow-licenses in dependency review / SBOM (SPDX, CycloneDX)`}
+  ],
+  tip:`Read for the platform first: an answer with a GitHub Action is wrong for an Azure Repos question, and vice versa. Then look for timing words: "before it is pushed" (push protection), "before it is merged" (PR checks), "already deployed" (registry or runtime).`,
+  exercises:[
+    {id:"sc1", type:"mc", title:"All-Azure DevOps shop",
+     q:`Contoso hosts all code in <b>Azure Repos</b> and builds with Azure Pipelines. They need SAST, open-source vulnerability scanning and secret detection with push protection, and the central security team wants to see all findings in <b>Defender for Cloud</b>. What's the best combination?`,
+     options:[
+       "GitHub Code Security and GitHub Secret Protection on github.com",
+       "GitHub Advanced Security for Azure DevOps (or Secret Protection + Code Security for Azure DevOps) on the repos, plus an Azure DevOps connector in Defender for Cloud",
+       "Dependabot and CodeQL default setup on github.com",
+       "MSDO with CredScan enabled"
+     ], answer:1,
+     hint:`The code is in Azure Repos, so GitHub-hosted products don't apply directly.`,
+     why:`GHAzDO (or its two standalone products) provides CodeQL, dependency scanning, secret scanning and push protection for Azure Repos. Connecting the Azure DevOps organisation to Defender for Cloud surfaces these findings for the security team. MSDO's CredScan is deprecated.`},
+    {id:"sc2", type:"mc", title:"Gate on vulnerable additions in GitHub",
+     q:`In a GitHub repository, you must make it <b>impossible to merge</b> a pull request that adds an npm package with a <b>critical</b> vulnerability. What do you do?`,
+     options:[
+       "Enable Dependabot version updates",
+       "Add a dependency review workflow with fail-on-severity: critical and make it a required status check in a branch ruleset",
+       "Enable push protection",
+       "Schedule CodeQL to run daily"
+     ], answer:1,
+     hint:`You need a PR-time check on dependency changes, and something that makes it mandatory.`,
+     why:`The dependency review action fails when the PR introduces vulnerable dependencies at or above the threshold; requiring it in a ruleset (or branch protection) stops the merge. Version updates and CodeQL don't evaluate the dependency diff of a PR.`},
+    {id:"sc3", type:"mc", title:"Bicep findings in Azure DevOps PRs",
+     q:`A platform team writes Bicep and Terraform in Azure Repos. They want misconfigurations to appear <b>as comments in pull requests</b>, and the security team wants them in Defender for Cloud. What's required?`,
+     options:[
+       "CodeQL default setup",
+       "The MSDO extension in a pipeline used as build validation, an Azure DevOps connector with Defender CSPM, and PR annotations enabled in Defender for Cloud",
+       "Dependabot with the terraform ecosystem",
+       "Secret scanning custom patterns"
+     ], answer:1,
+     hint:`IaC misconfigurations come from MSDO's analysers; annotations are a Defender CSPM feature.`,
+     why:`MSDO runs Template Analyzer, Checkov and Terrascan on the templates; the connector brings results into Defender; PR annotations (Defender CSPM) post IaC findings into PRs whose build validation runs the MSDO pipeline. CodeQL doesn't analyse Bicep.`},
+    {id:"sc4", type:"multi", title:"Choose advanced setup",
+     q:`In which situations must you use CodeQL <b>advanced setup</b> instead of default setup on GitHub? <i>Select all that apply.</i>`,
+     options:[
+       "The C++ code needs a custom build script before analysis",
+       "The analysis must run inside a specific container image",
+       "You want to run a custom query pack from your security team",
+       "You just want the default queries on the default branch with no YAML",
+       "You want languages to be detected automatically"
+     ], answer:[0,1,2],
+     hint:`Default setup = no workflow, built-in suites, automatic detection.`,
+     why:`Custom builds, job containers and custom query packs all need a workflow you control. "No YAML" and "detect languages automatically" are exactly what default setup gives you.`},
+    {id:"sc5", type:"mc", title:"Key pushed to a public repo",
+     q:`An Azure Storage key was pushed to a <b>public</b> GitHub repository an hour ago, before push protection was turned on. A secret scanning alert is open. What do you do <b>first</b>?`,
+     options:[
+       "Force-push to rewrite history so the key disappears",
+       "Rotate (regenerate) the storage key in Azure and switch consumers to the new key from Key Vault",
+       "Make the repository private",
+       "Dismiss the alert as \"Won't fix\""
+     ], answer:1,
+     hint:`Public plus an hour means the key may already have been copied.`,
+     why:`A secret pushed to a public repository must be treated as compromised. Invalidating it is the only step that actually removes the risk. Rewriting history or making the repo private afterwards doesn't un-leak it; do those after rotation if policy requires.`},
+    {id:"sc6", type:"mc", title:"Too many low-impact alerts",
+     q:`A GitHub repository gets dozens of Dependabot alerts for <b>development-only</b> npm packages with low real-world impact, and the team is starting to ignore all alerts. What reduces the noise without turning alerts off?`,
+     options:[
+       "Disable Dependabot alerts",
+       "Use Dependabot auto-triage rules, for example GitHub's preset that dismisses low-impact alerts for development dependencies, or custom rules",
+       "Set open-pull-requests-limit: 0",
+       "Switch to security-and-quality"
+     ], answer:1,
+     hint:`There's a feature that automatically dismisses or snoozes alerts by criteria.`,
+     why:`Auto-triage rules dismiss or snooze alerts that match criteria such as severity, scope or package, so real issues stay visible. GitHub's presets work everywhere; custom rules on private repositories need GitHub Code Security. Limiting PRs doesn't touch alerts, and query suites are a CodeQL setting.`}
+  ]
+}
+];
+
+/* ===================================================================
+   MINI YAML PARSER (same as the Pipelines and Flow of Work labs)
+   Turns YAML into a flat list of { path, value } entries, e.g.
+     body[0].type = textarea
+   =================================================================== */
+const toStr = t => t.reduce((s, x) => x[0] === "[" ? s + x : (s ? s + "." + x : x), "");
+
+function cleanVal(v){
+  v = (v || "").trim();
+  if (v[0] === "'"){ const m = v.match(/^'((?:[^']|'')*)'/); if (m) return m[1].replace(/''/g, "'"); }
+  if (v[0] === '"'){ const m = v.match(/^"((?:[^"\\]|\\.)*)"/); if (m) return m[1]; }
+  const ci = v.search(/(^|\s)#/);
+  return (ci >= 0 ? v.slice(0, ci) : v).trim();
+}
+
+function splitFlow(inner){
+  const out = []; let cur = "", depth = 0, q = null;
+  for (const ch of inner){
+    if (q){ cur += ch; if (ch === q) q = null; continue; }
+    if (ch === "'" || ch === '"'){ q = ch; cur += ch; continue; }
+    if ("[{(".includes(ch)) depth++;
+    if ("]})".includes(ch)) depth--;
+    if (ch === "," && depth === 0){ out.push(cur); cur = ""; continue; }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur);
+  return out.map(s => s.trim()).filter(Boolean);
+}
+
+function parseYaml(text){
+  const lines = text.replace(/\r/g, "").split("\n");
+  const entries = [], errors = [];
+  const root = {col:-1, gt:[], it:[], kids:null};
+  const stack = [root], counters = new Map();
+  const top = () => stack[stack.length - 1];
+  const add = (gt, it, value, line) => entries.push({gt, it, gen:toStr(gt), idx:toStr(it), value, line});
+  let flagged = -1;
+  const sibling = (parent, col, ln, kind) => {
+    if (parent.kind && parent.kind !== kind && flagged !== ln){
+      flagged = ln;
+      errors.push(`Line ${ln}: this ${kind === "list" ? "list item" : "key"} sits at the same level as ${kind === "list" ? "keys" : "\"- \" list items"} under the same parent. Check the indentation.`);
+    }
+    parent.kind = parent.kind || kind;
+    if (parent.kids === null) parent.kids = col;
+    else if (parent.kids !== col && flagged !== ln)
+      errors.push(`Line ${ln}: indented ${col} spaces, but its siblings use ${parent.kids}. Items at the same level must line up exactly.`);
+  };
+  let lastScalar = null;
+
+  for (let i = 0; i < lines.length; i++){
+    const raw = lines[i], ln = i + 1;
+    if (!raw.trim() || /^\s*#/.test(raw)) continue;
+    if (/^ *\t/.test(raw)){ errors.push(`Line ${ln}: a tab is used for indentation. YAML only allows spaces.`); continue; }
+    const lineCol = raw.match(/^ */)[0].length;
+    let col = lineCol, rest = raw.slice(col).replace(/\s+$/, "");
+    if (lastScalar && col > lastScalar.col && (flagged = ln))
+      errors.push(`Line ${ln}: indented under "${lastScalar.key}" (line ${lastScalar.ln}), but that key already has a value on its own line.`);
+    lastScalar = null;
+
+    let dashNode = null;
+    while (/^-(\s|$)/.test(rest)){
+      while (stack.length > 1 && (top().col > col || (top().dash && top().col === col))) stack.pop();
+      const parent = top();
+      sibling(parent, col, ln, "list");
+      const n = counters.get(parent) ?? 0; counters.set(parent, n + 1);
+      dashNode = {col, gt:[...parent.gt, "[]"], it:[...parent.it, `[${n}]`], kids:null, dash:true};
+      stack.push(dashNode);
+      const m = rest.match(/^-\s*/)[0].length;
+      col += m; rest = rest.slice(m);
+    }
+    if (!rest) continue;
+
+    const km = /^['"]/.test(rest) ? null : rest.match(/^(.+?)\s*:(?:\s+(.*))?$/);
+    if (!km){
+      if (dashNode) add(dashNode.gt, dashNode.it, cleanVal(rest), ln);
+      else errors.push(`Line ${ln}: "${rest.slice(0, 40)}" is not a "key: value" pair or a "- item". Check for a missing colon or a missing space after it.`);
+      continue;
+    }
+
+    const key = cleanVal(km[1]) || km[1];
+    while (stack.length > 1 && top().col >= col) stack.pop();
+    const parent = top();
+    sibling(parent, col, ln, "map");
+    const gt = [...parent.gt, key], it = [...parent.it, key];
+    const rawVal = (km[2] || "").trim();
+
+    if (/^[|>][-+]?\d*\s*(#.*)?$/.test(rawVal)){
+      const body = []; let j = i + 1;
+      for (; j < lines.length; j++){
+        const l = lines[j];
+        if (!l.trim()){ body.push(""); continue; }
+        if (l.match(/^ */)[0].length > lineCol) body.push(l); else break;
+      }
+      while (body.length && !body[body.length - 1].trim()) body.pop();
+      const ind = body.filter(x => x.trim()).map(x => x.match(/^ */)[0].length);
+      const min = ind.length ? Math.min(...ind) : 0;
+      if (!body.length) errors.push(`Line ${ln}: "${key}: ${rawVal}" starts a multi-line block, but no indented lines follow.`);
+      add(gt, it, body.map(x => x.slice(min)).join("\n"), ln);
+      i = j - 1;
+      continue;
+    }
+
+    const quoted = /^['"]/.test(rawVal);
+    const v = cleanVal(rawVal);
+    if (v === "" && !quoted){
+      stack.push({col, gt, it, kids:null});
+      add(gt, it, "", ln);
+    } else if (!quoted && /^\[.*\]$/.test(v)){
+      add(gt, it, "", ln);
+      splitFlow(v.slice(1, -1)).forEach((x, k) => add([...gt, "[]"], [...it, `[${k}]`], cleanVal(x), ln));
+      lastScalar = {col, key, ln};
+    } else if (!quoted && /^\{.*\}$/.test(v)){
+      add(gt, it, "", ln);
+      splitFlow(v.slice(1, -1)).forEach(pair => {
+        const pm = pair.match(/^(.+?)\s*:\s*(.*)$/);
+        if (pm) add([...gt, cleanVal(pm[1])], [...it, cleanVal(pm[1])], cleanVal(pm[2]), ln);
+      });
+      lastScalar = {col, key, ln};
+    } else {
+      add(gt, it, v, ln);
+      lastScalar = {col, key, ln};
+    }
+  }
+  return {entries, errors};
+}
+
+function globRe(p){
+  if (p instanceof RegExp) return p;
+  return new RegExp("^" + p.split(/(\*\*|\*|\[\]\?)/).map(s =>
+    s === "**" ? ".*" :
+    s === "*" ? "[^.\\[\\]]*" :
+    s === "[]?" ? "(\\[\\])?" :
+    s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("") + "$", "i");
+}
+const valMatch = (v, w) => w === undefined ? true : w instanceof RegExp ? w.test(v) : String(v).toLowerCase() === String(w).toLowerCase();
+
+function makeApi(entries, src){
+  const find = (p, w) => { const re = globRe(p); return entries.filter(e => re.test(e.gen) && valMatch(e.value, w)); };
+  return {
+    src,
+    h: (p, w) => find(p, w).length > 0,
+    count: (p, w) => find(p, w).length,
+    first: (p, w) => Math.min(Infinity, ...find(p, w).map(e => e.line)),
+    item(listPath, conds){
+      const re = globRe(listPath + "[]"), groups = new Map();
+      for (const e of entries){
+        for (let n = 1; n <= e.gt.length; n++){
+          if (e.gt[n - 1] !== "[]" || !re.test(toStr(e.gt.slice(0, n)))) continue;
+          const k = toStr(e.it.slice(0, n));
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push({rel:toStr(e.gt.slice(n)), value:e.value});
+        }
+      }
+      return [...groups.values()].some(list =>
+        Object.entries(conds).every(([rp, w]) => { const r = globRe(rp); return list.some(x => r.test(x.rel) && valMatch(x.value, w)); }));
+    }
+  };
+}
+
+/* ===================================================================
+   CHECKING (pure functions, no DOM: also used by the self-test)
+   =================================================================== */
+const norm = s => String(s).trim().replace(/\s+/g, " ").toLowerCase();
+const sameSet = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+
+// Returns {ok, results:[{l, ok, sub?}], marks}  (marks drive per-item coloring)
+function grade(ex, ans){
+  switch (ex.type){
+    case "mc": {
+      const ok = ans === ex.answer;
+      return {ok, results:[{l: ans === null || ans === undefined ? "Pick an answer first." : ok ? "Correct!" : "Not quite. Read the hint and try again.", ok}]};
+    }
+    case "multi": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = [];
+      if (ok) r.push({l:"Correct! You found exactly the right options.", ok:true});
+      else {
+        r.push({l: missing ? `${missing} correct option${missing > 1 ? "s" : ""} not selected` : "All correct options selected", ok: !missing});
+        r.push({l: extra ? `${extra} selected option${extra > 1 ? "s are" : " is"} wrong` : "No wrong options selected", ok: !extra});
+      }
+      return {ok, results:r};
+    }
+    case "order": {
+      const seq = ans || [];
+      const marks = seq.map((it, pos) => it === pos);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.items.length;
+      return {ok, marks, results:[{l: ok ? "Correct order!" : `${right}/${ex.items.length} items are in the right position.`, ok}]};
+    }
+    case "match": {
+      const sel = ans || [];
+      const marks = ex.rows.map((r, i) => sel[i] === r[1]);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.rows.length;
+      return {ok, marks, results:[{l: ok ? "All matches correct!" : `${right}/${ex.rows.length} matches correct.`, ok}]};
+    }
+    case "fill": {
+      const vals = ans || [];
+      const marks = ex.blanks.map((acc, i) => acc.some(a => norm(a) === norm(vals[i] || "")));
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.blanks.length;
+      return {ok, marks, results:[{l: ok ? "All blanks correct!" : `${right}/${ex.blanks.length} blanks correct.`, ok}]};
+    }
+    case "lines": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = ok ? [{l:"Correct! You spotted exactly the right lines.", ok:true}] : [
+        {l: missing ? `${missing} line${missing > 1 ? "s" : ""} still to find` : "You found every faulty line", ok: !missing},
+        {l: extra ? `${extra} selected line${extra > 1 ? "s are" : " is"} actually fine` : "No correct lines selected by mistake", ok: !extra}];
+      return {ok, results:r};
+    }
+    case "text": {
+      const text = String(ans || "").replace(/\r/g, "");
+      const results = [];
+      let api;
+      if (ex.lang === "yaml"){
+        const p = parseYaml(text);
+        results.push({l:"Valid YAML structure: spaces only, aligned siblings, key: value pairs", ok: p.errors.length === 0 && p.entries.length > 0, sub:p.errors});
+        api = makeApi(p.entries, text.replace(/^\s*#.*$/gm, ""));
+      } else {
+        const lines = text.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+        api = {src:text, lines};
+      }
+      for (const c of ex.checks){
+        let ok = false;
+        try { ok = !!c.t(api); } catch (e) { ok = false; }
+        results.push({l:c.l, ok});
+      }
+      return {ok: results.every(r => r.ok), results};
+    }
+  }
+  return {ok:false, results:[]};
+}
+
+// The model answer for each exercise, in the same shape grade() expects.
+function modelAnswer(ex){
+  switch (ex.type){
+    case "mc": return ex.answer;
+    case "multi": case "lines": return ex.answer.slice();
+    case "order": return ex.items.map((_, i) => i);
+    case "match": return ex.rows.map(r => r[1]);
+    case "fill": return ex.blanks.map(b => b[0]);
+    case "text": return ex.solution;
+  }
+}
+
+// Deterministic shuffle so the starting order is stable between visits.
+function scramble(id, n){
+  let seed = 0; for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (a.every((v, i) => v === i)) a.reverse();
+  return a;
+}
+
+const ALL_EX = MODULES.flatMap(m => m.exercises);
+
+/* ===================================================================
+   HIGHLIGHTER (tiny, dependency-free)
+   =================================================================== */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function commentAt(v){
+  let q = null;
+  for (let i = 0; i < v.length; i++){
+    const ch = v[i];
+    if (q){ if (ch === q) q = null; continue; }
+    if ((ch === "'" || ch === '"') && (i === 0 || /\s/.test(v[i - 1]))){ q = ch; continue; }
+    if (ch === "#" && (i === 0 || /\s/.test(v[i - 1]))) return i;
+  }
+  return -1;
+}
+function hlValue(v){
+  const ci = commentAt(v);
+  const body = ci >= 0 ? v.slice(0, ci) : v, comment = ci >= 0 ? v.slice(ci) : "";
+  const t = body.trim();
+  let out;
+  if (/^(['"]).*\1$/.test(t)) out = `<span class="ts">${esc(body)}</span>`;
+  else if (/^[|>][-+]?\d*$/.test(t)) out = `<span class="tk">${esc(body)}</span>`;
+  else if (/^(true|false|none|null|~|-?\d+(\.\d+)?)$/i.test(t)) out = `<span class="tn">${esc(body)}</span>`;
+  else out = esc(body);
+  return out + (comment ? `<span class="tc">${esc(comment)}</span>` : "");
+}
+function hlYaml(code){
+  let blockCol = -1;
+  return code.split("\n").map(line => {
+    const ind = line.match(/^ */)[0].length;
+    if (blockCol >= 0){
+      if (!line.trim() || ind > blockCol) return esc(line);
+      blockCol = -1;
+    }
+    const [, sp, dash, rest] = line.match(/^(\s*)((?:-\s+|-$)*)(.*)$/);
+    if (rest.startsWith("#")) return esc(sp + dash) + `<span class="tc">${esc(rest)}</span>`;
+    let out = esc(sp) + (dash ? `<span class="tdash">${esc(dash)}</span>` : "");
+    const km = /^['"]/.test(rest) ? null : rest.match(/^(.+?)(\s*:)(\s+.*)?$/);
+    if (km){
+      out += `<span class="tk">${esc(km[1])}</span>${esc(km[2])}`;
+      if (km[3]){
+        const lead = km[3].match(/^\s*/)[0], val = km[3].slice(lead.length);
+        out += lead + hlValue(val);
+        if (/^[|>][-+]?\d*\s*(#.*)?$/.test(val.trim())) blockCol = ind;
+      }
+    } else out += hlValue(rest);
+    return out;
+  }).join("\n");
+}
+function hlSh(code){
+  return code.split("\n").map(line => {
+    const m = line.match(/^(\s*)(#.*)$/);
+    if (m) return esc(m[1]) + `<span class="tc">${esc(m[2])}</span>`;
+    const ci = line.search(/\s#\s/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, c = ci >= 0 ? line.slice(ci) : "";
+    return esc(body).replace(/^(\s*)(git|gh)\b/, '$1<span class="tk">$2</span>').replace(/(\s)(--?[\w-]+)/g, '$1<span class="tt">$2</span>')
+      + (c ? `<span class="tc">${esc(c)}</span>` : "");
+  }).join("\n");
+}
+function hlText(code){
+  // plain-text blocks: highlight a leading label (text before a run of 2+ spaces or dots) and trailing "← note" / "# note" comments
+  return code.split("\n").map(line => {
+    const ci = line.search(/\s(←|#)\s/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, c = ci >= 0 ? line.slice(ci) : "";
+    const m = body.match(/^(\S.*?)(\s{2,}|\s?\.{3,}\s?)(.*)$/);
+    const out = m ? `<span class="tk">${esc(m[1])}</span>${esc(m[2])}${esc(m[3])}` : esc(body);
+    return out + (c ? `<span class="tc">${esc(c)}</span>` : "");
+  }).join("\n");
+}
+function highlight(code, lang){
+  if (lang === "text") return hlText(code);
+  if (lang === "sh") return hlSh(code);
+  return hlYaml(code);
+}
+function codeBlock(code, lang){
+  return `<div class="codewrap"><pre><code>${highlight(code, lang || "yaml")}</code></pre><button class="copy">Copy</button></div>`;
+}
+
+/* ===================================================================
+   UI
+   =================================================================== */
+const KIND = {mc:"Single choice", multi:"Select all that apply", order:"Put in order", match:"Match", fill:"Fill in the blanks", lines:"Spot the error", text:"Write it"};
+
+function startApp(){
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem("az400:lab:security-scanning:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v){ try { localStorage.setItem("az400:lab:security-scanning:" + k, JSON.stringify(v)); } catch {} }
+  };
+  let done = store.get("done", []).filter(id => ALL_EX.some(e => e.id === id));
+  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const $ = s => document.querySelector(s);
+  const state = {};   // exercise id → current answer
+  const modDone = m => m.exercises.filter(e => done.includes(e.id)).length;
+
+  function renderNav(){
+    let html = "", lastGroup = "";
+    MODULES.forEach((m, i) => {
+      if (m.group !== lastGroup){ html += `<div class="group">${m.group}</div>`; lastGroup = m.group; }
+      const n = modDone(m), all = n === m.exercises.length;
+      const cls = [i === current ? "active" : "", all ? "done" : ""].join(" ");
+      html += `<button class="${cls}" data-i="${i}"><span class="num">${all ? "✓" : i + 1}</span>${m.title}<span class="cnt">${n}/${m.exercises.length}</span></button>`;
+    });
+    $("#nav").innerHTML = html;
+    $("#bar").style.width = (done.length / ALL_EX.length * 100) + "%";
+    $("#ptext").textContent = `${done.length} of ${ALL_EX.length} exercises completed`;
+  }
+
+  /* ---------- per-type input rendering ---------- */
+  function bodyHtml(ex){
+    const sid = ex.id;
+    switch (ex.type){
+      case "mc": case "multi":
+        return `<div class="opts">${ex.options.map((o, i) =>
+          `<label class="opt" data-i="${i}"><input type="${ex.type === "mc" ? "radio" : "checkbox"}" name="${sid}" value="${i}"><span>${o}</span></label>`).join("")}</div>`;
+      case "order":
+        return `<ol class="order" id="ol-${sid}"></ol>`;
+      case "match":
+        return `<table class="match">${ex.rows.map((r, i) =>
+          `<tr data-i="${i}"><td>${r[0]}</td><td><select aria-label="Answer ${i + 1}"><option value="">— choose —</option>${ex.choices.map(c => `<option>${esc(c)}</option>`).join("")}</select></td></tr>`).join("")}</table>`;
+      case "fill": {
+        let k = 0;
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => {
+          const w = Math.max(6, ...ex.blanks[+n].map(b => b.length)) + 2;
+          k++; return `<input data-b="${n}" size="${w}" aria-label="Blank ${+n + 1}" autocomplete="off" spellcheck="false">`;
+        });
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines":
+        return `<div class="lines${ex.prose ? " prose" : ""}">${ex.code.map((l, i) =>
+          `<div class="ln" data-i="${i}" role="button" tabindex="0"><span class="no">${i + 1}</span><span>${esc(l) || " "}</span></div>`).join("")}</div>`;
+      case "text":
+        return `<textarea class="${ex.lang === "yaml" ? "" : "short"}" spellcheck="false" aria-label="Answer editor"></textarea>
+          <p class="edhelp">${ex.lang === "yaml" ? "Tab / Shift+Tab indent by 2 spaces · Enter keeps the indentation · " : ""}Ctrl+Enter checks your answer · your draft is saved automatically</p>`;
+    }
+  }
+
+  function solutionHtml(ex){
+    switch (ex.type){
+      case "mc": return `<p><b>Answer:</b> ${ex.options[ex.answer]}</p>`;
+      case "multi": return `<ul class="tips">${ex.answer.map(i => `<li>${ex.options[i]}</li>`).join("")}</ul>`;
+      case "order": return `<ol class="tips">${ex.items.map(t => `<li>${t}</li>`).join("")}</ol>`;
+      case "match": return `<div class="tablewrap"><table class="ref">${ex.rows.map(r => `<tr><td>${r[0]}</td><td><b>${esc(r[1])}</b></td></tr>`).join("")}</table></div>`;
+      case "fill": {
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => `<b><u>${esc(ex.blanks[+n][0])}</u></b>`);
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines": return `<p>Faulty line${ex.answer.length > 1 ? "s" : ""}: ${ex.answer.map(i => `<b>${i + 1}</b>`).join(", ")}</p>`;
+      case "text": return codeBlock(ex.solution, ex.lang === "yaml" ? "yaml" : "text");
+    }
+  }
+
+  function wireExercise(ex, root){
+    const id = ex.id;
+    const q = s => root.querySelector(s);
+    const draftKey = "draft:" + id;
+
+    if (ex.type === "mc"){
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => { state[id] = +inp.value; clearMarks(); });
+      state[id] = null;
+    }
+    if (ex.type === "multi"){
+      state[id] = [];
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => {
+        state[id] = [...root.querySelectorAll("input:checked")].map(x => +x.value); clearMarks();
+      });
+    }
+    if (ex.type === "order"){
+      state[id] = scramble(id, ex.items.length);
+      const ol = q(".order");
+      let dragFrom = null;
+      const draw = (marks) => {
+        ol.innerHTML = state[id].map((it, pos) =>
+          `<li draggable="true" data-pos="${pos}" class="${marks ? (marks[pos] ? "right" : "wrong") : ""}"><span class="pos">${pos + 1}</span><span class="txt">${ex.items[it]}</span>
+            <span class="mv"><button class="btn small" data-mv="-1" ${pos === 0 ? "disabled" : ""} aria-label="Move up">↑</button><button class="btn small" data-mv="1" ${pos === ex.items.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button></span></li>`).join("");
+      };
+      const move = (from, to) => {
+        const a = state[id]; const [x] = a.splice(from, 1); a.splice(to, 0, x); draw();
+      };
+      ol.onclick = e => {
+        const b = e.target.closest("button[data-mv]"); if (!b) return;
+        const pos = +b.closest("li").dataset.pos, to = pos + +b.dataset.mv;
+        if (to >= 0 && to < ex.items.length) move(pos, to);
+      };
+      ol.addEventListener("dragstart", e => { const li = e.target.closest("li"); if (li){ dragFrom = +li.dataset.pos; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", ""); } catch {} } });
+      ol.addEventListener("dragover", e => { if (dragFrom !== null) e.preventDefault(); });
+      ol.addEventListener("drop", e => { e.preventDefault(); const li = e.target.closest("li"); if (li && dragFrom !== null) move(dragFrom, +li.dataset.pos); dragFrom = null; });
+      ol.addEventListener("dragend", () => { dragFrom = null; });
+      root._draw = draw;
+      draw();
+    }
+    if (ex.type === "match"){
+      state[id] = ex.rows.map(() => "");
+      root.querySelectorAll("select").forEach((s, i) => s.onchange = () => { state[id][i] = s.value; s.closest("tr").className = ""; });
+    }
+    if (ex.type === "fill"){
+      state[id] = ex.blanks.map(() => "");
+      root.querySelectorAll(".fill input").forEach(inp => {
+        inp.oninput = () => { state[id][+inp.dataset.b] = inp.value; inp.className = ""; };
+        inp.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); check(); } };
+      });
+    }
+    if (ex.type === "lines"){
+      state[id] = [];
+      const toggle = el => {
+        const i = +el.dataset.i, a = state[id];
+        if (a.includes(i)) a.splice(a.indexOf(i), 1); else a.push(i);
+        root.querySelectorAll(".ln").forEach(l => l.className = "ln" + (a.includes(+l.dataset.i) ? " sel" : ""));
+      };
+      root.querySelectorAll(".ln").forEach(el => {
+        el.onclick = () => toggle(el);
+        el.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(el); } };
+      });
+    }
+    if (ex.type === "text"){
+      const ed = q("textarea");
+      const saved = store.get(draftKey, null);
+      ed.value = saved !== null ? saved : ex.starter;
+      state[id] = ed.value;
+      const save = () => { state[id] = ed.value; store.set(draftKey, ed.value); };
+      const insert = t => {
+        ed.focus();
+        if (!document.execCommand || !document.execCommand("insertText", false, t)){
+          const s = ed.selectionStart, en = ed.selectionEnd;
+          ed.value = ed.value.slice(0, s) + t + ed.value.slice(en);
+          ed.selectionStart = ed.selectionEnd = s + t.length;
+          save();
+        }
+      };
+      ed.addEventListener("input", save);
+      ed.addEventListener("keydown", e => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(); return; }
+        if (ex.lang !== "yaml") return;
+        if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); insert("  "); return; }
+        if (e.key === "Tab" && e.shiftKey){
+          e.preventDefault();
+          const s = ed.selectionStart, ls = ed.value.lastIndexOf("\n", s - 1) + 1;
+          const n = ed.value.slice(ls, ls + 2).match(/^ {0,2}/)[0].length;
+          if (n){ ed.value = ed.value.slice(0, ls) + ed.value.slice(ls + n); ed.selectionStart = ed.selectionEnd = Math.max(ls, s - n); save(); }
+          return;
+        }
+        if (e.key === "Enter" && !e.shiftKey && !e.altKey){
+          const before = ed.value.slice(0, ed.selectionStart);
+          const line = before.slice(before.lastIndexOf("\n") + 1);
+          let ind = line.match(/^ */)[0].length;
+          const dm = line.slice(ind).match(/^(-\s+)+/);
+          if (dm && /:/.test(line)) ind += dm[0].length;
+          if (!/^\s*#/.test(line) && /(:|:\s*[|>][-+]?)\s*$/.test(line)) ind += 2;
+          e.preventDefault();
+          insert("\n" + " ".repeat(ind));
+        }
+      });
+    }
+
+    function clearMarks(){
+      root.querySelectorAll(".opt").forEach(o => o.classList.remove("right", "wrong"));
+    }
+
+    function check(){
+      const g = grade(ex, state[id]);
+      // per-item coloring
+      if (ex.type === "mc" || ex.type === "multi"){
+        clearMarks();
+        const sel = ex.type === "mc" ? (state[id] === null ? [] : [state[id]]) : state[id];
+        sel.forEach(i => root.querySelector(`.opt[data-i="${i}"]`).classList.add(
+          (ex.type === "mc" ? i === ex.answer : ex.answer.includes(i)) ? "right" : "wrong"));
+      }
+      if (ex.type === "order") root._draw(g.marks);
+      if (ex.type === "match") root.querySelectorAll(".match tr").forEach((tr, i) => tr.className = g.marks[i] ? "right" : "wrong");
+      if (ex.type === "fill") root.querySelectorAll(".fill input").forEach(inp => inp.className = g.marks[+inp.dataset.b] ? "right" : "wrong");
+      if (ex.type === "lines") root.querySelectorAll(".ln").forEach(l => {
+        const i = +l.dataset.i, sel = state[id].includes(i);
+        l.className = "ln" + (sel ? (ex.answer.includes(i) ? " right" : " wrong") : "");
+      });
+      q(".results").innerHTML = g.results.map(r =>
+        `<li class="${r.ok ? "pass" : "fail"}">${r.ok ? "✔" : "✘"} ${esc(r.l)}${(r.sub || []).map(s => `<span class="sub">↳ ${esc(s)}</span>`).join("")}</li>`).join("") +
+        (ex.type === "text" ? `<li class="${g.ok ? "pass" : "fail"}"><b>${g.results.filter(r => r.ok).length}/${g.results.length} checks passed${g.ok ? ". Nice work! 🎉" : ""}</b></li>` : "");
+      if (g.ok){
+        q(".why").style.display = "block";
+        if (!done.includes(id)){ done.push(id); store.set("done", done); renderNav(); }
+        root.classList.add("solved");
+      }
+    }
+
+    q(".checkBtn").onclick = check;
+    q(".hintBtn").onclick = () => { const h = q(".hint"); h.style.display = h.style.display === "block" ? "none" : "block"; };
+    q(".solBtn").onclick = e => {
+      const s = q(".solution"), show = s.style.display !== "block";
+      s.style.display = show ? "block" : "none";
+      q(".why").style.display = show || root.classList.contains("solved") ? "block" : "none";
+      e.target.textContent = show ? "Hide solution" : "Show solution";
+    };
+    q(".resetBtn").onclick = () => {
+      if (ex.type === "text") store.set(draftKey, null);
+      const fresh = document.createElement("section");
+      root.replaceWith(fresh);
+      buildExercise(ex, fresh);
+    };
+  }
+
+  function buildExercise(ex, el){
+    const n = ALL_EX.indexOf(ex) + 1;
+    el.className = "exercise" + (done.includes(ex.id) ? " solved" : "");
+    el.id = "ex-" + ex.id;
+    el.innerHTML = `
+      <h3>🧪 ${n}. ${ex.title} <span class="kind">${KIND[ex.type]}</span> <span class="badge">Completed</span></h3>
+      <div>${ex.q}</div>
+      ${bodyHtml(ex)}
+      <div class="btns">
+        <button class="btn primary checkBtn">Check my answer</button>
+        <button class="btn hintBtn">Hint</button>
+        <button class="btn solBtn">Show solution</button>
+        <button class="btn resetBtn">Reset</button>
+      </div>
+      <div class="hint">💡 ${ex.hint}</div>
+      <ul class="results"></ul>
+      <div class="solution"><p class="solhead">Model answer</p>${solutionHtml(ex)}</div>
+      <div class="why"><b>Why:</b> ${ex.why}</div>`;
+    wireExercise(ex, el);
+  }
+
+  function renderModule(){
+    const m = MODULES[current];
+    const sections = m.sections.map(s => `
+        <h3>${s.h}</h3>
+        ${s.p ? `<p>${s.p}</p>` : ""}
+        ${s.file ? `<div class="file">${s.file}</div>` : ""}
+        ${s.code ? codeBlock(s.code, s.lang) : ""}
+        ${s.after || ""}`).join("");
+
+    $("#content").innerHTML = `
+      <span class="tag">Module ${current + 1} of ${MODULES.length} · ${m.tag}</span>
+      <h2>${m.title}</h2>
+      <p class="lead">${m.intro}</p>
+      ${sections}
+      ${m.tip ? `<div class="note exam">🎯 <b>AZ-400 exam tip:</b> ${m.tip}</div>` : ""}
+      <h3 style="margin-top:36px">Exercises (${m.exercises.length})</h3>
+      <div id="exlist"></div>
+      <div class="navfoot">
+        <button class="btn" id="prevBtn" ${current === 0 ? "disabled" : ""}>← Previous</button>
+        <button class="btn" id="nextBtn" ${current === MODULES.length - 1 ? "disabled" : ""}>Next →</button>
+      </div>`;
+    const list = $("#exlist");
+    m.exercises.forEach(ex => { const el = document.createElement("section"); list.appendChild(el); buildExercise(ex, el); });
+    $("#prevBtn").onclick = () => go(current - 1);
+    $("#nextBtn").onclick = () => go(current + 1);
+    renderNav();
+    window.scrollTo(0, 0);
+  }
+
+  function go(i){
+    if (i < 0 || i >= MODULES.length) return;
+    current = i; store.set("current", i);
+    if (side.classList.contains("open")) showMenu(false);
+    renderModule();
+  }
+
+  $("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+  const side = $("#side"), menu = $("#menuBtn");
+  function showMenu(open) {
+    side.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", String(open));
+    if (open) $("#hideMenu").focus();
+    else menu.focus({preventScroll: true});
+  }
+  menu.onclick = () => showMenu(true);
+  $("#hideMenu").onclick = () => showMenu(false);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && side.classList.contains("open")) showMenu(false);
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.classList.contains("copy")) return;
+    const text = e.target.previousElementSibling.innerText;
+    navigator.clipboard?.writeText(text).then(() => { e.target.textContent = "Copied!"; setTimeout(() => e.target.textContent = "Copy", 1200); });
+  });
+  $("#themeBtn").onclick = () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark"; store.set("theme", root.dataset.theme);
+  };
+  $("#resetAllBtn").onclick = () => {
+    if (!confirm("Reset all progress and saved drafts for this lab?")) return;
+    done = []; store.set("done", done);
+    ALL_EX.filter(e => e.type === "text").forEach(e => store.set("draft:" + e.id, null));
+    renderModule();
+  };
+  const t = store.get("theme", null); if (t) document.documentElement.dataset.theme = t;
+
+  renderModule();
+}
+
+if (typeof document !== "undefined" && document.getElementById("content")) startApp();
+</script>
+</body>
+</html>

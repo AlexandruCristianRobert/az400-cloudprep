@@ -1,0 +1,2016 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuring Monitoring Practice Lab</title>
+<style>
+:root{
+  --bg:#f6f8fc; --panel:#ffffff; --text:#15213a; --muted:#5d6678; --line:#e1e5ec;
+  --accent:#365df4; --accent-soft:#edf1ff; --ok:#127a3c; --ok-soft:#e5f5eb; --bad:#b42318; --bad-soft:#fdecea;
+  --warn:#a35200; --warn-soft:#fdf1e3;
+  --code-bg:#0f1720; --code-text:#d6dde8;
+  --k:#7cc4ff; --s:#f2b880; --c:#7d8a9c; --d:#d7a6ff; --n:#9fe3a8; --t:#6fd6c9;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+    --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+    --warn:#f0b450; --warn-soft:#2b2112;
+    --code-bg:#0a0d12;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+  --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+  --warn:#f0b450; --warn-soft:#2b2112;
+  --code-bg:#0a0d12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code,pre,textarea{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:18px;margin:0 8px 4px}
+aside .sub{color:var(--muted);font-size:13px;margin:0 8px 14px}
+.progress{height:6px;background:var(--line);border-radius:4px;margin:0 8px 6px;overflow:hidden}
+.progress>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+.ptext{font-size:12px;color:var(--muted);margin:0 8px 14px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--text);
+  padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button:hover{background:var(--accent-soft)}
+nav button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav .num{flex:0 0 24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+nav button.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+nav .cnt{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400}
+nav .group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+.sidefoot{margin:18px 8px 0;display:grid;gap:10px;justify-items:start}
+.sidefoot a{font-size:13px;color:var(--accent)}
+.theme{font-size:13px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;cursor:pointer}
+main{padding:32px 40px 80px;max-width:980px;width:100%}
+.tag{display:inline-block;font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:20px;margin-bottom:8px}
+h2{font-size:28px;margin:0 0 8px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:8px 0}
+.lead{color:var(--muted);font-size:17px}
+:not(pre)>code{background:var(--accent-soft);padding:1px 6px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+.codewrap{position:relative;margin:12px 0}
+pre{background:var(--code-bg);color:var(--code-text);padding:16px 18px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.55;margin:0}
+.file{font-size:12px;color:var(--muted);margin:12px 0 -6px;font-family:Consolas,monospace}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;background:#ffffff1a;color:#cfd8e3;border:0;border-radius:6px;padding:4px 9px;cursor:pointer}
+.copy:hover{background:#ffffff33}
+.tk{color:var(--k)} .ts{color:var(--s)} .tc{color:var(--c);font-style:italic} .td{color:var(--d)} .tn{color:var(--n)} .tt{color:var(--t)}
+.tdash{color:var(--c)}
+ul.tips,ol.tips{padding-left:20px} .tips li{margin:4px 0}
+table.ref{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+table.ref th,table.ref td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.ref th{background:var(--accent-soft);font-weight:600}
+.tablewrap{overflow-x:auto}
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15px}
+.note.exam{border-left-color:var(--warn);background:var(--warn-soft)}
+.exercise{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.exercise h3{margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exercise h3 .kind{font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 10px}
+.exercise h3 .badge{font-size:12px;background:var(--ok);color:#fff;border-radius:20px;padding:2px 10px;display:none}
+.exercise.solved h3 .badge{display:inline-block}
+.exercise.solved{border-color:var(--ok)}
+textarea{width:100%;min-height:220px;background:var(--code-bg);color:var(--code-text);border:1px solid var(--line);border-radius:10px;
+  padding:14px;font-size:14px;line-height:1.55;resize:vertical;tab-size:2;outline:none;white-space:pre;overflow:auto}
+textarea.short{min-height:120px;white-space:pre-wrap}
+textarea:focus{border-color:var(--accent)}
+.edhelp{font-size:12px;color:var(--muted);margin:4px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.small{padding:2px 9px;font-size:13px}
+.results{list-style:none;padding:0;margin:10px 0}
+.results li{padding:6px 12px;border-radius:7px;margin:4px 0;font-size:14px}
+.results li.pass{background:var(--ok-soft);color:var(--ok)}
+.results li.fail{background:var(--bad-soft);color:var(--bad)}
+.results li .sub{display:block;font-size:13px;margin:2px 0 0 18px;opacity:.9}
+.hint{display:none;background:var(--accent-soft);padding:10px 14px;border-radius:8px;font-size:15px;margin:8px 0}
+.why{display:none;border-left:3px solid var(--ok);background:var(--ok-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:15px}
+.solution{display:none;margin:10px 0}
+.solution .solhead{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+/* choice */
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin-top:5px;flex:0 0 auto}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* order */
+.order{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.order li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.order li .pos{flex:0 0 24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:600}
+.order li .txt{flex:1}
+.order li .mv{display:flex;gap:4px}
+.order li.right{border-color:var(--ok);background:var(--ok-soft)}
+.order li.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* match */
+.match{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.match td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+.match td:first-child{width:58%}
+.match select{width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px}
+.match tr.right td{background:var(--ok-soft)}
+.match tr.wrong td{background:var(--bad-soft)}
+/* fill */
+.fill{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0;line-height:2.3}
+.fill.mono{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre-wrap;line-height:2.2}
+.fill input{font:inherit;font-size:14px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);min-width:90px}
+.fill input.right{border-color:var(--ok);background:var(--ok-soft)}
+.fill input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* lines */
+.lines{background:var(--code-bg);border-radius:10px;padding:8px 0;margin:12px 0;overflow:auto}
+.lines .ln{display:flex;gap:12px;padding:2px 14px;cursor:pointer;color:var(--code-text);font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre;border-left:3px solid transparent}
+.lines .ln:hover{background:#ffffff12}
+.lines .ln .no{color:var(--c);user-select:none;min-width:20px;text-align:right}
+.lines .ln.sel{background:#f2b88026;border-left-color:var(--s)}
+.lines .ln.right{background:#4cc27a2e;border-left-color:var(--n)}
+.lines .ln.wrong{background:#ff7b7230;border-left-color:#ff7b72}
+.lines.prose .ln{font-family:inherit;white-space:normal}
+.navfoot{display:flex;justify-content:space-between;margin-top:30px}
+.menu{display:none}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;inset:0 30% 0 0;z-index:5;transform:translateX(-105%);transition:transform .2s;height:100vh}
+  aside.open{transform:none;box-shadow:0 0 40px #0006}
+  main{padding:16px 16px 60px}
+  .menu{display:inline-block;margin-bottom:12px}
+  h2{font-size:23px}
+  .match td{display:block;width:100% !important;border:0;padding:4px 6px}
+  .match tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}
+}
+
+.lab-links{display:flex;align-items:center;justify-content:space-between;margin:0 8px 12px}
+.lab-links a{color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}
+.lab-links a:hover{text-decoration:underline}
+h2{line-height:1.28;letter-spacing:-.025em}
+main{min-width:0;overflow-wrap:anywhere}
+main input,main select{max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:820px){
+  aside:not(.open){visibility:hidden}
+  aside{width:min(330px,90%);height:100dvh}
+  .lab-links .menu{margin:0}
+  nav button,.btn,.theme{min-height:40px}
+  .btn.small{min-height:32px}
+  input,select,textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="lab-links">
+      <a href="../#/labs" target="_top">← All labs</a>
+      <button class="btn menu" id="hideMenu">Close</button>
+    </div>
+    <h1>Monitoring Lab</h1>
+    <p class="sub">AZ-400 · 5.1 Configuring monitoring</p>
+    <div class="progress"><div id="bar"></div></div>
+    <p class="ptext" id="ptext"></p>
+    <nav id="nav"></nav>
+    <div class="sidefoot">
+      <button class="theme" id="themeBtn">Toggle theme</button>
+      <button class="theme" id="resetAllBtn">Reset progress</button>
+      <a href="../#/labs/flow-of-work" target="_top">Open the Flow of Work Lab</a>
+      <a href="../#/labs/azure-pipelines" target="_top">Open the Azure Pipelines Practice Lab</a>
+      <a href="../#/labs/bicep" target="_top">Open the Bicep Practice Lab</a>
+    </div>
+  </aside>
+  <main>
+    <button class="btn menu" id="menuBtn" aria-controls="side" aria-expanded="false">☰ Modules</button>
+    <div id="content"></div>
+  </main>
+</div>
+
+<script>
+/* ===================================================================
+   MODULE DATA
+   Exercise types (all share: id, title, q, hint, why):
+     mc     options[], answer: index
+     multi  options[], answer: [indexes]           (select all that apply)
+     order  items[] in the CORRECT order (shown shuffled)
+     match  rows: [[left html, correct choice]], choices[]
+     fill   tpl with [[0]], [[1]]… blanks, blanks: [[accepted…]]  (first = shown in solution)
+     lines  code: [lines], answer: [line indexes]  (click the faulty lines)
+     text   lang: "yaml" | "sh", starter, checks: [{l, t: api => bool}], solution
+            yaml → api is the YAML query api (h, item, count, first, src)
+            sh   → api is { src, lines }; use the CLI helpers below
+   =================================================================== */
+
+/* ---------- CLI helpers for "write the command" exercises ----------
+   Joins line continuations (\ in bash, ` in PowerShell), splits into
+   commands, and reads flag values regardless of order, quoting or
+   short/long flag names.                                              */
+function cliCommands(src){
+  const joined = String(src || "").replace(/\r/g, "").replace(/[\\`][ \t]*\n/g, " ");
+  return joined.split("\n").map(l => l.replace(/(^|\s)#.*$/, "").trim().replace(/\s+/g, " ")).filter(l => /^az\s/i.test(l));
+}
+function cliFind(src, prefix){
+  const p = prefix.toLowerCase().replace(/\s+/g, " ");
+  return cliCommands(src).find(c => c.toLowerCase().startsWith(p + " ") || c.toLowerCase() === p) || null;
+}
+// all values following a flag (up to the next flag), quotes removed
+function cliFlag(cmd, names){
+  if (!cmd) return null;
+  const toks = cmd.match(/"[^"]*"|'[^']*'|\S+/g) || [];
+  for (let i = 0; i < toks.length; i++){
+    const t = toks[i].toLowerCase();
+    for (const n of names){
+      const nl = n.toLowerCase();
+      if (t === nl || t.startsWith(nl + "=")){
+        const vals = [];
+        if (t.startsWith(nl + "=")) vals.push(toks[i].slice(n.length + 1));
+        for (let j = i + 1; j < toks.length && !/^--?[a-z]/i.test(toks[j]); j++) vals.push(toks[j]);
+        return vals.map(v => v.replace(/^(["'])([\s\S]*)\1$/, "$2")).join(" ");
+      }
+    }
+  }
+  return null;
+}
+const has = (cmd, names, re) => { const v = cliFlag(cmd, names); return v !== null && (re ? re.test(v.trim()) : v.trim() !== ""); };
+// a variable like $LAW_ID / $env:LAW_ID / ${LAW_ID} or a literal resource ID
+const idOr = name => new RegExp("^(\\$\\{?(env:)?" + name + "\\}?|/subscriptions/\\S+)$", "i");
+
+const MODULES = [
+/* ================================================================ 1 */
+{
+  group:"Azure Monitor foundations",
+  title:"Azure Monitor building blocks",
+  tag:"metrics · logs · data sources · Azure Monitor Agent · DCRs",
+  intro:`<b>Azure Monitor</b> is the single platform that collects, stores, analyses and acts on telemetry from Azure, other clouds and on-premises. Almost every exam question about monitoring starts with two choices: is this data a <b>metric</b> or a <b>log</b>, and <b>how does it get collected</b>?`,
+  sections:[
+    {h:"Metrics versus logs", after:`<div class="tablewrap"><table class="ref">
+<tr><th></th><th>Metrics</th><th>Logs</th></tr>
+<tr><td>Shape</td><td>Numeric values with a timestamp (and optional dimensions)</td><td>Records with many typed columns (events, traces, requests, audit entries…)</td></tr>
+<tr><td>Store</td><td>Azure Monitor Metrics, a time-series database</td><td>Azure Monitor Logs, a <b>Log Analytics workspace</b></td></tr>
+<tr><td>Analyse with</td><td>Metrics explorer</td><td>Log Analytics using <b>KQL</b></td></tr>
+<tr><td>Strength</td><td>Lightweight, near real-time; great for fast threshold alerts and autoscale</td><td>Rich detail; correlate across sources, complex queries, long retention</td></tr>
+<tr><td>Platform default</td><td>Platform metrics are collected <b>automatically</b> (kept 93 days)</td><td>Resource logs need a <b>diagnostic setting</b>; guest OS data needs the <b>agent + DCR</b></td></tr>
+</table></div>`},
+    {h:"Where the data comes from", lang:"plain", code:`Application      ─ Application Insights (OpenTelemetry Distro / autoinstrumentation)
+Guest OS         ─ Azure Monitor Agent + data collection rule  (perf counters, events, syslog, text logs)
+Azure resource   ─ platform metrics (automatic) + resource logs (diagnostic setting)
+Subscription     ─ activity log (automatic, 90 days) → diagnostic setting to keep longer
+Tenant           ─ Microsoft Entra ID sign-in / audit logs (diagnostic setting)
+Custom sources   ─ Logs Ingestion API (via a data collection rule)`},
+    {h:"Azure Monitor Agent (AMA) and data collection rules (DCRs)",
+     p:`The <b>Azure Monitor Agent</b> collects guest data from Windows and Linux machines in Azure, and from on-premises or other-cloud machines through <b>Azure Arc</b>. The legacy Log Analytics agent (MMA/OMS) was retired on 31 August 2024. AMA does not hold its own configuration: a <b>data collection rule</b> says <i>what</i> to collect (<code>dataSources</code>), <i>where</i> to send it (<code>destinations</code>) and <i>which stream goes where</i> (<code>dataFlows</code>, with an optional KQL <code>transformKql</code> to filter or shape data). You <b>associate</b> a DCR with machines. One DCR can serve many machines, and one machine can have several DCRs.`,
+     lang:"plain", code:`{
+  "properties": {
+    "dataSources":  { "windowsEventLogs": [ { "name": "appErrors", "streams": ["Microsoft-Event"],
+                       "xPathQueries": ["Application!*[System[(Level=1 or Level=2)]]"] } ] },
+    "destinations": { "logAnalytics": [ { "name": "lawOps", "workspaceResourceId": "/subscriptions/…/workspaces/law-ops" } ] },
+    "dataFlows":    [ { "streams": ["Microsoft-Event"], "destinations": ["lawOps"] } ]
+  }
+}`}
+  ],
+  tip:`"Collect performance counters / Windows events / syslog from VMs" → <b>Azure Monitor Agent + data collection rule</b>, rolled out at scale with <b>Azure Policy</b>. "Collect resource logs from an Azure service" → <b>diagnostic setting</b>. Treat any answer that installs the Log Analytics agent (MMA) on new machines as a retired path.`,
+  exercises:[
+    {id:"mb1", type:"match", title:"Metric or log?",
+     q:`For each piece of data, choose where Azure Monitor naturally stores it.`,
+     rows:[
+       ["<i>Percentage CPU</i> of a VM, sampled every minute", "Metrics"],
+       ["Windows <i>System</i> event log entries collected from 40 VMs", "Logs"],
+       ["The activity log entry showing who deleted a resource group", "Logs"],
+       ["Request telemetry from a web app with custom properties per request", "Logs"],
+       ["<i>Transactions</i> count on a storage account, used for a 1-minute threshold alert", "Metrics"]
+     ],
+     choices:["Metrics","Logs"],
+     hint:`Is it a number in a time series, or a record with many columns that you query with KQL?`,
+     why:`Platform values such as CPU percentage and storage transactions are numeric time series in Azure Monitor Metrics. Events, activity log entries and application requests are records with many columns, so they are stored as logs in a Log Analytics workspace and queried with KQL.`},
+    {id:"mb2", type:"mc", title:"What arrives without any configuration?",
+     q:`You create a brand-new Azure SQL database and do nothing else. Which monitoring data can you already see in Azure Monitor?`,
+     options:[
+       "Resource logs such as query store runtime statistics, in a Log Analytics workspace",
+       "Platform metrics such as DTU percentage, in metrics explorer",
+       "Application request telemetry in Application Insights",
+       "Guest operating system performance counters"
+     ], answer:1,
+     hint:`Only one of these is collected automatically for every Azure resource.`,
+     why:`Platform metrics are collected automatically and kept for 93 days. Resource logs need a diagnostic setting, application telemetry needs Application Insights instrumentation, and guest OS counters need the Azure Monitor Agent with a data collection rule (and a managed database has no guest OS you can reach).`},
+    {id:"mb3", type:"multi", title:"Azure Monitor Agent facts",
+     q:`Which statements about the Azure Monitor Agent (AMA) and data collection rules are correct? <i>Select all that apply.</i>`,
+     options:[
+       "What to collect and where to send it is defined in data collection rules, not on the agent",
+       "One data collection rule can be associated with many machines",
+       "AMA replaces the Log Analytics agent (MMA/OMS), which was retired in August 2024",
+       "AMA must be configured with the workspace ID and workspace key on each machine",
+       "One machine can send different data to different workspaces by using several DCRs or data flows",
+       "On-premises servers can use AMA after they are connected with Azure Arc"
+     ], answer:[0,1,2,4,5],
+     hint:`The workspace ID + key was how the legacy agent worked.`,
+     why:`AMA is configured centrally through DCRs, which are associated with machines (including Arc-enabled servers). A DCR can target many machines, and its data flows can send different streams to different destinations. Configuring a workspace ID and key on each machine was how the retired Log Analytics agent worked.`},
+    {id:"mb4", type:"fill", title:"Complete the data collection rule", mono:true,
+     q:`Fill in the blanks so this DCR collects the processor counter and sends it to the workspace destination named <code>lawProd</code>.`,
+     tpl:`{
+  "location": "westeurope",
+  "properties": {
+    "[[0]]": {
+      "performanceCounters": [ {
+        "name": "perfBasic",
+        "streams": ["[[1]]"],
+        "samplingFrequencyInSeconds": 60,
+        "counterSpecifiers": ["\\\\Processor(_Total)\\\\% Processor Time"]
+      } ]
+    },
+    "[[2]]": {
+      "logAnalytics": [ { "name": "lawProd", "workspaceResourceId": "/subscriptions/…/workspaces/law-prod" } ]
+    },
+    "[[3]]": [ { "streams": ["Microsoft-Perf"], "destinations": ["[[4]]"] } ]
+  }
+}`,
+     blanks:[["dataSources"],["Microsoft-Perf"],["destinations"],["dataFlows"],["lawProd"]],
+     hint:`Sources, destinations, and the flows that connect them. Performance counters use the <code>Microsoft-Perf</code> stream, and a data flow names a destination by its <code>name</code>.`,
+     why:`A DCR has three core sections: <code>dataSources</code> (what), <code>destinations</code> (where) and <code>dataFlows</code> (which stream goes to which named destination). Performance counters produce the <code>Microsoft-Perf</code> stream, which lands in the <code>Perf</code> table.`},
+    {id:"mb5", type:"order", title:"Collect event logs from 200 VMs",
+     q:`Put the steps in order to collect Windows event logs from 200 Azure VMs into Log Analytics, with every new VM included automatically.`,
+     items:[
+       "Create (or choose) the Log Analytics workspace",
+       "Create a data collection rule with a Windows event log source and the workspace as destination",
+       "Assign an Azure Policy initiative that deploys the Azure Monitor Agent and associates the DCR with the VMs",
+       "Run a remediation task so existing VMs are covered too",
+       "Query the Event table in the workspace to confirm data arrives"
+     ],
+     hint:`You need a destination before a rule can point at it, and policy only fixes existing resources after remediation.`,
+     why:`Destination first, then the DCR that points at it, then the policy that installs AMA and creates the DCR associations. Policy applies automatically to new VMs; existing VMs need a remediation task. Finally, verify with a query on the <code>Event</code> table.`},
+    {id:"mb6", type:"mc", title:"Two teams, one VM",
+     q:`From the same set of Linux VMs, the security team wants <b>syslog auth</b> messages in workspace <code>law-sec</code>, and the operations team wants <b>performance counters</b> in workspace <code>law-ops</code>. What is the simplest supported design?`,
+     options:[
+       "Install two copies of the Log Analytics agent, one per workspace",
+       "Use the Azure Monitor Agent with data collection rules that route each stream to its own workspace",
+       "Create a diagnostic setting on each VM with two workspace destinations",
+       "Send everything to Application Insights and export it twice"
+     ], answer:1,
+     hint:`Routing data from the guest OS is the job of the DCR.`,
+     why:`With AMA, the data collection rules decide routing: one DCR (or two) can send the syslog stream to <code>law-sec</code> and the perf stream to <code>law-ops</code>. Diagnostic settings handle resource logs and platform metrics, not guest syslog. The Log Analytics agent is retired.`}
+  ]
+},
+/* ================================================================ 2 */
+{
+  group:"Azure Monitor foundations",
+  title:"Log Analytics workspaces & diagnostic settings",
+  tag:"workspace · retention · access · diagnostic settings · activity log",
+  intro:`<b>Azure Monitor Logs</b> stores data in a <b>Log Analytics workspace</b>. A <b>diagnostic setting</b> moves resource logs, platform metrics and the activity log into a workspace (or elsewhere). The workspace's retention and access settings then decide how long data is kept and who can read it.`,
+  sections:[
+    {h:"Workspace settings you must know", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Setting</th><th>What it does</th></tr>
+<tr><td><b>Interactive (analytics) retention</b></td><td>How long data can be queried normally. Default 30 days; can be set up to 2 years, per workspace or per table.</td></tr>
+<tr><td><b>Total (long-term) retention</b></td><td>Keeps data at low cost for up to 12 years. Query it with a search job or restore it.</td></tr>
+<tr><td><b>Table plans</b></td><td>Analytics (full KQL, alerts), Basic and Auxiliary (cheaper ingestion, limited queries) for high-volume, low-value logs.</td></tr>
+<tr><td><b>Access control mode</b></td><td><i>Use resource or workspace permissions</i> (default for new workspaces) lets someone with read access to a resource query that resource's logs (<b>resource-context</b>) without workspace access. <i>Require workspace permissions</i> allows workspace-context access only.</td></tr>
+<tr><td><b>Table-level RBAC</b></td><td>Grant or deny read access to individual tables.</td></tr>
+<tr><td><b>Daily cap</b></td><td>Stops billable ingestion for the rest of the day after a volume limit. Data is lost, so it's a safety net, not a cost strategy.</td></tr>
+</table></div>
+<p>Design guidance: start with <b>as few workspaces as possible</b> (cross-resource correlation is easier). Add workspaces for data residency, separate billing or strict tenant/regulatory boundaries.</p>`},
+    {h:"Diagnostic settings",
+     p:`A diagnostic setting is defined <b>per resource</b> (or per subscription for the activity log, per tenant for Entra ID). It selects log <b>categories</b> or <b>category groups</b> (<code>allLogs</code>, <code>audit</code>) and optionally <code>AllMetrics</code>, and sends them to any combination of: a <b>Log Analytics workspace</b>, a <b>storage account</b> (cheap archive), <b>Event Hubs</b> (stream to a SIEM or third-party tool) and <b>Azure Monitor partner solutions</b>. A resource can have up to five diagnostic settings. For workspaces, prefer <b>resource-specific</b> tables (e.g. <code>AzureActivity</code>, <code>StorageBlobLogs</code>) over the legacy shared <code>AzureDiagnostics</code> table.`,
+     lang:"sh", code:`az monitor log-analytics workspace create \\
+  --resource-group rg-ops --workspace-name law-prod --location westeurope --retention-time 90
+
+az monitor diagnostic-settings create --name to-law \\
+  --resource "$KV_ID" --workspace "$LAW_ID" \\
+  --logs '[{"categoryGroup":"allLogs","enabled":true}]' \\
+  --metrics '[{"category":"AllMetrics","enabled":true}]'`},
+    {h:"Activity log",
+     p:`The activity log (control-plane events: who created, changed or deleted what) is collected automatically and kept for <b>90 days</b>. To keep it longer, query it with other data or alert on it with KQL, create a <b>subscription-level diagnostic setting</b> that sends it to a workspace (table <code>AzureActivity</code>).`}
+  ],
+  tip:`"Send resource logs to Log Analytics / Event Hubs / storage" → <b>diagnostic setting</b>. "Keep activity log longer than 90 days" → <b>diagnostic setting on the subscription</b>. "Developers may only see logs for their own resources in a shared workspace" → <b>resource-context access</b> (access mode <i>Use resource or workspace permissions</i>) plus RBAC on their resources.`,
+  exercises:[
+    {id:"lw1", type:"match", title:"Match the workspace setting",
+     q:`Match each requirement to the workspace feature that meets it.`,
+     rows:[
+       ["Query security logs interactively for 1 year", "Interactive retention"],
+       ["Keep audit data for 7 years at minimum cost; queries are rare", "Total (long-term) retention"],
+       ["App teams query only the logs of resources they already have Reader on", "Resource-context access mode"],
+       ["Hide the <code>SecurityEvent</code> table from the ops group but not the rest", "Table-level RBAC"],
+       ["Stop runaway ingestion from blowing the budget in a dev workspace", "Daily cap"]
+     ],
+     choices:["Interactive retention","Total (long-term) retention","Resource-context access mode","Table-level RBAC","Daily cap"],
+     hint:`Interactive retention goes up to 2 years; long-term retention up to 12 years.`,
+     why:`Interactive retention controls normal querying (up to 2 years). Long-term retention keeps data cheaply up to 12 years. Resource-context access respects permissions on the resource itself. Table-level RBAC controls access per table. A daily cap stops ingestion after a limit, so use it as a safety net in non-production.`},
+    {id:"lw2", type:"multi", title:"Diagnostic setting destinations",
+     q:`Which destinations can a diagnostic setting send resource logs to? <i>Select all that apply.</i>`,
+     options:[
+       "Log Analytics workspace",
+       "Azure Storage account",
+       "Azure Event Hubs",
+       "Azure Monitor partner solutions",
+       "An Azure Boards work item",
+       "A Microsoft Teams channel"
+     ], answer:[0,1,2,3],
+     hint:`Diagnostic settings move data. They don't notify people. Alerts do that.`,
+     why:`The four destinations are a Log Analytics workspace, a storage account, Event Hubs and partner solutions. Work items and Teams messages come from alert rules with action groups, or from pipeline notifications, not from diagnostic settings.`},
+    {id:"lw3", type:"text", lang:"sh", title:"Write the diagnostic setting",
+     q:`Write one Azure CLI command that creates a diagnostic setting named <code>to-law</code> on the Key Vault whose ID is in <code>$KV_ID</code>. Send <b>all logs</b> (use the <code>allLogs</code> category group) and <b>all metrics</b> to the workspace whose ID is in <code>$LAW_ID</code>.`,
+     starter:`# Azure CLI (bash). Use \\ to continue a line if you like.
+`,
+     checks:[
+       {l:"Uses az monitor diagnostic-settings create", t:a => !!cliFind(a.src, "az monitor diagnostic-settings create")},
+       {l:"Named to-law", t:a => has(cliFind(a.src, "az monitor diagnostic-settings create"), ["--name","-n"], /^to-law$/i)},
+       {l:"Targets the Key Vault ($KV_ID) with --resource", t:a => has(cliFind(a.src, "az monitor diagnostic-settings create"), ["--resource"], idOr("KV_ID"))},
+       {l:"Sends to the workspace ($LAW_ID) with --workspace", t:a => has(cliFind(a.src, "az monitor diagnostic-settings create"), ["--workspace"], idOr("LAW_ID"))},
+       {l:"--logs enables the allLogs category group", t:a => has(cliFind(a.src, "az monitor diagnostic-settings create"), ["--logs"], /categoryGroup\W+allLogs[\s\S]*enabled\W+true|enabled\W+true[\s\S]*categoryGroup\W+allLogs/i)},
+       {l:"--metrics enables AllMetrics", t:a => has(cliFind(a.src, "az monitor diagnostic-settings create"), ["--metrics"], /category\W+AllMetrics[\s\S]*enabled\W+true|enabled\W+true[\s\S]*category\W+AllMetrics/i)}
+     ],
+     hint:`<code>az monitor diagnostic-settings create --name … --resource … --workspace … --logs '[…]' --metrics '[…]'</code>. Logs and metrics are JSON arrays of <code>{"category" or "categoryGroup", "enabled"}</code>.`,
+     solution:`az monitor diagnostic-settings create --name to-law \\
+  --resource "$KV_ID" \\
+  --workspace "$LAW_ID" \\
+  --logs '[{"categoryGroup":"allLogs","enabled":true}]' \\
+  --metrics '[{"category":"AllMetrics","enabled":true}]'`,
+     why:`The diagnostic setting is created on the resource (<code>--resource</code>), names a destination (<code>--workspace</code>; you could also add <code>--storage-account</code> or <code>--event-hub</code>), and lists log categories or category groups and metric categories as JSON. Using the <code>allLogs</code> group means new log categories added to the service later are included automatically.`},
+    {id:"lw4", type:"lines", title:"Spot the errors in the Bicep diagnostic setting",
+     q:`This Bicep should send all Key Vault logs and metrics to a workspace. Click the <b>two</b> lines that are wrong.`,
+     code:[
+       "resource diag 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {",
+       "  name: 'to-law'",
+       "  scope: keyVault",
+       "  properties: {",
+       "    workspaceId: law.properties.customerId",
+       "    logs: [",
+       "      { category: 'AllMetrics', enabled: true }",
+       "    ]",
+       "    metrics: [",
+       "      { category: 'AllMetrics', enabled: true }",
+       "    ]",
+       "  }",
+       "}"
+     ], answer:[4,6],
+     hint:`One line passes the wrong kind of identifier for the workspace. Another puts a metric category where log categories belong.`,
+     why:`<code>workspaceId</code> needs the workspace's <b>resource ID</b> (<code>law.id</code>). <code>customerId</code> is the workspace GUID used by agents and APIs. And <code>AllMetrics</code> is a metrics category: under <code>logs</code> you want <code>{ categoryGroup: 'allLogs', enabled: true }</code> (or named log categories). <code>scope: keyVault</code> is correct because diagnostic settings are extension resources.`},
+    {id:"lw5", type:"mc", title:"Keep the activity log for two years",
+     q:`Auditors need every control-plane change in the subscription to be queryable with KQL for 2 years, alongside your other logs. What should you do?`,
+     options:[
+       "Nothing: the activity log is kept indefinitely by default",
+       "Create a diagnostic setting on the subscription that sends the activity log to a Log Analytics workspace with 2-year retention",
+       "Install the Azure Monitor Agent on every VM",
+       "Create an activity log alert rule for all operations"
+     ], answer:1,
+     hint:`The activity log only keeps 90 days on its own.`,
+     why:`The activity log is kept for 90 days. A subscription-level diagnostic setting streams it into the <code>AzureActivity</code> table of a workspace, where table or workspace retention (up to 2 years interactive) applies and you can query it with KQL. An alert rule only notifies you; it doesn't keep the data.`},
+    {id:"lw6", type:"mc", title:"Resource-specific or AzureDiagnostics?",
+     q:`When you send resource logs to a workspace, many services let you choose <i>Azure diagnostics</i> or <i>Resource specific</i> destination tables. Which should you prefer for new configurations, and why?`,
+     options:[
+       "Azure diagnostics, because all services share one table, which makes queries faster",
+       "Resource specific, because each category gets its own table with a defined schema, which is easier to query and to manage",
+       "Either: the choice only changes the retention period",
+       "Resource specific, because it's the only mode that supports Event Hubs"
+     ], answer:1,
+     hint:`Think about a single huge table with hundreds of loosely typed columns.`,
+     why:`Resource-specific mode writes each category to its own table (for example <code>AzureActivity</code> or <code>StorageBlobLogs</code>) with a clear schema. That's easier to query, faster, and allows per-table retention and plans. The legacy <code>AzureDiagnostics</code> table mixes every service and can hit its column limit.`}
+  ]
+},
+
+/* ================================================================ 3 */
+{
+  group:"Application telemetry",
+  title:"Application Insights",
+  tag:"workspace-based · connection strings · OpenTelemetry · autoinstrumentation · sampling",
+  intro:`<b>Application Insights</b> is the application performance monitoring (APM) feature of Azure Monitor: requests, dependencies, exceptions, traces, page views and custom telemetry, plus views such as Application Map, Failures and Performance. Today every Application Insights resource is <b>workspace-based</b>: its telemetry lives in a Log Analytics workspace.`,
+  sections:[
+    {h:"What changed (and what the exam still mentions)", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Old path</th><th>Current path</th></tr>
+<tr><td>Classic Application Insights resources with their own data store (retired 29 February 2024)</td><td><b>Workspace-based</b> resources: data in workspace tables such as <code>AppRequests</code>, <code>AppDependencies</code>, <code>AppExceptions</code>, <code>AppTraces</code></td></tr>
+<tr><td><b>Instrumentation key</b> (<code>APPINSIGHTS_INSTRUMENTATIONKEY</code>). Support for ingestion with instrumentation keys ended 31 March 2025</td><td><b>Connection string</b> (<code>APPLICATIONINSIGHTS_CONNECTION_STRING</code>), which includes the regional ingestion endpoint</td></tr>
+<tr><td>Classic Application Insights SDKs, OpenCensus</td><td><b>OpenTelemetry</b>-based instrumentation: the Microsoft OpenTelemetry Distro for .NET, Node.js and Python (earlier apps may use the Azure Monitor OpenTelemetry Distro), the Java agent (3.x) for Java</td></tr>
+</table></div>`},
+    {h:"Connection string",
+     p:`Copy it from the resource's <b>Overview</b> page. For production, set it as the <code>APPLICATIONINSIGHTS_CONNECTION_STRING</code> environment variable or app setting (Java can also use <code>applicationinsights.json</code>). Setting it in code is meant for local dev/test.`,
+     lang:"plain", code:`InstrumentationKey=00000000-0000-0000-0000-000000000000;IngestionEndpoint=https://westeurope-5.in.applicationinsights.azure.com/;LiveEndpoint=https://westeurope.livediagnostics.monitor.azure.com/;ApplicationId=11111111-1111-1111-1111-111111111111`},
+    {h:"Ways to instrument", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Approach</th><th>When</th></tr>
+<tr><td><b>Autoinstrumentation</b> (codeless)</td><td>Turn it on for supported hosts, for example Azure App Service, Azure Functions and Java apps via the agent. No code change; good when you can't touch the code.</td></tr>
+<tr><td><b>OpenTelemetry Distro</b></td><td>Add the package and initialise it at startup. Vendor-neutral API for traces, metrics and logs; add custom spans and attributes.</td></tr>
+<tr><td><b>Java agent</b></td><td>Add <code>-javaagent:path/to/applicationinsights-agent-3.x.jar</code> to the JVM arguments. No code change.</td></tr>
+<tr><td><b>JavaScript (browser) SDK</b></td><td>Page views, browser timings and client-side exceptions from web pages.</td></tr>
+</table></div>
+<p>If several services report to <b>one</b> resource, set a <b>Cloud Role Name</b> per service so Application Map shows them as separate nodes.</p>`},
+    {h:"Sampling",
+     p:`<b>Sampling</b> reduces telemetry volume and cost while keeping statistically correct results. Related telemetry from the same operation is kept or dropped together, so traces stay complete. The OpenTelemetry distros support fixed-rate (ratio) sampling, and the Java agent rate-limits by default (5 requests per second). The classic ASP.NET SDKs used <b>adaptive sampling</b> by default. <b>Ingestion sampling</b> at the endpoint is a fallback when the app doesn't sample. It saves storage cost but not network traffic. A <b>daily cap</b> isn't sampling: it drops everything after the limit.`},
+    {h:"From telemetry to work items",
+     p:`Under <b>Configure → Work Items</b> you create a <b>work item template</b> (stored as a workbook) for <b>Azure DevOps</b> or <b>GitHub</b>. From <b>End-to-end transaction details</b> you then choose <i>Create work item</i>, and the bug or issue is pre-filled with the exception, operation and a link back to the telemetry.`}
+  ],
+  tip:`Read every Application Insights answer for the current terms. <b>Workspace-based</b> resource, <b>connection string</b>, <b>OpenTelemetry</b> or autoinstrumentation are correct. A <b>classic resource</b> or <b>instrumentation key</b> is a legacy distractor. "Can't change code" → autoinstrumentation (or the Java agent). "Several services on one resource show as one node" → Cloud Role Name.`,
+  exercises:[
+    {id:"ai1", type:"multi", title:"What's current?",
+     q:`Which statements about Application Insights are true today? <i>Select all that apply.</i>`,
+     options:[
+       "New resources are workspace-based and store telemetry in a Log Analytics workspace",
+       "Telemetry can be queried with KQL from the workspace, together with other logs",
+       "Connection strings replace instrumentation keys for configuring where telemetry is sent",
+       "The instrumentation key is the recommended setting for new applications",
+       "Classic resources keep their own separate data store that a workspace can't query",
+       "OpenTelemetry-based instrumentation is the recommended path for new .NET, Node.js, Python and Java apps"
+     ], answer:[0,1,2,5],
+     hint:`Two statements describe retired or deprecated behaviour.`,
+     why:`Classic resources were retired in February 2024, so resources are workspace-based and their data sits in workspace tables you can query with KQL. Support for instrumentation-key ingestion ended in March 2025; use connection strings. OpenTelemetry distros (and the Java 3.x agent) are the recommended way to instrument.`},
+    {id:"ai2", type:"fill", title:"Read the connection string", mono:true,
+     q:`Complete the connection string's key names and the environment variable your app should read it from.`,
+     tpl:`[[0]]=00000000-0000-0000-0000-000000000000;[[1]]=https://westeurope-5.in.applicationinsights.azure.com/;LiveEndpoint=https://westeurope.livediagnostics.monitor.azure.com/;ApplicationId=11111111-1111-1111-1111-111111111111
+
+# App Service app setting / container environment variable:
+[[2]]=<the string above>`,
+     blanks:[["InstrumentationKey"],["IngestionEndpoint"],["APPLICATIONINSIGHTS_CONNECTION_STRING"]],
+     hint:`The first key still carries the resource's GUID. The second says where to send data. The variable name starts with <code>APPLICATIONINSIGHTS_</code>.`,
+     why:`A connection string bundles the instrumentation key with the regional <code>IngestionEndpoint</code> (and the Live Metrics endpoint), which is why it works in sovereign clouds and regional or private-link setups where a bare key can't. SDKs and distros read it from <code>APPLICATIONINSIGHTS_CONNECTION_STRING</code>. The old <code>APPINSIGHTS_INSTRUMENTATIONKEY</code> is legacy.`},
+    {id:"ai3", type:"match", title:"Pick the instrumentation approach",
+     q:`Match each situation to the most suitable way of collecting telemetry.`,
+     rows:[
+       [".NET web app on Azure App Service; the ops team can't change or redeploy the code", "Autoinstrumentation (enable in the portal)"],
+       ["Java Spring app on a VM; no code changes allowed", "Java agent (-javaagent)"],
+       ["New Python service; the team wants vendor-neutral traces, metrics and logs with custom spans", "OpenTelemetry Distro"],
+       ["Single-page app; product owner wants page views and browser timings", "JavaScript (browser) SDK"]
+     ],
+     choices:["Autoinstrumentation (enable in the portal)","Java agent (-javaagent)","OpenTelemetry Distro","JavaScript (browser) SDK"],
+     hint:`Server-side Java is instrumented by an agent JAR, and browser telemetry needs script in the page.`,
+     why:`App Service supports codeless autoinstrumentation. Java uses the Application Insights Java 3.x agent, which is OpenTelemetry-based and needs only a JVM argument. New code that wants a vendor-neutral API uses the OpenTelemetry Distro. Browser telemetry needs the JavaScript SDK in the page.`},
+    {id:"ai4", type:"text", lang:"sh", title:"Create a workspace-based resource and wire it up",
+     q:`Write two Azure CLI commands:
+      <ol class="tips">
+        <li>Create Application Insights resource <code>appi-shop</code> in resource group <code>rg-shop</code>, location <code>westeurope</code>, linked to the workspace whose ID is in <code>$LAW_ID</code>.</li>
+        <li>Give web app <code>app-shop</code> (same resource group) an app setting <code>APPLICATIONINSIGHTS_CONNECTION_STRING</code> with the value in <code>$CS</code>.</li>
+      </ol>`,
+     starter:`# Azure CLI (bash)
+`,
+     checks:[
+       {l:"Uses az monitor app-insights component create", t:a => !!cliFind(a.src, "az monitor app-insights component create")},
+       {l:"--app appi-shop", t:a => has(cliFind(a.src, "az monitor app-insights component create"), ["--app","-a"], /^appi-shop$/i)},
+       {l:"Resource group rg-shop and location westeurope", t:a => { const c = cliFind(a.src, "az monitor app-insights component create"); return has(c, ["--resource-group","-g"], /^rg-shop$/i) && has(c, ["--location","-l"], /^westeurope$/i); }},
+       {l:"Workspace-based: --workspace $LAW_ID", t:a => has(cliFind(a.src, "az monitor app-insights component create"), ["--workspace"], idOr("LAW_ID"))},
+       {l:"Uses az webapp config appsettings set on app-shop in rg-shop", t:a => { const c = cliFind(a.src, "az webapp config appsettings set"); return has(c, ["--name","-n"], /^app-shop$/i) && has(c, ["--resource-group","-g"], /^rg-shop$/i); }},
+       {l:"Sets APPLICATIONINSIGHTS_CONNECTION_STRING to $CS", t:a => has(cliFind(a.src, "az webapp config appsettings set"), ["--settings"], /APPLICATIONINSIGHTS_CONNECTION_STRING\s*=\s*["']?\$\{?(env:)?CS\b/i)}
+     ],
+     hint:`<code>az monitor app-insights component create --app … -g … -l … --workspace …</code>, then <code>az webapp config appsettings set -g … -n … --settings NAME=value</code>.`,
+     solution:`az monitor app-insights component create --app appi-shop \\
+  --resource-group rg-shop --location westeurope \\
+  --workspace "$LAW_ID"
+
+az webapp config appsettings set --resource-group rg-shop --name app-shop \\
+  --settings APPLICATIONINSIGHTS_CONNECTION_STRING="$CS"`,
+     why:`<code>--workspace</code> links the resource to a Log Analytics workspace (the component commands come from the <code>application-insights</code> CLI extension). The app then gets the connection string as an app setting, which the agent or OpenTelemetry Distro reads at startup. In a pipeline you'd typically read <code>$CS</code> from the resource's <code>connectionString</code> output instead of hard-coding it.`},
+    {id:"ai5", type:"lines", title:"Spot the outdated steps", prose:true,
+     q:`A wiki page describes how the team sets up monitoring for a new service. Click the <b>two</b> steps that follow retired or deprecated guidance.`,
+     code:[
+       "Create a classic Application Insights resource so data stays out of Log Analytics.",
+       "Use a separate Application Insights resource per environment (dev, test, prod).",
+       "Copy the instrumentation key into the APPINSIGHTS_INSTRUMENTATIONKEY app setting.",
+       "Set a Cloud Role Name for each microservice that shares the resource.",
+       "Configure sampling in the OpenTelemetry Distro to control telemetry volume.",
+       "Create alert rules on failed requests and route them to the team's action group."
+     ], answer:[0,2],
+     hint:`Look for the two legacy items from the "What changed" table.`,
+     why:`Classic resources were retired in 2024; create workspace-based resources instead. Instrumentation-key ingestion is no longer supported; use the connection string in <code>APPLICATIONINSIGHTS_CONNECTION_STRING</code>. The other steps are current best practice.`},
+    {id:"ai6", type:"mc", title:"Too much telemetry",
+     q:`A high-traffic API sends so much telemetry that cost is a problem. The team still needs accurate request rates and failure percentages, and complete end-to-end traces for the requests it keeps. What should they configure?`,
+     options:[
+       "A daily cap on the workspace so ingestion stops at a fixed volume",
+       "Sampling in the app's instrumentation (for example the OpenTelemetry Distro's sampling ratio)",
+       "Delete the Application Insights resource and rely on platform metrics only",
+       "Switch back to an instrumentation key"
+     ], answer:1,
+     hint:`Which option keeps statistics correct and related telemetry together?`,
+     why:`Sampling keeps a representative fraction of operations, with all their related telemetry, and Application Insights adjusts counts so metrics stay statistically correct. A daily cap simply drops all data once the limit is reached, which leaves gaps exactly when traffic peaks.`},
+    {id:"ai7", type:"mc", title:"From exception to bug",
+     q:`Developers want to open an Azure Boards bug, pre-filled with the exception details and a link to the telemetry, straight from a failed request in Application Insights. What should you set up?`,
+     options:[
+       "A diagnostic setting that sends AppExceptions to Azure DevOps",
+       "A work item template under Configure → Work Items, then use Create work item from End-to-end transaction details",
+       "A service hook in Azure DevOps on the Work item created event",
+       "An availability test with content match"
+     ], answer:1,
+     hint:`The feature is in the Application Insights resource itself and starts from a single transaction.`,
+     why:`Work item integration uses templates (stored as workbooks) that target Azure DevOps or GitHub. From End-to-end transaction details you choose <i>Create work item</i>, and the item opens pre-filled with context. Diagnostic settings can't send data to Azure DevOps, and a service hook reacts to events that have already happened in Azure DevOps.`}
+  ]
+},
+/* ================================================================ 4 */
+{
+  group:"Application telemetry",
+  title:"Availability tests",
+  tag:"standard tests · locations · alerts · firewall",
+  intro:`<b>Availability tests</b> call a public HTTP(S) endpoint at regular intervals from Azure locations around the world, and alert you when it fails or responds too slowly. They need no change to the app and work for any reachable endpoint, including external APIs you depend on.`,
+  sections:[
+    {h:"Test types", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Type</th><th>Status</th></tr>
+<tr><td><b>Standard test</b></td><td>Current. A single request with optional <b>TLS/SSL certificate validity</b> and a proactive lifetime check, any <b>HTTP verb</b>, <b>custom headers</b>, a request body, content match, parse dependent requests and retries.</td></tr>
+<tr><td>URL ping test (classic)</td><td>Deprecated. Its retirement was extended to <b>30 September 2028</b>. Migrate to Standard tests.</td></tr>
+<tr><td>Custom tests with <code>TrackAvailability()</code></td><td>Classic API guidance for existing code (for example a timer-triggered Function). Use Standard tests where possible.</td></tr>
+</table></div>`},
+    {h:"Key settings", lang:"text", code:`Test frequency      5, 10 or 15 minutes from EACH location
+Test locations      min. 5 recommended, up to 16
+Retries             recommended: a failure counts only after 3 failed attempts
+Success criteria    timeout · expected HTTP status (e.g. 200) · content match (case-sensitive)
+Alert               "X out of Y locations failing", enabled by default on new tests
+                    recommended threshold = number of locations - 2  (e.g. 3 of 5)`,
+     p:`New tests get an alert rule automatically, but you only receive in-portal notifications until you edit the rule and attach an <b>action group</b>. Results land in the <code>availabilityResults</code> table and in the <i>Availability</i> and <i>Test duration</i> metrics.`},
+    {h:"Endpoints behind a firewall",
+     p:`Allow inbound traffic from the <b>ApplicationInsightsAvailability</b> service tag on ports 80/443 (in an NSG or Azure Firewall). Because the test agents use shared IP addresses, also check a custom header that identifies your test. Endpoints with no public reachability can't be tested this way. Monitor an internal health signal instead.`}
+  ],
+  tip:`"Check that the site responds from several regions and alert if it's down" → <b>Standard availability test</b> with at least 5 locations and an alert on 3 of 5 (N-2) locations, routed through an action group. "Also warn before the TLS certificate expires" → Standard test with SSL validity and the proactive lifetime check.`,
+  exercises:[
+    {id:"av1", type:"multi", title:"What can a Standard test do?",
+     q:`Which of these can a <b>Standard</b> availability test do? <i>Select all that apply.</i>`,
+     options:[
+       "Fail when the site's TLS certificate expires within a set number of days",
+       "Send a POST request with custom headers and a request body",
+       "Pass only if the response contains an exact text string",
+       "Retry a failed request before reporting a failure",
+       "Replay a recorded multi-step browser session with logins and clicks",
+       "Test an endpoint that has no public DNS name and no inbound access from the internet"
+     ], answer:[0,1,2,3],
+     hint:`A Standard test sends a single request from Azure's public test agents.`,
+     why:`Standard tests support SSL validity with a proactive lifetime check, any HTTP verb, custom headers and body, content match and retries. They send a single request, so multi-step recorded journeys aren't supported, and the endpoint must be reachable from the public test agents.`},
+    {id:"av2", type:"mc", title:"Choose the alert threshold",
+     q:`Your Standard test runs from <b>5</b> locations. To avoid alerts caused by a network blip in a single region, which alert location threshold does Microsoft recommend?`,
+     options:["1 of 5 locations","3 of 5 locations","5 of 5 locations","It doesn't matter; alerts fire per location anyway"], answer:1,
+     hint:`Recommended threshold = number of locations − 2.`,
+     why:`The guidance is <i>alert location threshold = number of test locations − 2</i>, with at least five locations. Three failing out of five is a strong signal that the app is down, not that one test location has a network problem. Requiring all five could miss a real regional outage.`},
+    {id:"av3", type:"order", title:"Migrate a URL ping test",
+     q:`You inherited classic URL ping tests. Put the migration steps in the right order so you never lose alert coverage.`,
+     items:[
+       "Find the existing URL ping tests (for example with an Azure Resource Graph query)",
+       "Create a Standard test that replicates each ping test's URL, locations, frequency and success criteria",
+       "Validate that the Standard test produces the expected results",
+       "Update the alert rules (and action groups) to use the Standard test",
+       "Disable or delete the URL ping test"
+     ],
+     hint:`Keep the old test and its alerts until the new test and its alerts are proven.`,
+     why:`Creating a Standard test doesn't modify the ping test, and alert rules aren't migrated automatically. So: discover, create, validate, move the alerts, and only then remove the ping test. Ping tests retire on 30 September 2028.`},
+    {id:"av4", type:"fill", title:"Test an endpoint behind a firewall",
+     q:`Complete the notes for testing an API behind a network security group.`,
+     tpl:`Inbound NSG rule: Source = Service Tag, source service tag = [[0]], ports 80 and 443.
+Number of test locations Microsoft recommends at minimum: [[1]] (maximum 16).
+Run frequency per location: 5, 10 or [[2]] minutes.`,
+     blanks:[["ApplicationInsightsAvailability"],["5","five"],["15","fifteen"]],
+     hint:`The service tag is named after the feature. The minimum location count equals the default frequency in minutes.`,
+     why:`The <code>ApplicationInsightsAvailability</code> service tag covers all test agents, so you don't have to maintain IP lists. Use at least five locations to tell site problems apart from network problems. Frequencies are 5, 10 or 15 minutes; with five locations at 5 minutes, the site is tested about once a minute.`}
+  ]
+},
+
+/* ================================================================ 5 */
+{
+  group:"Infrastructure insights",
+  title:"VM insights & Container insights",
+  tag:"VMs · Azure Arc · AKS · Prometheus · Grafana",
+  intro:`<b>Insights</b> are curated monitoring experiences built on Azure Monitor data. For compute, the two that matter most are <b>VM insights</b> (virtual machines, scale sets and Arc-enabled servers) and <b>Container insights</b> (AKS and Arc-enabled Kubernetes).`,
+  sections:[
+    {h:"VM insights", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Data</th><th>How you get it</th></tr>
+<tr><td><b>Host metrics</b>: CPU, disk I/O, network</td><td>Automatic (platform metrics), free</td></tr>
+<tr><td><b>Guest</b> performance: memory, logical disk space, processes</td><td>Enable VM insights / enhanced monitoring. This installs the <b>Azure Monitor Agent</b> and associates a <b>data collection rule</b>. The portal now offers OpenTelemetry-based guest metrics (recommended for new deployments) or the classic logs-based metrics (<code>InsightsMetrics</code> table).</td></tr>
+<tr><td><b>Performance</b> view</td><td>Charts and top-N lists for CPU, memory, disk and network across one VM or many</td></tr>
+<tr><td><b>Map</b> view (classic VM insights)</td><td>Running processes and their inbound/outbound connections. Needs the <b>Dependency agent</b> in addition to AMA (tables such as <code>VMConnection</code> and <code>VMProcess</code>).</td></tr>
+</table></div>
+<p>Enable it for one VM in the portal, or <b>at scale</b> with Azure Policy, ARM/Bicep or the CLI. Policy is how new VMs are covered automatically. On-premises and other-cloud servers are onboarded with <b>Azure Arc</b> first.</p>`},
+    {h:"Container insights and Kubernetes monitoring",
+     p:`Container insights uses a <b>containerized Azure Monitor Agent</b> on each node. It collects <b>stdout/stderr container logs</b> (<code>ContainerLogV2</code>), <b>Kubernetes events</b> (<code>KubeEvents</code>), inventory (<code>KubePodInventory</code>, <code>KubeNodeInventory</code>) and node/pod/container performance, and shows them in the cluster's monitoring views. For metrics, the recommended companion is <b>Azure Monitor managed service for Prometheus</b> (PromQL, Prometheus alert rules) with <b>Azure Managed Grafana</b> dashboards. <b>Control plane</b> logs (kube-apiserver, kube-audit…) are resource logs, so they need a <b>diagnostic setting</b> on the AKS cluster.`,
+     lang:"sh", code:`# Container insights (logs) on an existing cluster
+az aks enable-addons --addons monitoring \\
+  --name aks-prod --resource-group rg-aks --workspace-resource-id "$LAW_ID"
+
+# Managed Prometheus metrics on the same cluster
+az aks update --name aks-prod --resource-group rg-aks --enable-azure-monitor-metrics`}
+  ],
+  tip:`"Memory and disk-space trends for many VMs" → <b>VM insights</b> (AMA + DCR). "Which processes talk to which servers" → VM insights <b>Map</b> (Dependency agent). "Container logs and Kubernetes events from AKS" → <b>Container insights</b>. "PromQL / Grafana" → <b>managed Prometheus + Managed Grafana</b>. "API server audit logs" → <b>diagnostic setting</b> on the cluster.`,
+  exercises:[
+    {id:"vc1", type:"match", title:"What does VM monitoring need?",
+     q:`Match each requirement to what you must set up.`,
+     rows:[
+       ["Host <i>Percentage CPU</i> chart on the VM's overview page", "Nothing: platform metric"],
+       ["Available memory and free disk space trends across 50 VMs", "Enable VM insights (AMA + DCR)"],
+       ["Map of processes and their network connections between servers", "Dependency agent (Map)"],
+       ["Every new VM in the subscription gets monitoring automatically", "Azure Policy assignment"],
+       ["Same monitoring for VMware VMs in your own datacenter", "Azure Arc-enabled servers"]
+     ],
+     choices:["Nothing: platform metric","Enable VM insights (AMA + DCR)","Dependency agent (Map)","Azure Policy assignment","Azure Arc-enabled servers"],
+     hint:`Memory and disk space are guest metrics, so the host can't see them.`,
+     why:`Host metrics such as CPU are automatic. Guest metrics like memory and logical disk space need AMA and a DCR, which VM insights sets up. The Map view needs the Dependency agent. Azure Policy covers new VMs automatically, and Azure Arc brings non-Azure machines under the same model.`},
+    {id:"vc2", type:"multi", title:"What does Container insights collect?",
+     q:`After you enable Container insights on an AKS cluster, which data does it collect into the Log Analytics workspace? <i>Select all that apply.</i>`,
+     options:[
+       "stdout and stderr logs from containers",
+       "Kubernetes events such as failed scheduling or image pull errors",
+       "Inventory of nodes, pods and containers with their status",
+       "Node and container CPU and memory performance",
+       "kube-apiserver audit logs from the managed control plane",
+       "Application request traces with dependency calls inside the pods"
+     ], answer:[0,1,2,3],
+     hint:`One option is a resource log of the managed control plane. Another needs application instrumentation.`,
+     why:`The containerized agent collects container logs, Kubernetes events, inventory and performance data. Control plane logs (API server, audit) are AKS resource logs and need a diagnostic setting. Request and dependency traces come from Application Insights instrumentation in the app, not from the cluster agent.`},
+    {id:"vc3", type:"text", lang:"sh", title:"Turn on Container insights",
+     q:`AKS cluster <code>aks-prod</code> in resource group <code>rg-aks</code> already exists. Write the Azure CLI command that enables the <b>monitoring</b> add-on and sends data to the workspace whose ID is in <code>$LAW_ID</code>.`,
+     starter:`# Azure CLI (bash)
+`,
+     checks:[
+       {l:"Uses az aks enable-addons", t:a => !!cliFind(a.src, "az aks enable-addons")},
+       {l:"Enables the monitoring add-on", t:a => has(cliFind(a.src, "az aks enable-addons"), ["--addons","-a"], /(^|,)monitoring(,|$)/i)},
+       {l:"Cluster aks-prod in rg-aks", t:a => { const c = cliFind(a.src, "az aks enable-addons"); return has(c, ["--name","-n"], /^aks-prod$/i) && has(c, ["--resource-group","-g"], /^rg-aks$/i); }},
+       {l:"--workspace-resource-id $LAW_ID", t:a => has(cliFind(a.src, "az aks enable-addons"), ["--workspace-resource-id"], idOr("LAW_ID"))}
+     ],
+     hint:`<code>az aks enable-addons --addons monitoring --name … --resource-group … --workspace-resource-id …</code>`,
+     solution:`az aks enable-addons --addons monitoring \\
+  --name aks-prod --resource-group rg-aks \\
+  --workspace-resource-id "$LAW_ID"`,
+     why:`The <code>monitoring</code> add-on deploys the containerized Azure Monitor Agent and its data collection rule. Without <code>--workspace-resource-id</code>, a default workspace is created or reused for you, which usually isn't what a team wants. For a new cluster, use <code>az aks create … --enable-addons monitoring</code>.`},
+    {id:"vc4", type:"mc", title:"PromQL and dashboards",
+     q:`The platform team runs several AKS clusters. They already know Prometheus and want to query cluster and workload metrics with <b>PromQL</b>, use Prometheus alert rules and share <b>Grafana</b> dashboards, without running Prometheus servers themselves. What should you enable?`,
+     options:[
+       "VM insights on the node pools",
+       "Azure Monitor managed service for Prometheus with Azure Managed Grafana",
+       "A diagnostic setting on each cluster sending AllMetrics to Event Hubs",
+       "Application Insights availability tests for each service"
+     ], answer:1,
+     hint:`Look for the fully managed, Prometheus-compatible option.`,
+     why:`Managed Prometheus collects Prometheus metrics from the clusters (for example with <code>az aks update --enable-azure-monitor-metrics</code>), supports PromQL and Prometheus alert rules, and integrates with Azure Managed Grafana for dashboards. Container insights complements it with logs and events.`},
+    {id:"vc5", type:"mc", title:"Audit the Kubernetes API",
+     q:`Security asks for every request to the AKS API server (who did what) to be kept in Log Analytics. Container insights is already enabled. What else do you need?`,
+     options:[
+       "Nothing: Container insights already collects kube-audit logs",
+       "A diagnostic setting on the AKS cluster that sends the kube-audit (or kube-audit-admin) category to the workspace",
+       "The Dependency agent on each node",
+       "A Standard availability test against the API server"
+     ], answer:1,
+     hint:`The control plane is managed by Azure, so its logs are resource logs.`,
+     why:`AKS control plane logs (kube-apiserver, kube-audit, kube-audit-admin, controller manager…) are resource logs. Like every resource log, they're collected with a diagnostic setting on the cluster. Sending them to the same workspace as the container logs makes correlation easy.`}
+  ]
+},
+/* ================================================================ 6 */
+{
+  group:"Infrastructure insights",
+  title:"Storage & network insights",
+  tag:"storage insights · Network Watcher · flow logs · connection monitor",
+  intro:`<b>Storage insights</b> and <b>Network insights</b> are ready-made workbooks in Azure Monitor. They give a cross-resource view without any custom dashboards. The exam checks two things: what each view shows, and which <b>underlying data</b> you must switch on for the deeper parts.`,
+  sections:[
+    {h:"Storage insights",
+     p:`Open <b>Azure Monitor → Insights → Storage accounts</b> for a unified view of <b>capacity</b>, <b>transactions</b>, <b>latency (E2E vs server)</b> and <b>availability</b> across all storage accounts and subscriptions. It's built on <b>platform metrics</b>, so it works with no configuration. For request-level detail (who called what, which status code, from which IP), enable <b>resource logs</b> with a diagnostic setting on each <b>service</b> you care about: <b>blob</b>, <b>queue</b>, <b>table</b> or <b>file</b>. The account-level diagnostic setting only offers metrics. The logs land in tables such as <code>StorageBlobLogs</code>.`},
+    {h:"Network insights", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Area</th><th>Shows</th><th>Underlying data / prerequisite</th></tr>
+<tr><td><b>Health / topology</b></td><td>Inventory, health and a visual topology of VNets, NSGs, gateways, load balancers…</td><td>Resource health + platform metrics (nothing to enable)</td></tr>
+<tr><td><b>Connectivity</b></td><td>Reachability, latency and packet loss between endpoints over time</td><td><b>Connection monitor</b> (Network Watcher), results in a workspace</td></tr>
+<tr><td><b>Traffic</b></td><td>Flows, top talkers, allowed/denied traffic, malicious IPs</td><td><b>Flow logs</b> (VNet flow logs; NSG flow logs are being retired) + <b>traffic analytics</b>, which needs a Log Analytics workspace</td></tr>
+<tr><td><b>Diagnostic toolkit</b></td><td>IP flow verify, next hop, packet capture, VPN troubleshoot…</td><td>Network Watcher (enabled per region)</td></tr>
+</table></div>`}
+  ],
+  tip:`"One dashboard for capacity and availability of all storage accounts" → <b>Storage insights</b> (no setup). "Which client got 403s on blobs" → diagnostic setting on the <b>blob service</b> → <code>StorageBlobLogs</code>. "Monitor latency between Azure and on-premises" → <b>Connection monitor</b>. "Who talks to whom / denied flows" → <b>flow logs + traffic analytics</b>.`,
+  exercises:[
+    {id:"sn1", type:"match", title:"Which view answers the question?",
+     q:`Match each question to the feature that answers it.`,
+     rows:[
+       ["Capacity, transactions and availability of all 80 storage accounts on one page", "Storage insights"],
+       ["Which client IPs received HTTP 403 on blob reads yesterday", "StorageBlobLogs (diagnostic setting on blob service)"],
+       ["Round-trip latency and packet loss from a VM to an on-premises API, tracked over time", "Connection monitor"],
+       ["Top talkers and denied flows across VNets", "Flow logs + traffic analytics"],
+       ["Visual topology of a hub-and-spoke network with health status", "Network insights topology"]
+     ],
+     choices:["Storage insights","StorageBlobLogs (diagnostic setting on blob service)","Connection monitor","Flow logs + traffic analytics","Network insights topology"],
+     hint:`Overview questions are answered by insights; detailed "who/which IP" questions need logs.`,
+     why:`Storage insights summarises platform metrics across accounts. Request-level detail needs blob resource logs. Connection monitor measures reachability and latency between endpoints. Flow logs analysed by traffic analytics show who talks to whom. Network insights shows topology and health.`},
+    {id:"sn2", type:"mc", title:"Where are my blob logs?",
+     q:`You created a diagnostic setting on a <b>storage account</b> resource and sent it to Log Analytics, but <code>StorageBlobLogs</code> stays empty. Why?`,
+     options:[
+       "Storage logs can only go to a storage account, never to Log Analytics",
+       "Resource logs for storage are configured per service, so you need a diagnostic setting on the blob service; the account-level setting only offers metrics",
+       "You must install the Azure Monitor Agent on the storage account",
+       "Storage insights must be enabled first"
+     ], answer:1,
+     hint:`Expand the storage account in the diagnostic settings page: there are child entries.`,
+     why:`A storage account's diagnostic settings page lists the account plus <b>blob, queue, table and file</b>. The account entry only has metrics. To get <code>StorageRead</code>/<code>StorageWrite</code>/<code>StorageDelete</code> logs for blobs, add a diagnostic setting on the blob service. Storage insights needs no enabling.`},
+    {id:"sn3", type:"multi", title:"Prerequisites for traffic insights",
+     q:`You want the <b>Traffic</b> section of Network insights to show flows and top talkers for your VNets. Which do you need? <i>Select all that apply.</i>`,
+     options:[
+       "Network Watcher enabled in the region",
+       "Flow logs (preferably VNet flow logs) written to a storage account",
+       "Traffic analytics configured with a Log Analytics workspace",
+       "The Azure Monitor Agent installed on every network interface",
+       "An Application Insights resource per VNet"
+     ], answer:[0,1,2],
+     hint:`Flows are captured by Network Watcher and analysed by traffic analytics.`,
+     why:`Flow logs are a Network Watcher feature. They write raw flow records to a storage account, and traffic analytics processes them into a Log Analytics workspace for the Traffic views. NICs don't run agents, and Application Insights is for applications. VNet flow logs are the successor to NSG flow logs, which are being retired.`},
+    {id:"sn4", type:"mc", title:"What must you enable for Storage insights?",
+     q:`A manager wants to see capacity and availability trends for every storage account today. What do you have to enable before Storage insights shows that data?`,
+     options:[
+       "A diagnostic setting on every storage account",
+       "Nothing: Storage insights is built on platform metrics that are collected automatically",
+       "The Azure Monitor Agent on a VM in each region",
+       "A Log Analytics workspace per subscription"
+     ], answer:1,
+     hint:`Capacity and availability are platform metrics.`,
+     why:`Storage insights reads platform metrics (capacity, transactions, latency, availability), which are always collected. You only need diagnostic settings for request-level log detail.`}
+  ]
+},
+/* ================================================================ 7 */
+{
+  group:"Alerts & DevOps integration",
+  title:"Alerts & action groups",
+  tag:"alert rules · severity · action groups · processing rules · Teams · ITSM · work items",
+  intro:`An <b>alert rule</b> watches a signal and fires when a condition is met. The fired alert is routed to <b>action groups</b>, which notify people and trigger automation. <b>Alert processing rules</b> can suppress or add actions at scale, for example during a maintenance window.`,
+  sections:[
+    {h:"Anatomy of an alert", lang:"plain", code:`Alert rule
+ ├─ Scope       the resource(s), resource group or subscription to watch
+ ├─ Condition   signal + logic   e.g. avg Percentage CPU > 85 over 5 min, evaluated every 1 min
+ ├─ Actions     one or more ACTION GROUPS
+ └─ Details     name · severity Sev0 (Critical) … Sev4 (Verbose) · auto-resolve
+
+Fired alert → alert processing rules (suppress / add action groups) → action group(s)`},
+    {h:"Alert rule types", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Type</th><th>Signal</th><th>Example</th></tr>
+<tr><td><b>Metric alert</b></td><td>Platform, custom or Prometheus metrics</td><td>CPU &gt; 85 %, availability test fails in 3 of 5 locations</td></tr>
+<tr><td><b>Log search alert</b></td><td>KQL query on a workspace / Application Insights</td><td>More than 10 <code>PaymentFailed</code> exceptions in 15 min</td></tr>
+<tr><td><b>Activity log alert</b></td><td>Activity log events, including <b>Service Health</b> and <b>Resource Health</b></td><td>Someone deletes a resource; an Azure incident affects your region</td></tr>
+<tr><td><b>Smart detection</b></td><td>Application Insights anomaly detection</td><td>Abnormal rise in failed requests</td></tr>
+</table></div>`},
+    {h:"Action groups", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Notifications (people)</th><th>Actions (automation / integration)</th></tr>
+<tr><td>Email · SMS · Azure mobile app push · Voice · Email Azure Resource Manager role (e.g. all Owners)</td><td><b>Webhook</b> / <b>Secure webhook</b> (Microsoft Entra auth) · <b>Logic App</b> · <b>Azure Function</b> · <b>Automation runbook</b> · <b>Event Hubs</b> · <b>ITSM</b> (IT Service Management Connector, e.g. ServiceNow)</td></tr>
+</table></div>
+<p>Typical DevOps routing: <b>Teams</b> → a Logic App (Teams connector) or a webhook to a Teams workflow. <b>Azure Boards work item</b> or <b>GitHub issue</b> → a Logic App with the Azure DevOps / GitHub connector (or a Function calling the REST API). <b>ServiceNow incident</b> → ITSM action. Turn on the <b>common alert schema</b> so every webhook, Logic App, Function and runbook receives the same JSON payload.</p>`,
+     lang:"sh", code:`az monitor action-group create --name ag-oncall --resource-group rg-ops \\
+  --short-name oncall --action email oncall-mail oncall@contoso.com
+
+az monitor metrics alert create --name cpu-high --resource-group rg-ops \\
+  --scopes "$VM_ID" --condition "avg Percentage CPU > 85" \\
+  --window-size 5m --evaluation-frequency 1m --severity 2 --action ag-oncall`}
+  ],
+  tip:`Alert rule = <b>what to watch</b>. Action group = <b>who or what to call</b> (reusable across many rules). Alert processing rule = <b>suppress or add actions at scale</b> (maintenance windows, adding a group to every alert in a subscription). Metrics → fast threshold alerts. KQL → log search alert. "Azure outage" → Service Health alert.`,
+  exercises:[
+    {id:"al1", type:"order", title:"Follow an alert end to end",
+     q:`Put the stages in the order they happen.`,
+     items:[
+       "The monitored resource emits a metric or log record",
+       "The alert rule evaluates its condition at the configured frequency",
+       "The condition is met and an alert fires with its severity",
+       "Alert processing rules are applied (for example suppression during maintenance)",
+       "The action group sends notifications and runs its actions"
+     ],
+     hint:`Processing rules sit between the fired alert and the action groups.`,
+     why:`Data comes first, then the rule evaluates it, then an alert fires. Alert processing rules can suppress the actions or add action groups, and only then do the action groups notify people (email, SMS…) and call integrations (webhook, Logic App, ITSM…).`},
+    {id:"al2", type:"match", title:"Choose the alert rule type",
+     q:`Match each requirement to the alert rule type.`,
+     rows:[
+       ["Average CPU above 85 % for 5 minutes on a VM scale set", "Metric alert"],
+       ["More than 10 exceptions containing <code>PaymentFailed</code> in 15 minutes (KQL)", "Log search alert"],
+       ["Anyone deletes a resource in the production resource group", "Activity log alert"],
+       ["An Azure platform incident affects App Service in your region", "Service Health alert"],
+       ["Availability test fails from 3 of 5 locations", "Metric alert"]
+     ],
+     choices:["Metric alert","Log search alert","Activity log alert","Service Health alert"],
+     hint:`Availability results are exposed as a metric. Service Health events arrive through the activity log but have their own alert experience.`,
+     why:`Numeric thresholds, including the Availability metric, use metric alerts. A KQL condition needs a log search alert. Control-plane operations such as deletes are activity log alerts. Azure incidents and planned maintenance are Service Health alerts, which are a kind of activity log alert.`},
+    {id:"al3", type:"match", title:"Route the alert",
+     q:`Match each requirement to the action group action or notification type.`,
+     rows:[
+       ["Post a message to the team's Microsoft Teams channel", "Logic App"],
+       ["Open an incident in ServiceNow", "ITSM"],
+       ["Restart the stuck service on the VM automatically", "Automation runbook"],
+       ["Call your incident tool's HTTPS endpoint with Microsoft Entra authentication", "Secure webhook"],
+       ["Stream every fired alert to the SIEM's ingestion pipeline", "Event Hubs"],
+       ["Text the on-call engineer", "SMS"]
+     ],
+     choices:["Logic App","ITSM","Automation runbook","Secure webhook","Event Hubs","SMS"],
+     hint:`Teams needs a connector, ServiceNow has its own action type, and remediation scripts run in Automation.`,
+     why:`Teams messages are sent through a Logic App (Teams connector) or a webhook into a Teams workflow. ServiceNow uses the ITSM action. Runbooks automate remediation. Secure webhooks add Entra ID authentication. Event Hubs streams alerts to external systems. SMS notifies a person directly.`},
+    {id:"al4", type:"text", lang:"sh", title:"Create an action group and a metric alert",
+     q:`Write two Azure CLI commands in resource group <code>rg-ops</code>:
+      <ol class="tips">
+        <li>An action group <code>ag-oncall</code> with short name <code>oncall</code> that emails <code>oncall@contoso.com</code>.</li>
+        <li>A metric alert <code>cpu-high</code> on the VM whose ID is in <code>$VM_ID</code>: average <i>Percentage CPU</i> greater than 85, window 5 minutes, evaluated every minute, severity 2, using the action group.</li>
+      </ol>`,
+     starter:`# Azure CLI (bash)
+`,
+     checks:[
+       {l:"az monitor action-group create named ag-oncall in rg-ops", t:a => { const c = cliFind(a.src, "az monitor action-group create"); return has(c, ["--name","-n"], /^ag-oncall$/i) && has(c, ["--resource-group","-g"], /^rg-ops$/i); }},
+       {l:"Short name oncall", t:a => has(cliFind(a.src, "az monitor action-group create"), ["--short-name"], /^oncall$/i)},
+       {l:"Email action to oncall@contoso.com", t:a => has(cliFind(a.src, "az monitor action-group create"), ["--action","-a","--actions"], /^email\s+\S+\s+oncall@contoso\.com$/i)},
+       {l:"az monitor metrics alert create named cpu-high in rg-ops", t:a => { const c = cliFind(a.src, "az monitor metrics alert create"); return has(c, ["--name","-n"], /^cpu-high$/i) && has(c, ["--resource-group","-g"], /^rg-ops$/i); }},
+       {l:"Scoped to $VM_ID", t:a => has(cliFind(a.src, "az monitor metrics alert create"), ["--scopes"], idOr("VM_ID"))},
+       {l:"Condition avg Percentage CPU > 85", t:a => has(cliFind(a.src, "az monitor metrics alert create"), ["--condition"], /^avg\s+(Percentage CPU|'Percentage CPU'|\\?"Percentage CPU\\?")\s*>\s*85$/i)},
+       {l:"Window 5m, frequency 1m", t:a => { const c = cliFind(a.src, "az monitor metrics alert create"); return has(c, ["--window-size"], /^(5m|PT5M)$/i) && has(c, ["--evaluation-frequency"], /^(1m|PT1M)$/i); }},
+       {l:"Severity 2", t:a => has(cliFind(a.src, "az monitor metrics alert create"), ["--severity"], /^2$/)},
+       {l:"Uses the action group", t:a => has(cliFind(a.src, "az monitor metrics alert create"), ["--action","-a"], /^(ag-oncall|\$\{?\w+\}?|\/subscriptions\/\S+\/actionGroups\/ag-oncall)$/i)}
+     ],
+     hint:`<code>az monitor action-group create … --short-name … --action email &lt;receiver-name&gt; &lt;address&gt;</code>, then <code>az monitor metrics alert create … --scopes … --condition "avg Percentage CPU &gt; 85" --window-size 5m --evaluation-frequency 1m --severity 2 --action …</code>`,
+     solution:`az monitor action-group create --name ag-oncall --resource-group rg-ops \\
+  --short-name oncall --action email oncall-mail oncall@contoso.com
+
+az monitor metrics alert create --name cpu-high --resource-group rg-ops \\
+  --scopes "$VM_ID" --condition "avg Percentage CPU > 85" \\
+  --window-size 5m --evaluation-frequency 1m --severity 2 \\
+  --action ag-oncall`,
+     why:`An action group needs a short name (max 12 characters, used in SMS and email). Each <code>--action</code> takes a type, a receiver name and the target. The metric alert combines scope, condition (aggregation, metric, operator, threshold), window and frequency, severity, and the action group's name or ID. Because the action group is reusable, many alert rules can point at <code>ag-oncall</code>.`},
+    {id:"al5", type:"mc", title:"Quiet during maintenance",
+     q:`Every Saturday 22:00–02:00 the team patches all VMs in subscription <i>Prod</i>. Dozens of alert rules fire during the window and page the on-call engineer. The rules must keep evaluating, so the alerts are still recorded. What should you use?`,
+     options:[
+       "Disable every alert rule on Friday and re-enable it on Sunday with a script",
+       "An alert processing rule scoped to the subscription that suppresses notifications on a recurring Saturday schedule",
+       "Delete the on-call engineer from the action group",
+       "Raise all thresholds to 100 %"
+     ], answer:1,
+     hint:`You want the alerts to fire but their actions not to run.`,
+     why:`Alert processing rules apply at scale (subscription, resource group or resource), and can <b>suppress</b> action groups on a one-off or recurring schedule. The alerts still fire and are visible, but nobody is paged. The same feature can also <b>add</b> an action group to every alert in a scope.`},
+    {id:"al6", type:"fill", title:"Alert vocabulary",
+     q:`Complete the facts.`,
+     tpl:`Severity Sev0 means [[0]]; Sev4 means [[1]].
+To give webhooks, Logic Apps, Functions and runbooks one consistent JSON payload, enable the [[2]] on the action.
+An action group's short name can be at most [[3]] characters.
+Suppressing all notifications in a scope during planned work is done with an alert [[4]] rule.`,
+     blanks:[["Critical"],["Verbose"],["common alert schema","common schema"],["12","twelve"],["processing"]],
+     hint:`Severities run from Critical to Verbose. The schema is "common". Think SMS length for the short name.`,
+     why:`Severities go Sev0 Critical, Sev1 Error, Sev2 Warning, Sev3 Informational, Sev4 Verbose. The common alert schema standardises the payload so one Logic App or Function can handle alerts of every type. Short names are limited to 12 characters. Alert processing rules (formerly action rules) suppress or add actions at scale.`}
+  ]
+},
+
+/* ================================================================ 8 */
+{
+  group:"Alerts & DevOps integration",
+  title:"Azure Monitor in pipelines",
+  tag:"Query Azure Monitor alerts · checks · gates · release annotations",
+  intro:`Monitoring data can steer a release. A pipeline can <b>wait for Azure Monitor to show no active alerts</b> before it continues to the next ring. Each deployment can also leave a <b>release annotation</b> on Application Insights charts, so a spike can be matched to the release that caused it.`,
+  sections:[
+    {h:"YAML pipelines: checks on the environment",
+     p:`Approvals and checks are <b>not written in YAML</b>. A resource owner adds them in the web UI on a protected resource, usually an <b>environment</b> (<i>Pipelines → Environments → Approvals and checks</i>). Every stage whose deployment job targets that environment then waits for the checks. The <b>Query Azure Monitor alerts</b> check uses an Azure Resource Manager service connection, looks at the alert rules you select (filtered by resource group, resource, severity, state…), and <b>succeeds if no alert rules are activated</b> at evaluation time. It is re-evaluated after <i>Time between evaluations</i> and fails if the stage hasn't started within the <i>Timeout</i>.`,
+     lang:"yaml", code:`stages:
+- stage: Ring1
+  jobs:
+  - deployment: DeployWeb
+    environment: production-ring1     # checks configured on this environment apply here
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureWebApp@1
+            inputs:
+              azureSubscription: sc-prod
+              appName: app-shop-ring1
+              package: $(Pipeline.Workspace)/drop/*.zip`},
+    {h:"Check evaluation order", lang:"plain", code:`1 Static checks       Branch control · Required template · Evaluate artifact
+2 Pre-check approvals
+3 Dynamic checks      Approval · Invoke Azure Function · Invoke REST API · Business hours · Query Azure Monitor alerts
+4 Post-check approvals
+5 Exclusive lock`},
+    {h:"Classic release pipelines: gates",
+     p:`In classic releases the same idea is a <b>gate</b> in a stage's <b>pre-deployment</b> or <b>post-deployment conditions</b>: <i>Query Azure Monitor alerts</i>, <i>Invoke REST API</i>, <i>Invoke Azure Function</i> and others. Gate options: <b>the delay before evaluation</b> (let the new version take traffic first), <b>time between re-evaluation of gates</b>, <b>minimum duration for steady results</b> after a successful evaluation, and the <b>timeout after which gates fail</b>.`},
+    {h:"Release annotations",
+     p:`Release annotations are markers on Application Insights charts (Performance, Failures, Usage, and workbook time charts). They don't appear in the Metrics pane. Azure Pipelines creates one <b>automatically</b> when the target app is linked to Application Insights through the <code>APPLICATIONINSIGHTS_CONNECTION_STRING</code> app setting, the Application Insights resource is in the <b>same subscription</b>, and the deployment uses a supported task, such as <i>Azure Web App</i> (<code>AzureWebApp</code>), <i>Azure App Service deploy</i> (<code>AzureRmWebAppDeployment</code> v3+), <i>Azure Functions</i> or <i>Azure App Service Settings</i>. Otherwise, add an <b>Azure CLI</b> step running a script that PUTs to the resource's Annotations API with category <code>Deployment</code>. Remove the old standalone annotation task.`}
+  ],
+  tip:`"Stop the rollout to the next ring if alerts fire after deployment" → <b>Query Azure Monitor alerts</b> check on the next environment (YAML) or gate (classic), with a delay or re-evaluation interval long enough to observe the app. "Correlate a performance drop with the deployment that caused it" → <b>release annotations</b>.`,
+  exercises:[
+    {id:"pg1", type:"mc", title:"Where does the alert check live?",
+     q:`Your multi-stage YAML pipeline deploys to the <code>production</code> environment. You want the Prod stage to wait until no Sev0/Sev1 alerts are active on the app's resource group. Where do you configure this?`,
+     options:[
+       "In azure-pipelines.yml, with a checks: section under the stage",
+       "On the production environment under Approvals and checks, by adding a Query Azure Monitor alerts check",
+       "In the Application Insights resource, under Availability",
+       "In Project settings → Notifications"
+     ], answer:1,
+     hint:`Checks are owned by the resource, not by the pipeline author.`,
+     why:`Approvals and checks are configured by the resource owner in the UI on the environment (or another protected resource), so pipeline authors can't remove them by editing YAML. The <i>Query Azure Monitor alerts</i> check passes only when none of the selected alert rules are active.`},
+    {id:"pg2", type:"order", title:"Which checks run first?",
+     q:`Several checks are configured on one environment. Put the categories in the order Azure Pipelines evaluates them.`,
+     items:[
+       "Static checks (branch control, required template, evaluate artifact)",
+       "Pre-check approvals",
+       "Dynamic checks (approval, Invoke Azure Function / REST API, business hours, Query Azure Monitor alerts)",
+       "Post-check approvals",
+       "Exclusive lock"
+     ],
+     hint:`Cheap, static validations come first. The lock is taken last, just before the stage runs.`,
+     why:`Static checks run first so a run that can never pass fails fast. Then pre-check approvals, then dynamic checks such as Query Azure Monitor alerts, then post-check approvals, and finally the exclusive lock.`},
+    {id:"pg3", type:"multi", title:"How the alert check behaves",
+     q:`Which statements about the <b>Query Azure Monitor alerts</b> check (or gate) are correct? <i>Select all that apply.</i>`,
+     options:[
+       "It succeeds when none of the selected alert rules are activated at evaluation time",
+       "It is re-evaluated after the configured time between evaluations until it passes or times out",
+       "It connects to Azure through an Azure Resource Manager service connection",
+       "It succeeds only after a new alert fires and is then resolved",
+       "It creates the alert rules for you if they don't exist",
+       "In classic releases it can be a post-deployment gate, combined with a delay before evaluation"
+     ], answer:[0,1,2,5],
+     hint:`The check reads alert state. It doesn't author rules or wait for something to break.`,
+     why:`The check queries alert state through an ARM service connection and passes when no selected rules are active. It retries at the evaluation interval until the timeout. You must create the alert rules yourself. In classic releases, a post-deployment gate with a delay lets the new version run for a while before health is judged.`},
+    {id:"pg4", type:"text", lang:"yaml", title:"Write a deployment job that checks can guard",
+     q:`Write <code>azure-pipelines.yml</code> with one stage <code>Prod</code> containing a <b>deployment job</b> <code>DeployWeb</code> that:
+      <ul class="tips">
+        <li>targets the environment <code>production</code> (where the Azure Monitor check is configured)</li>
+        <li>uses the <code>runOnce</code> strategy</li>
+        <li>deploys with the <code>AzureWebApp@1</code> task, inputs <code>azureSubscription: sc-prod</code> and <code>appName: app-shop</code> (and a package path)</li>
+      </ul>
+      Using a supported deploy task also gives you an automatic release annotation.`,
+     starter:`# azure-pipelines.yml
+`,
+     checks:[
+       {l:"A stage named Prod", t:a => a.item("stages", {stage:/^Prod$/i})},
+       {l:"A deployment job DeployWeb", t:a => a.item("**jobs", {deployment:/^DeployWeb$/i})},
+       {l:"…targeting environment production", t:a => a.item("**jobs", {deployment:/^DeployWeb$/i, environment:/^production$/i}) || a.item("**jobs", {deployment:/^DeployWeb$/i, "environment.name":/^production$/i})},
+       {l:"strategy runOnce → deploy → steps", t:a => a.h("**jobs[].strategy.runOnce.deploy.steps[].*")},
+       {l:"Step uses AzureWebApp@1", t:a => a.h("**strategy.runOnce.deploy.steps[].task", /^AzureWebApp@1$/i)},
+       {l:"inputs azureSubscription sc-prod and appName app-shop", t:a => a.item("**strategy.runOnce.deploy.steps", {task:/^AzureWebApp@1$/i, "inputs.azureSubscription":/^sc-prod$/i, "inputs.appName":/^app-shop$/i})}
+     ],
+     hint:`<code>- deployment: DeployWeb</code> with <code>environment: production</code>, then <code>strategy: → runOnce: → deploy: → steps:</code>.`,
+     solution:`stages:
+- stage: Prod
+  jobs:
+  - deployment: DeployWeb
+    environment: production
+    pool:
+      vmImage: ubuntu-latest
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureWebApp@1
+            inputs:
+              azureSubscription: sc-prod
+              appName: app-shop
+              package: $(Pipeline.Workspace)/drop/*.zip`,
+     why:`Only <b>deployment jobs</b> that reference an environment are subject to that environment's approvals and checks. A regular <code>job</code> wouldn't wait for the Azure Monitor check. The <code>AzureWebApp</code> task is one of the tasks that creates a release annotation automatically when the app has <code>APPLICATIONINSIGHTS_CONNECTION_STRING</code> set and Application Insights is in the same subscription.`},
+    {id:"pg5", type:"multi", title:"Automatic release annotations",
+     q:`A release annotation does <b>not</b> appear after a deployment. Which conditions must be true for Azure Pipelines to create one automatically? <i>Select all that apply.</i>`,
+     options:[
+       "The target app has the APPLICATIONINSIGHTS_CONNECTION_STRING app setting pointing at the Application Insights resource",
+       "The Application Insights resource is in the same subscription as the deployed resource",
+       "The deployment uses a supported task such as Azure Web App, Azure App Service deploy (v3+) or Azure Functions",
+       "The pipeline also runs the old standalone Release Annotation task",
+       "The annotation is viewed in the Metrics pane"
+     ], answer:[0,1,2],
+     hint:`Two of the options are things the docs tell you <i>not</i> to rely on.`,
+     why:`Automatic annotations need the connection string app setting, the same subscription and a supported deploy task. The old standalone annotation task should be removed, and annotations show in Performance, Failures, Usage and workbooks, not in the Metrics pane. For other deploy methods, run the annotation script in an Azure CLI step (category <code>Deployment</code>).`},
+    {id:"pg6", type:"mc", title:"Canary with a classic release",
+     q:`A classic release deploys to <i>Canary</i> then <i>Prod</i>. After Canary deploys, the app needs 20 minutes of real traffic before you judge its health, and Prod must start only if no Application Insights alerts are active. What should you configure?`,
+     options:[
+       "A pre-deployment approval on Canary",
+       "A Query Azure Monitor alerts gate in Canary's post-deployment conditions (or Prod's pre-deployment conditions) with a 20-minute delay before evaluation",
+       "A scheduled release trigger 20 minutes after each build",
+       "A service hook that posts to Teams when Canary completes"
+     ], answer:1,
+     hint:`You need to wait, then evaluate alerts, and block automatically.`,
+     why:`Gates evaluate health signals automatically. The <i>delay before evaluation</i> gives the canary time to take traffic. Then the Query Azure Monitor alerts gate blocks promotion while any selected alert is active, and is re-evaluated until the timeout. An approval or a chat message relies on a human noticing the problem.`}
+  ]
+},
+/* ================================================================ 9 */
+{
+  group:"GitHub & pipeline monitoring",
+  title:"Monitoring in GitHub",
+  tag:"repository Insights · Projects charts · Actions usage & performance metrics",
+  intro:`GitHub has its own monitoring surfaces: the repository <b>Insights</b> tab for activity, <b>Projects insights</b> for charts over planned work, and organization-level <b>Actions metrics</b> for CI/CD usage and reliability.`,
+  sections:[
+    {h:"Repository Insights tab", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Page</th><th>Shows</th></tr>
+<tr><td><b>Pulse</b></td><td>Summary for a period: merged/open pull requests, closed/new issues, commit activity</td></tr>
+<tr><td><b>Contributors</b></td><td>Commits per contributor to the default branch over time (merge commits excluded)</td></tr>
+<tr><td><b>Community / Community standards</b></td><td>Checklist: README, code of conduct, contributing guide, license, security policy, issue/PR templates</td></tr>
+<tr><td><b>Traffic</b></td><td>Views, unique visitors, clones, referring sites and popular content for the <b>last 14 days</b> (people with push access)</td></tr>
+<tr><td><b>Commits</b> / <b>Code frequency</b></td><td>Commits per week / additions and deletions per week</td></tr>
+<tr><td><b>Dependency graph</b>, <b>Network</b>, <b>Forks</b></td><td>Dependencies and dependents · branch/fork history graph · forks list</td></tr>
+</table></div>`},
+    {h:"Projects insights: charts",
+     p:`In a project, open <b>Insights</b> to create charts from the project's items. <b>Current charts</b> show items as they are now (for example items per assignee or per iteration). <b>Historical charts</b> track changes over time (open, completed, not planned): set the <b>X-axis to Time</b>. The default chart is a <b>Burn up</b> chart. Configure a chart's <b>layout</b> (bar, column, line, stacked area/bar/column), <b>X-axis</b>, optional <b>Group by</b>, and <b>Y-axis</b> (count of items, or a sum or other aggregate of a number field such as Estimate). Apply filters (for example <code>label:bug</code>). Charts are visible to anyone who can view the project. Archived and deleted items aren't tracked.`},
+    {h:"Actions metrics (organization Insights)",
+     p:`On the organization's <b>Insights</b> tab: <b>Actions Usage Metrics</b> show where Actions <b>minutes</b> are consumed. <b>Actions Performance Metrics</b> show <b>run time, queue time and failure rate</b>. Both can be broken down by workflow, job, repository, runtime OS and runner type (GitHub-hosted or self-hosted). Organization owners can view them, and can grant others access with a custom organization role that includes <b>View organization Actions metrics</b>.`}
+  ],
+  tip:`"Show the burn-up of issues in this iteration over time" → <b>Projects historical chart</b> (X-axis Time). "Which repositories or workflows consume our Actions minutes?" → <b>Actions Usage Metrics</b>. "Which workflows fail or queue the most?" → <b>Actions Performance Metrics</b>. "How many people cloned the repo this week?" → repository <b>Traffic</b>.`,
+  exercises:[
+    {id:"gh1", type:"match", title:"Which Insights page?",
+     q:`Match each question to the repository Insights page that answers it.`,
+     rows:[
+       ["How many unique visitors and clones did the repo get in the last two weeks?", "Traffic"],
+       ["What happened this week: PRs merged, issues opened and closed?", "Pulse"],
+       ["Who has committed most to the default branch this year?", "Contributors"],
+       ["Does the repo have a code of conduct, contributing guide and security policy?", "Community standards"],
+       ["How many lines were added and deleted per week?", "Code frequency"],
+       ["Which packages does the repository depend on?", "Dependency graph"]
+     ],
+     choices:["Traffic","Pulse","Contributors","Community standards","Code frequency","Dependency graph"],
+     hint:`Pulse is a short-period summary. Traffic is about visitors.`,
+     why:`Traffic covers views and clones for 14 days. Pulse summarises PR, issue and commit activity for a chosen period. Contributors charts commits per person. Community standards is the health-file checklist. Code frequency plots additions and deletions. The dependency graph lists dependencies (and feeds Dependabot).`},
+    {id:"gh2", type:"multi", title:"Projects charts",
+     q:`Which statements about charts in GitHub Projects insights are correct? <i>Select all that apply.</i>`,
+     options:[
+       "Current charts show the project's items as they are right now",
+       "A historical chart is created by setting the X-axis to Time",
+       "The default chart is a Burn up chart",
+       "Charts are visible to anyone who can view the project",
+       "Charts are private to the person who created them",
+       "Archived and deleted items continue to be tracked in historical charts"
+     ], answer:[0,1,2,3],
+     hint:`Two statements get visibility and archived items backwards.`,
+     why:`Current charts are snapshots, historical charts use Time on the X-axis, and the built-in chart is Burn up. Charts are shared with everyone who can see the project, and insights don't track archived or deleted items.`},
+    {id:"gh3", type:"fill", title:"Configure a chart",
+     q:`Complete the steps for a historical chart of story points per status in the current release.`,
+     tpl:`In the project, open [[0]] and create a new chart.
+Set the layout to Stacked area and the X-axis to [[1]] so the chart is historical.
+Set the Y-axis to the sum of the number field Estimate, and Group by [[2]].
+Add the filter label:release-2 so only that release's items are counted.`,
+     blanks:[["Insights"],["Time"],["Status"]],
+     hint:`Charts live on the project's Insights page. "Per status" tells you what to group by.`,
+     why:`Projects charts are created from Insights. Choosing <b>Time</b> as the X-axis turns a chart into a historical chart. The Y-axis can count items or aggregate a number field (here Estimate), and Group by splits the series (here by Status).`},
+    {id:"gh4", type:"match", title:"Usage or performance metric?",
+     q:`For each question, choose the organization Actions metrics view that answers it.`,
+     rows:[
+       ["Which repository consumed the most Actions minutes last month?", "Actions Usage Metrics"],
+       ["Which workflow has the highest failure rate?", "Actions Performance Metrics"],
+       ["How long do jobs wait in the queue for self-hosted runners?", "Actions Performance Metrics"],
+       ["How many minutes ran on Windows vs Linux runners?", "Actions Usage Metrics"],
+       ["What's the average run time of the release workflow?", "Actions Performance Metrics"]
+     ],
+     choices:["Actions Usage Metrics","Actions Performance Metrics"],
+     hint:`Usage = minutes consumed. Performance = time, queueing and failures.`,
+     why:`Usage metrics break down consumed minutes (by repo, workflow, job, OS, runner type). Performance metrics show run time, queue time and failure rate. Both are on the organization's Insights tab.`},
+    {id:"gh5", type:"mc", title:"Give access to Actions metrics",
+     q:`A platform engineer who isn't an organization owner must review Actions usage and performance across the organization. You want least privilege. What do you do?`,
+     options:[
+       "Make the engineer an organization owner",
+       "Create a custom organization role with the View organization Actions metrics permission and assign it to the engineer",
+       "Give the engineer admin rights on every repository",
+       "Export the billing CSV every month and email it"
+     ], answer:1,
+     hint:`There's a dedicated fine-grained permission.`,
+     why:`Organization owners can grant access to Actions usage and performance metrics through a custom organization role that includes <i>View organization Actions metrics</i>. That avoids handing out owner or repository admin rights.`}
+  ]
+},
+/* ================================================================ 10 */
+{
+  group:"GitHub & pipeline monitoring",
+  title:"Pipeline notifications & alerts",
+  tag:"Azure Pipelines notifications · service hooks · GitHub Actions notifications · Teams & email",
+  intro:`A failed run should never go unnoticed. Azure Pipelines has <b>notification subscriptions</b> (email) and <b>service hooks</b> (call external services). GitHub has personal <b>notification settings</b> for workflow runs, and you can always add a <b>failure step</b> to a workflow that posts to a chat or incident tool.`,
+  sections:[
+    {h:"Azure Pipelines", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Mechanism</th><th>Where</th><th>Use for</th></tr>
+<tr><td><b>Notifications</b> (subscriptions)</td><td>User settings (personal), Team or <b>Project settings → Notifications</b></td><td>Email (and SOAP) to people or teams for events such as <i>A build fails</i>, <i>A build completes</i>, run stage state changes, pending approvals. Filter by pipeline, branch, result…</td></tr>
+<tr><td><b>Service hooks</b></td><td>Project settings → Service hooks</td><td>Push events (<i>Build completed</i>, <i>Run state changed</i>, <i>Run stage state changed</i>, <i>Run stage waiting for approval</i>…) to <b>Web Hooks</b>, Slack, Azure Service Bus, Storage queues, Jenkins and other services, with filters such as result = failed</td></tr>
+<tr><td><b>Chat apps</b></td><td>Azure Pipelines app for Slack / Microsoft Teams</td><td>Subscribe a channel to a pipeline's run, stage and approval events</td></tr>
+<tr><td><b>A step in the pipeline</b></td><td>YAML</td><td><code>condition: failed()</code> on a final step that calls a webhook</td></tr>
+</table></div>`},
+    {h:"GitHub Actions",
+     p:`In <b>Settings → Notifications → System → Actions</b> each user chooses web and/or email notifications and can tick <b>only notify for failed workflows</b>. Notifications go to the user who <b>triggered</b> the run. For <b>scheduled</b> workflows they go to the user who created the workflow, or whoever last changed its <code>cron</code> syntax. For team-wide alerts, add a step with <code>if: failure()</code> that posts to a Teams workflow, Slack or an incident tool, with the webhook URL kept in a <b>secret</b>.`,
+     lang:"yaml", code:`      - name: Notify chat on failure
+        if: failure()
+        run: |
+          curl -sS -X POST -H "Content-Type: application/json" \\
+            -d '{"text":"CI failed on \${{ github.ref_name }}: \${{ github.server_url }}/\${{ github.repository }}/actions/runs/\${{ github.run_id }}"}' \\
+            "$TEAMS_WEBHOOK_URL"
+        env:
+          TEAMS_WEBHOOK_URL: \${{ secrets.TEAMS_WEBHOOK_URL }}`}
+  ],
+  tip:`"Email the team when the main pipeline fails" → Azure DevOps <b>notification subscription</b>. "Call an external system or queue on pipeline events" → <b>service hook</b>. "GitHub: tell the channel when a workflow fails" → a step with <code>if: failure()</code> using a secret webhook URL. "Only notify me about my failed runs" → personal GitHub notification settings.`,
+  exercises:[
+    {id:"pn1", type:"match", title:"Pick the notification mechanism",
+     q:`Match each requirement to the best mechanism.`,
+     rows:[
+       ["Email the whole team when any run of the <i>main-ci</i> Azure pipeline fails", "Notification subscription"],
+       ["Send every <i>Run stage state changed</i> event of Azure Pipelines to an Azure Service Bus queue", "Service hook"],
+       ["A developer wants email only for her own failed GitHub workflow runs", "GitHub notification settings"],
+       ["Post to the team's Teams channel whenever the GitHub deploy workflow fails", "Workflow step with if: failure()"],
+       ["POST a JSON payload to the incident tool's endpoint when an Azure DevOps build completes with a failure", "Service hook"]
+     ],
+     choices:["Notification subscription","Service hook","GitHub notification settings","Workflow step with if: failure()"],
+     hint:`Notifications = people by email. Service hooks = other systems.`,
+     why:`Azure DevOps notification subscriptions email people and teams. Service hooks push events to other services (Web Hooks, Service Bus, Slack…). GitHub's personal notification settings cover your own runs. A team channel post from GitHub Actions is a workflow step that runs on failure.`},
+    {id:"pn2", type:"text", lang:"yaml", title:"Alert the channel on failure",
+     q:`Write a GitHub Actions workflow that:
+      <ul class="tips">
+        <li>runs on <code>push</code> to <code>main</code></li>
+        <li>has a job <code>build</code> on <code>ubuntu-latest</code> that checks out the code and runs <code>npm ci</code> and <code>npm test</code></li>
+        <li>has a last step that runs <b>only if an earlier step failed</b> and posts to the webhook URL stored in the secret <code>TEAMS_WEBHOOK_URL</code> (for example with <code>curl</code>)</li>
+      </ul>`,
+     starter:`# .github/workflows/ci.yml
+`,
+     checks:[
+       {l:"Triggers on push to main", t:a => a.h("on.push.branches[]", "main") || a.h("on.push.branches", "main")},
+       {l:"Job build runs on ubuntu-latest", t:a => a.h("jobs.build.runs-on", "ubuntu-latest")},
+       {l:"Checks out the code", t:a => a.item("jobs.build.steps", {uses:/^actions\/checkout@/i})},
+       {l:"Runs npm ci and npm test", t:a => /npm ci/.test(a.src) && /npm (run )?test/.test(a.src) && a.item("jobs.build.steps", {run:/npm/})},
+       {l:"A step with if: failure()", t:a => a.item("jobs.build.steps", {if:/^(\$\{\{\s*)?failure\(\)(\s*\}\})?$/i})},
+       {l:"…that uses the TEAMS_WEBHOOK_URL secret", t:a => a.item("jobs.build.steps", {if:/failure\(\)/i, "**":/secrets\.TEAMS_WEBHOOK_URL/})},
+       {l:"No webhook URL hard-coded in the file", t:a => !/https:\/\/[^\s"']*(webhook|logic\.azure\.com|office\.com|hooks\.slack)/i.test(a.src)}
+     ],
+     hint:`<code>if: failure()</code> on the step. Reference the secret as <code>\${{ secrets.TEAMS_WEBHOOK_URL }}</code>, ideally through <code>env:</code>.`,
+     solution:`name: CI
+on:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm test
+      - name: Notify Teams on failure
+        if: failure()
+        run: |
+          curl -sS -X POST -H "Content-Type: application/json" \\
+            -d '{"text":"CI failed: \${{ github.repository }} run \${{ github.run_id }}"}' \\
+            "$TEAMS_WEBHOOK_URL"
+        env:
+          TEAMS_WEBHOOK_URL: \${{ secrets.TEAMS_WEBHOOK_URL }}`,
+     why:`Steps normally stop after a failure. <code>if: failure()</code> makes this step run only when an earlier step failed. The webhook URL is a credential (anyone with it can post), so it belongs in a secret, passed in through <code>env</code>. The payload format depends on the receiver: Teams workflows, Slack and incident tools each expect their own JSON.`},
+    {id:"pn3", type:"fill", title:"Run on failure, in both tools", mono:true,
+     q:`Fill in the conditions so each notification step runs only when something earlier in the job failed.`,
+     tpl:`# Azure Pipelines
+- script: ./notify.sh "$(Build.DefinitionName) failed"
+  condition: [[0]]
+
+# GitHub Actions
+- run: ./notify.sh "\${{ github.workflow }} failed"
+  if: [[1]]`,
+     blanks:[["failed()"],["failure()","${{ failure() }}"]],
+     hint:`Azure Pipelines uses a past-tense function name. GitHub uses a noun.`,
+     why:`Azure Pipelines status functions are <code>succeeded()</code>, <code>failed()</code>, <code>succeededOrFailed()</code>, <code>always()</code> and <code>canceled()</code>. GitHub Actions uses <code>success()</code>, <code>failure()</code>, <code>always()</code> and <code>cancelled()</code>. Mixing them up is a classic exam trap.`},
+    {id:"pn4", type:"mc", title:"Nobody heard about the nightly failure",
+     q:`A scheduled GitHub workflow has failed every night for a week. The developer who originally created it left the company; another developer, Priya, changed its <code>cron</code> expression last month. Who receives GitHub's failure notifications for it, assuming notifications are enabled?`,
+     options:[
+       "Every repository admin",
+       "Priya, because she last modified the cron syntax",
+       "Nobody: scheduled workflows never send notifications",
+       "All watchers of the repository"
+     ], answer:1,
+     hint:`For scheduled runs there's no person who "triggered" the run.`,
+     why:`Notifications for scheduled workflows go to the user who created the workflow. If someone later changes the cron syntax, they go to that user instead. That's why team alerting for important workflows should use an explicit failure step (or a chat subscription), not personal notifications.`},
+    {id:"pn5", type:"mc", title:"Service hook event for a failed stage",
+     q:`You want an Azure DevOps service hook to call your incident tool's webhook whenever the <b>Production</b> stage of a multi-stage YAML pipeline fails. Which event should the subscription use?`,
+     options:[
+       "Code pushed",
+       "Run stage state changed, filtered to the Production stage with a failed result",
+       "Work item updated",
+       "Pull request merge attempted"
+     ], answer:1,
+     hint:`YAML pipelines raise <i>run</i>-level events for runs, stages and jobs.`,
+     why:`For YAML pipelines, service hooks offer run events: <i>Run state changed</i>, <i>Run stage state changed</i>, <i>Run job state changed</i> and approval events. <i>Run stage state changed</i> with filters on the stage and its result targets exactly the failed Production stage.`}
+  ]
+},
+
+/* ================================================================ 11 */
+{
+  group:"Exam practice",
+  title:"Exam scenarios",
+  tag:"mixed · case-study style",
+  intro:`Exam questions mix everything in this lab into short case studies. Read each requirement, find the keyword that decides it (<i>no code changes</i>, <i>keep longer than 90 days</i>, <i>block the rollout</i>, <i>least privilege</i>…) and remove the retired options first.`,
+  sections:[
+    {h:"Decision cheat sheet", after:`<div class="tablewrap"><table class="ref">
+<tr><th>If the scenario says…</th><th>Think…</th></tr>
+<tr><td>guest OS counters / events / syslog, on-premises too</td><td>Azure Monitor Agent + DCR (+ Azure Arc), Azure Policy at scale</td></tr>
+<tr><td>resource logs, activity log beyond 90 days, stream to SIEM</td><td>Diagnostic setting → workspace / storage / Event Hubs</td></tr>
+<tr><td>app requests, dependencies, exceptions</td><td>Workspace-based Application Insights + connection string + OpenTelemetry / autoinstrumentation</td></tr>
+<tr><td>is the site up from around the world</td><td>Standard availability test, ≥ 5 locations, alert on N-2</td></tr>
+<tr><td>notify, open a ticket, run automation</td><td>Alert rule → action group (email/SMS · Logic App · ITSM · webhook · runbook)</td></tr>
+<tr><td>silence during maintenance</td><td>Alert processing rule (suppression schedule)</td></tr>
+<tr><td>stop the rollout if the app is unhealthy</td><td>Query Azure Monitor alerts check (YAML environment) / gate (classic)</td></tr>
+<tr><td>which deployment caused the spike</td><td>Release annotations</td></tr>
+<tr><td>GitHub activity, burn-up, Actions minutes</td><td>Repository Insights · Projects charts · Actions usage/performance metrics</td></tr>
+<tr><td>tell people a pipeline failed</td><td>ADO notifications / service hooks · GitHub <code>if: failure()</code> step / notification settings</td></tr>
+</table></div>`}
+  ],
+  tip:`Eliminate retired or legacy answers first: Log Analytics agent (MMA), classic Application Insights resources, instrumentation keys, URL ping tests for new work. They often make up half the options.`,
+  exercises:[
+    {id:"sc1", type:"mc", title:"Ring-based rollout",
+     q:`Contoso deploys a web app with a multi-stage YAML pipeline: <i>Ring0</i> (internal users) → <i>Ring1</i> → <i>Ring2</i>. Each ring has its own environment. If Application Insights alert rules for failed requests or response time are active after a ring is deployed, the pipeline must <b>not</b> continue to the next ring, and no human should have to watch dashboards. What should you configure?`,
+     options:[
+       "A manual approval on each environment",
+       "A Query Azure Monitor alerts check on the Ring1 and Ring2 environments, scoped to those alert rules",
+       "A release annotation task in each stage",
+       "A service hook that emails the team when a stage completes"
+     ], answer:1,
+     hint:`Automatic, alert-driven, and enforced before the next ring starts.`,
+     why:`A <i>Query Azure Monitor alerts</i> check on the next ring's environment blocks that stage while any selected alert is active, and is re-evaluated until it passes or times out. Approvals and emails depend on people. Annotations only mark deployments on charts.`},
+    {id:"sc2", type:"multi", title:"Hybrid server estate",
+     q:`Fabrikam has 300 Azure VMs and 120 on-premises Windows servers. Operations needs Windows event logs and performance counters from <b>all</b> servers in one Log Analytics workspace, and new servers must be included automatically. Which components do you need? <i>Select all that apply.</i>`,
+     options:[
+       "Azure Arc for the on-premises servers",
+       "The Azure Monitor Agent on every server",
+       "Data collection rules for the events and counters, with the workspace as destination",
+       "Azure Policy assignments that deploy the agent and DCR associations",
+       "The Log Analytics agent (MMA) on the on-premises servers",
+       "A diagnostic setting on each VM to collect guest event logs"
+     ], answer:[0,1,2,3],
+     hint:`One option is retired. Another uses the wrong mechanism for guest data.`,
+     why:`Arc brings on-premises servers into Azure management. AMA collects guest data as defined by DCRs. Azure Policy deploys the agent and associations to new and (with remediation) existing machines. MMA is retired, and diagnostic settings don't collect guest OS event logs.`},
+    {id:"sc3", type:"mc", title:"Least-privilege log access",
+     q:`All App Service apps send logs to one central workspace. Each product team should be able to query logs <b>only for their own apps</b>, and you don't want to manage permissions table by table or workspace by workspace. Teams already have Reader on their own resource groups. What should you do?`,
+     options:[
+       "Create one workspace per team and duplicate the diagnostic settings",
+       "Use the workspace access mode Use resource or workspace permissions, so teams query their apps' logs in resource context",
+       "Give every team Log Analytics Reader on the central workspace",
+       "Export the logs to a storage account per team"
+     ], answer:1,
+     hint:`Teams already have permissions on their own resources.`,
+     why:`With resource-context access (access mode <i>Use resource or workspace permissions</i>), anyone with read access to a resource can query that resource's logs from the resource's Logs page, and sees only its records. Workspace-wide Log Analytics Reader would expose every team's data.`},
+    {id:"sc4", type:"mc", title:"Bug from an alert",
+     q:`When a log search alert detects more than 50 <code>PaymentFailed</code> exceptions in 10 minutes, a bug must be created <b>automatically</b> in Azure Boards and a message posted in Teams. How do you implement this with the fewest custom components?`,
+     options:[
+       "A diagnostic setting that sends AppExceptions to Azure DevOps",
+       "An action group whose Logic App action creates the work item with the Azure DevOps connector and posts with the Teams connector",
+       "An Azure DevOps notification subscription on Work item created",
+       "An availability test with content match on the payment page"
+     ], answer:1,
+     hint:`Something has to react to the alert and talk to two SaaS services.`,
+     why:`An alert rule triggers an action group. A Logic App action (ideally receiving the common alert schema) can create the Azure Boards work item and post to Teams with built-in connectors. Diagnostic settings can't target Azure DevOps, and ADO notifications react to events inside Azure DevOps.`},
+    {id:"sc5", type:"mc", title:"Legacy configuration found",
+     q:`During a review you find an app that sends telemetry using only the <code>APPINSIGHTS_INSTRUMENTATIONKEY</code> setting, to an Application Insights resource that was migrated from classic. What should you change?`,
+     options:[
+       "Nothing: instrumentation keys remain the recommended configuration",
+       "Configure APPLICATIONINSIGHTS_CONNECTION_STRING with the resource's connection string, and remove the key-only setting",
+       "Create a new classic Application Insights resource",
+       "Move the telemetry to a storage account with a diagnostic setting"
+     ], answer:1,
+     hint:`Which identifier includes the ingestion endpoint?`,
+     why:`Support for instrumentation-key ingestion ended in March 2025. The connection string includes the regional ingestion endpoint and is what current SDKs, agents and distros expect. Classic resources no longer exist, and the migrated resource is already workspace-based.`},
+    {id:"sc6", type:"mc", title:"Correlate a deployment with a regression",
+     q:`After some deployments, response time jumps, but nobody can tell which release caused it from the Performance charts. Deployments use the <i>Azure App Service deploy</i> task to an app that already has <code>APPLICATIONINSIGHTS_CONNECTION_STRING</code> set. The Application Insights resource is in a <b>different subscription</b>. What is the simplest fix that shows each deployment on the charts?`,
+     options:[
+       "Add an Azure CLI step that runs the release annotation script against the Application Insights resource",
+       "Create a metric alert on response time",
+       "Add an availability test",
+       "Turn on sampling"
+     ], answer:0,
+     hint:`Automatic annotations only work when the resource is in the same subscription.`,
+     why:`Automatic release annotations need the Application Insights resource in the same subscription as the deployed app. Otherwise, add an Azure CLI step that creates the annotation through the Annotations API (category <code>Deployment</code>). The markers then appear on the Performance and Failures charts.`},
+    {id:"sc7", type:"mc", title:"AKS observability request",
+     q:`An AKS team needs: container stdout/stderr logs and Kubernetes events queryable with KQL, cluster metrics queryable with PromQL, and shared Grafana dashboards. Which combination meets <b>all</b> requirements?`,
+     options:[
+       "VM insights on the node pools",
+       "Container insights (monitoring add-on) + Azure Monitor managed service for Prometheus + Azure Managed Grafana",
+       "A diagnostic setting on the cluster sending AllMetrics to a workspace",
+       "Application Insights autoinstrumentation for every pod"
+     ], answer:1,
+     hint:`Logs and events, PromQL, and Grafana are three different requirements.`,
+     why:`Container insights collects container logs and events into Log Analytics (KQL). Managed Prometheus stores Prometheus metrics for PromQL and alert rules. Managed Grafana provides the dashboards. Add a diagnostic setting as well if control plane logs are needed.`},
+    {id:"sc8", type:"match", title:"Rapid fire: pick the feature",
+     q:`Match each requirement to the feature.`,
+     rows:[
+       ["Warn 14 days before the public site's TLS certificate expires", "Standard availability test"],
+       ["See which repos burn the most GitHub Actions minutes", "Actions Usage Metrics"],
+       ["Keep Key Vault audit logs in Log Analytics", "Diagnostic setting"],
+       ["Silence alert notifications during the Saturday patch window", "Alert processing rule"],
+       ["Chart issue progress per iteration over time in a GitHub project", "Projects historical chart"],
+       ["Email the team when the release pipeline fails in Azure DevOps", "Notification subscription"]
+     ],
+     choices:["Standard availability test","Actions Usage Metrics","Diagnostic setting","Alert processing rule","Projects historical chart","Notification subscription"],
+     hint:`Each feature is used once.`,
+     why:`Standard tests include SSL validity with a proactive lifetime check. Actions Usage Metrics show minutes by repo or workflow. Diagnostic settings collect resource logs. Alert processing rules suppress notifications on a schedule. Historical Projects charts use Time on the X-axis. Azure DevOps notification subscriptions email people about pipeline events.`}
+  ]
+}
+];
+
+/* ===================================================================
+   MINI YAML PARSER (same as the Pipelines lab)
+   Turns YAML into a flat list of { path, value } entries, e.g.
+     body[0].type = textarea
+   =================================================================== */
+const toStr = t => t.reduce((s, x) => x[0] === "[" ? s + x : (s ? s + "." + x : x), "");
+
+function cleanVal(v){
+  v = (v || "").trim();
+  if (v[0] === "'"){ const m = v.match(/^'((?:[^']|'')*)'/); if (m) return m[1].replace(/''/g, "'"); }
+  if (v[0] === '"'){ const m = v.match(/^"((?:[^"\\]|\\.)*)"/); if (m) return m[1]; }
+  const ci = v.search(/(^|\s)#/);
+  return (ci >= 0 ? v.slice(0, ci) : v).trim();
+}
+
+function splitFlow(inner){
+  const out = []; let cur = "", depth = 0, q = null;
+  for (const ch of inner){
+    if (q){ cur += ch; if (ch === q) q = null; continue; }
+    if (ch === "'" || ch === '"'){ q = ch; cur += ch; continue; }
+    if ("[{(".includes(ch)) depth++;
+    if ("]})".includes(ch)) depth--;
+    if (ch === "," && depth === 0){ out.push(cur); cur = ""; continue; }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur);
+  return out.map(s => s.trim()).filter(Boolean);
+}
+
+function parseYaml(text){
+  const lines = text.replace(/\r/g, "").split("\n");
+  const entries = [], errors = [];
+  const root = {col:-1, gt:[], it:[], kids:null};
+  const stack = [root], counters = new Map();
+  const top = () => stack[stack.length - 1];
+  const add = (gt, it, value, line) => entries.push({gt, it, gen:toStr(gt), idx:toStr(it), value, line});
+  let flagged = -1;
+  const sibling = (parent, col, ln, kind) => {
+    if (parent.kind && parent.kind !== kind && flagged !== ln){
+      flagged = ln;
+      errors.push(`Line ${ln}: this ${kind === "list" ? "list item" : "key"} sits at the same level as ${kind === "list" ? "keys" : "\"- \" list items"} under the same parent. Check the indentation.`);
+    }
+    parent.kind = parent.kind || kind;
+    if (parent.kids === null) parent.kids = col;
+    else if (parent.kids !== col && flagged !== ln)
+      errors.push(`Line ${ln}: indented ${col} spaces, but its siblings use ${parent.kids}. Items at the same level must line up exactly.`);
+  };
+  let lastScalar = null;
+
+  for (let i = 0; i < lines.length; i++){
+    const raw = lines[i], ln = i + 1;
+    if (!raw.trim() || /^\s*#/.test(raw)) continue;
+    if (/^ *\t/.test(raw)){ errors.push(`Line ${ln}: a tab is used for indentation. YAML only allows spaces.`); continue; }
+    const lineCol = raw.match(/^ */)[0].length;
+    let col = lineCol, rest = raw.slice(col).replace(/\s+$/, "");
+    if (lastScalar && col > lastScalar.col && (flagged = ln))
+      errors.push(`Line ${ln}: indented under "${lastScalar.key}" (line ${lastScalar.ln}), but that key already has a value on its own line.`);
+    lastScalar = null;
+
+    let dashNode = null;
+    while (/^-(\s|$)/.test(rest)){
+      while (stack.length > 1 && (top().col > col || (top().dash && top().col === col))) stack.pop();
+      const parent = top();
+      sibling(parent, col, ln, "list");
+      const n = counters.get(parent) ?? 0; counters.set(parent, n + 1);
+      dashNode = {col, gt:[...parent.gt, "[]"], it:[...parent.it, `[${n}]`], kids:null, dash:true};
+      stack.push(dashNode);
+      const m = rest.match(/^-\s*/)[0].length;
+      col += m; rest = rest.slice(m);
+    }
+    if (!rest) continue;
+
+    const km = /^['"]/.test(rest) ? null : rest.match(/^(.+?)\s*:(?:\s+(.*))?$/);
+    if (!km){
+      if (dashNode) add(dashNode.gt, dashNode.it, cleanVal(rest), ln);
+      else errors.push(`Line ${ln}: "${rest.slice(0, 40)}" is not a "key: value" pair or a "- item". Check for a missing colon or a missing space after it.`);
+      continue;
+    }
+
+    const key = cleanVal(km[1]) || km[1];
+    while (stack.length > 1 && top().col >= col) stack.pop();
+    const parent = top();
+    sibling(parent, col, ln, "map");
+    const gt = [...parent.gt, key], it = [...parent.it, key];
+    const rawVal = (km[2] || "").trim();
+
+    if (/^[|>][-+]?\d*\s*(#.*)?$/.test(rawVal)){
+      const body = []; let j = i + 1;
+      for (; j < lines.length; j++){
+        const l = lines[j];
+        if (!l.trim()){ body.push(""); continue; }
+        if (l.match(/^ */)[0].length > lineCol) body.push(l); else break;
+      }
+      while (body.length && !body[body.length - 1].trim()) body.pop();
+      const ind = body.filter(x => x.trim()).map(x => x.match(/^ */)[0].length);
+      const min = ind.length ? Math.min(...ind) : 0;
+      if (!body.length) errors.push(`Line ${ln}: "${key}: ${rawVal}" starts a multi-line block, but no indented lines follow.`);
+      add(gt, it, body.map(x => x.slice(min)).join("\n"), ln);
+      i = j - 1;
+      continue;
+    }
+
+    const quoted = /^['"]/.test(rawVal);
+    const v = cleanVal(rawVal);
+    if (v === "" && !quoted){
+      stack.push({col, gt, it, kids:null});
+      add(gt, it, "", ln);
+    } else if (!quoted && /^\[.*\]$/.test(v)){
+      add(gt, it, "", ln);
+      splitFlow(v.slice(1, -1)).forEach((x, k) => add([...gt, "[]"], [...it, `[${k}]`], cleanVal(x), ln));
+      lastScalar = {col, key, ln};
+    } else if (!quoted && /^\{.*\}$/.test(v)){
+      add(gt, it, "", ln);
+      splitFlow(v.slice(1, -1)).forEach(pair => {
+        const pm = pair.match(/^(.+?)\s*:\s*(.*)$/);
+        if (pm) add([...gt, cleanVal(pm[1])], [...it, cleanVal(pm[1])], cleanVal(pm[2]), ln);
+      });
+      lastScalar = {col, key, ln};
+    } else {
+      add(gt, it, v, ln);
+      lastScalar = {col, key, ln};
+    }
+  }
+  return {entries, errors};
+}
+
+function globRe(p){
+  if (p instanceof RegExp) return p;
+  return new RegExp("^" + p.split(/(\*\*|\*|\[\]\?)/).map(s =>
+    s === "**" ? ".*" :
+    s === "*" ? "[^.\\[\\]]*" :
+    s === "[]?" ? "(\\[\\])?" :
+    s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("") + "$", "i");
+}
+const valMatch = (v, w) => w === undefined ? true : w instanceof RegExp ? w.test(v) : String(v).toLowerCase() === String(w).toLowerCase();
+
+function makeApi(entries, src){
+  const find = (p, w) => { const re = globRe(p); return entries.filter(e => re.test(e.gen) && valMatch(e.value, w)); };
+  return {
+    src,
+    h: (p, w) => find(p, w).length > 0,
+    count: (p, w) => find(p, w).length,
+    first: (p, w) => Math.min(Infinity, ...find(p, w).map(e => e.line)),
+    item(listPath, conds){
+      const re = globRe(listPath + "[]"), groups = new Map();
+      for (const e of entries){
+        for (let n = 1; n <= e.gt.length; n++){
+          if (e.gt[n - 1] !== "[]" || !re.test(toStr(e.gt.slice(0, n)))) continue;
+          const k = toStr(e.it.slice(0, n));
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push({rel:toStr(e.gt.slice(n)), value:e.value});
+        }
+      }
+      return [...groups.values()].some(list =>
+        Object.entries(conds).every(([rp, w]) => { const r = globRe(rp); return list.some(x => r.test(x.rel) && valMatch(x.value, w)); }));
+    }
+  };
+}
+
+/* ===================================================================
+   CHECKING (pure functions, no DOM: also used by the self-test)
+   =================================================================== */
+const norm = s => String(s).trim().replace(/\s+/g, " ").toLowerCase();
+const sameSet = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+
+// Returns {ok, results:[{l, ok, sub?}], marks}  (marks drive per-item coloring)
+function grade(ex, ans){
+  switch (ex.type){
+    case "mc": {
+      const ok = ans === ex.answer;
+      return {ok, results:[{l: ans === null || ans === undefined ? "Pick an answer first." : ok ? "Correct!" : "Not quite. Read the hint and try again.", ok}]};
+    }
+    case "multi": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = [];
+      if (ok) r.push({l:"Correct! You found exactly the right options.", ok:true});
+      else {
+        r.push({l: missing ? `${missing} correct option${missing > 1 ? "s" : ""} not selected` : "All correct options selected", ok: !missing});
+        r.push({l: extra ? `${extra} selected option${extra > 1 ? "s are" : " is"} wrong` : "No wrong options selected", ok: !extra});
+      }
+      return {ok, results:r};
+    }
+    case "order": {
+      const seq = ans || [];
+      const marks = seq.map((it, pos) => it === pos);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.items.length;
+      return {ok, marks, results:[{l: ok ? "Correct order!" : `${right}/${ex.items.length} items are in the right position.`, ok}]};
+    }
+    case "match": {
+      const sel = ans || [];
+      const marks = ex.rows.map((r, i) => sel[i] === r[1]);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.rows.length;
+      return {ok, marks, results:[{l: ok ? "All matches correct!" : `${right}/${ex.rows.length} matches correct.`, ok}]};
+    }
+    case "fill": {
+      const vals = ans || [];
+      const marks = ex.blanks.map((acc, i) => acc.some(a => norm(a) === norm(vals[i] || "")));
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.blanks.length;
+      return {ok, marks, results:[{l: ok ? "All blanks correct!" : `${right}/${ex.blanks.length} blanks correct.`, ok}]};
+    }
+    case "lines": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = ok ? [{l:"Correct! You spotted exactly the right lines.", ok:true}] : [
+        {l: missing ? `${missing} line${missing > 1 ? "s" : ""} still to find` : "You found every faulty line", ok: !missing},
+        {l: extra ? `${extra} selected line${extra > 1 ? "s are" : " is"} actually fine` : "No correct lines selected by mistake", ok: !extra}];
+      return {ok, results:r};
+    }
+    case "text": {
+      const text = String(ans || "").replace(/\r/g, "");
+      const results = [];
+      let api;
+      if (ex.lang === "yaml"){
+        const p = parseYaml(text);
+        results.push({l:"Valid YAML structure: spaces only, aligned siblings, key: value pairs", ok: p.errors.length === 0 && p.entries.length > 0, sub:p.errors});
+        api = makeApi(p.entries, text.replace(/^\s*#.*$/gm, ""));
+      } else {
+        const lines = text.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+        api = {src:text, lines};
+      }
+      for (const c of ex.checks){
+        let ok = false;
+        try { ok = !!c.t(api); } catch (e) { ok = false; }
+        results.push({l:c.l, ok});
+      }
+      return {ok: results.every(r => r.ok), results};
+    }
+  }
+  return {ok:false, results:[]};
+}
+
+// The model answer for each exercise, in the same shape grade() expects.
+function modelAnswer(ex){
+  switch (ex.type){
+    case "mc": return ex.answer;
+    case "multi": case "lines": return ex.answer.slice();
+    case "order": return ex.items.map((_, i) => i);
+    case "match": return ex.rows.map(r => r[1]);
+    case "fill": return ex.blanks.map(b => b[0]);
+    case "text": return ex.solution;
+  }
+}
+
+// Deterministic shuffle so the starting order is stable between visits.
+function scramble(id, n){
+  let seed = 0; for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (a.every((v, i) => v === i)) a.reverse();
+  return a;
+}
+
+const ALL_EX = MODULES.flatMap(m => m.exercises);
+
+/* ===================================================================
+   HIGHLIGHTER (tiny, dependency-free)
+   =================================================================== */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function commentAt(v){
+  let q = null;
+  for (let i = 0; i < v.length; i++){
+    const ch = v[i];
+    if (q){ if (ch === q) q = null; continue; }
+    if ((ch === "'" || ch === '"') && (i === 0 || /\s/.test(v[i - 1]))){ q = ch; continue; }
+    if (ch === "#" && (i === 0 || /\s/.test(v[i - 1]))) return i;
+  }
+  return -1;
+}
+function hlValue(v){
+  const ci = commentAt(v);
+  const body = ci >= 0 ? v.slice(0, ci) : v, comment = ci >= 0 ? v.slice(ci) : "";
+  const t = body.trim();
+  let out;
+  if (/^(['"]).*\1$/.test(t)) out = `<span class="ts">${esc(body)}</span>`;
+  else if (/^[|>][-+]?\d*$/.test(t)) out = `<span class="tk">${esc(body)}</span>`;
+  else if (/^(true|false|none|null|~|-?\d+(\.\d+)?)$/i.test(t)) out = `<span class="tn">${esc(body)}</span>`;
+  else out = esc(body);
+  return out + (comment ? `<span class="tc">${esc(comment)}</span>` : "");
+}
+function hlYaml(code){
+  let blockCol = -1;
+  return code.split("\n").map(line => {
+    const ind = line.match(/^ */)[0].length;
+    if (blockCol >= 0){
+      if (!line.trim() || ind > blockCol) return esc(line);
+      blockCol = -1;
+    }
+    const [, sp, dash, rest] = line.match(/^(\s*)((?:-\s+|-$)*)(.*)$/);
+    if (rest.startsWith("#")) return esc(sp + dash) + `<span class="tc">${esc(rest)}</span>`;
+    let out = esc(sp) + (dash ? `<span class="tdash">${esc(dash)}</span>` : "");
+    const km = /^['"]/.test(rest) ? null : rest.match(/^(.+?)(\s*:)(\s+.*)?$/);
+    if (km){
+      out += `<span class="tk">${esc(km[1])}</span>${esc(km[2])}`;
+      if (km[3]){
+        const lead = km[3].match(/^\s*/)[0], val = km[3].slice(lead.length);
+        out += lead + hlValue(val);
+        if (/^[|>][-+]?\d*\s*(#.*)?$/.test(val.trim())) blockCol = ind;
+      }
+    } else out += hlValue(rest);
+    return out;
+  }).join("\n");
+}
+function hlSh(code){
+  return code.split("\n").map(line => {
+    const m = line.match(/^(\s*)(#.*)$/);
+    if (m) return esc(m[1]) + `<span class="tc">${esc(m[2])}</span>`;
+    const ci = line.search(/\s#\s/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, c = ci >= 0 ? line.slice(ci) : "";
+    return esc(body).replace(/^(\s*)(git|gh|az)\b/, '$1<span class="tk">$2</span>').replace(/(\s)(--?[\w-]+)/g, '$1<span class="tt">$2</span>')
+      + (c ? `<span class="tc">${esc(c)}</span>` : "");
+  }).join("\n");
+}
+function hlText(code){
+  // highlight AB#123, #123, @mentions and trailing comments in plain text blocks
+  return code.split("\n").map(line => {
+    const ci = line.search(/\s{2,}(?=\S)/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, rest = ci >= 0 ? line.slice(ci) : "";
+    const h = s => esc(s).replace(/(AB#\d+|(?:^|(?<=\s))[!#]\d+|@[\w-]+(?:\/[\w-]+)?)/g, '<span class="td">$1</span>');
+    return h(body) + (rest ? `<span class="tc">${esc(rest)}</span>` : "");
+  }).join("\n");
+}
+function highlight(code, lang){
+  if (lang === "text") return hlText(code);
+  if (lang === "sh") return hlSh(code);
+  if (lang === "plain") return esc(code);
+  return hlYaml(code);
+}
+function codeBlock(code, lang){
+  return `<div class="codewrap"><pre><code>${highlight(code, lang || "yaml")}</code></pre><button class="copy">Copy</button></div>`;
+}
+
+/* ===================================================================
+   UI
+   =================================================================== */
+const KIND = {mc:"Single choice", multi:"Select all that apply", order:"Put in order", match:"Match", fill:"Fill in the blanks", lines:"Spot the error", text:"Write it"};
+
+function startApp(){
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem("az400:lab:monitoring:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v){ try { localStorage.setItem("az400:lab:monitoring:" + k, JSON.stringify(v)); } catch {} }
+  };
+  let done = store.get("done", []).filter(id => ALL_EX.some(e => e.id === id));
+  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const $ = s => document.querySelector(s);
+  const state = {};   // exercise id → current answer
+  const modDone = m => m.exercises.filter(e => done.includes(e.id)).length;
+
+  function renderNav(){
+    let html = "", lastGroup = "";
+    MODULES.forEach((m, i) => {
+      if (m.group !== lastGroup){ html += `<div class="group">${m.group}</div>`; lastGroup = m.group; }
+      const n = modDone(m), all = n === m.exercises.length;
+      const cls = [i === current ? "active" : "", all ? "done" : ""].join(" ");
+      html += `<button class="${cls}" data-i="${i}"><span class="num">${all ? "✓" : i + 1}</span>${m.title}<span class="cnt">${n}/${m.exercises.length}</span></button>`;
+    });
+    $("#nav").innerHTML = html;
+    $("#bar").style.width = (done.length / ALL_EX.length * 100) + "%";
+    $("#ptext").textContent = `${done.length} of ${ALL_EX.length} exercises completed`;
+  }
+
+  /* ---------- per-type input rendering ---------- */
+  function bodyHtml(ex){
+    const sid = ex.id;
+    switch (ex.type){
+      case "mc": case "multi":
+        return `<div class="opts">${ex.options.map((o, i) =>
+          `<label class="opt" data-i="${i}"><input type="${ex.type === "mc" ? "radio" : "checkbox"}" name="${sid}" value="${i}"><span>${o}</span></label>`).join("")}</div>`;
+      case "order":
+        return `<ol class="order" id="ol-${sid}"></ol>`;
+      case "match":
+        return `<table class="match">${ex.rows.map((r, i) =>
+          `<tr data-i="${i}"><td>${r[0]}</td><td><select aria-label="Answer ${i + 1}"><option value="">— choose —</option>${ex.choices.map(c => `<option>${esc(c)}</option>`).join("")}</select></td></tr>`).join("")}</table>`;
+      case "fill": {
+        let k = 0;
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => {
+          const w = Math.max(6, ...ex.blanks[+n].map(b => b.length)) + 2;
+          k++; return `<input data-b="${n}" size="${w}" aria-label="Blank ${+n + 1}" autocomplete="off" spellcheck="false">`;
+        });
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines":
+        return `<div class="lines${ex.prose ? " prose" : ""}">${ex.code.map((l, i) =>
+          `<div class="ln" data-i="${i}" role="button" tabindex="0"><span class="no">${i + 1}</span><span>${esc(l) || " "}</span></div>`).join("")}</div>`;
+      case "text":
+        return `<textarea class="${ex.lang === "yaml" ? "" : "short"}" spellcheck="false" aria-label="Answer editor"></textarea>
+          <p class="edhelp">${ex.lang === "yaml" ? "Tab / Shift+Tab indent by 2 spaces · Enter keeps the indentation · " : "Flags can be in any order; long or short flag names and line continuations are fine · "}Ctrl+Enter checks your answer · your draft is saved automatically</p>`;
+    }
+  }
+
+  function solutionHtml(ex){
+    switch (ex.type){
+      case "mc": return `<p><b>Answer:</b> ${ex.options[ex.answer]}</p>`;
+      case "multi": return `<ul class="tips">${ex.answer.map(i => `<li>${ex.options[i]}</li>`).join("")}</ul>`;
+      case "order": return `<ol class="tips">${ex.items.map(t => `<li>${t}</li>`).join("")}</ol>`;
+      case "match": return `<div class="tablewrap"><table class="ref">${ex.rows.map(r => `<tr><td>${r[0]}</td><td><b>${esc(r[1])}</b></td></tr>`).join("")}</table></div>`;
+      case "fill": {
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => `<b><u>${esc(ex.blanks[+n][0])}</u></b>`);
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines": return `<p>Faulty line${ex.answer.length > 1 ? "s" : ""}: ${ex.answer.map(i => `<b>${i + 1}</b>`).join(", ")}</p>`;
+      case "text": return codeBlock(ex.solution, ex.lang === "yaml" ? "yaml" : ex.lang === "sh" ? "sh" : "plain");
+    }
+  }
+
+  function wireExercise(ex, root){
+    const id = ex.id;
+    const q = s => root.querySelector(s);
+    const draftKey = "draft:" + id;
+
+    if (ex.type === "mc"){
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => { state[id] = +inp.value; clearMarks(); });
+      state[id] = null;
+    }
+    if (ex.type === "multi"){
+      state[id] = [];
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => {
+        state[id] = [...root.querySelectorAll("input:checked")].map(x => +x.value); clearMarks();
+      });
+    }
+    if (ex.type === "order"){
+      state[id] = scramble(id, ex.items.length);
+      const ol = q(".order");
+      let dragFrom = null;
+      const draw = (marks) => {
+        ol.innerHTML = state[id].map((it, pos) =>
+          `<li draggable="true" data-pos="${pos}" class="${marks ? (marks[pos] ? "right" : "wrong") : ""}"><span class="pos">${pos + 1}</span><span class="txt">${ex.items[it]}</span>
+            <span class="mv"><button class="btn small" data-mv="-1" ${pos === 0 ? "disabled" : ""} aria-label="Move up">↑</button><button class="btn small" data-mv="1" ${pos === ex.items.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button></span></li>`).join("");
+      };
+      const move = (from, to) => {
+        const a = state[id]; const [x] = a.splice(from, 1); a.splice(to, 0, x); draw();
+      };
+      ol.onclick = e => {
+        const b = e.target.closest("button[data-mv]"); if (!b) return;
+        const pos = +b.closest("li").dataset.pos, to = pos + +b.dataset.mv;
+        if (to >= 0 && to < ex.items.length) move(pos, to);
+      };
+      ol.addEventListener("dragstart", e => { const li = e.target.closest("li"); if (li){ dragFrom = +li.dataset.pos; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", ""); } catch {} } });
+      ol.addEventListener("dragover", e => { if (dragFrom !== null) e.preventDefault(); });
+      ol.addEventListener("drop", e => { e.preventDefault(); const li = e.target.closest("li"); if (li && dragFrom !== null) move(dragFrom, +li.dataset.pos); dragFrom = null; });
+      ol.addEventListener("dragend", () => { dragFrom = null; });
+      root._draw = draw;
+      draw();
+    }
+    if (ex.type === "match"){
+      state[id] = ex.rows.map(() => "");
+      root.querySelectorAll("select").forEach((s, i) => s.onchange = () => { state[id][i] = s.value; s.closest("tr").className = ""; });
+    }
+    if (ex.type === "fill"){
+      state[id] = ex.blanks.map(() => "");
+      root.querySelectorAll(".fill input").forEach(inp => {
+        inp.oninput = () => { state[id][+inp.dataset.b] = inp.value; inp.className = ""; };
+        inp.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); check(); } };
+      });
+    }
+    if (ex.type === "lines"){
+      state[id] = [];
+      const toggle = el => {
+        const i = +el.dataset.i, a = state[id];
+        if (a.includes(i)) a.splice(a.indexOf(i), 1); else a.push(i);
+        root.querySelectorAll(".ln").forEach(l => l.className = "ln" + (a.includes(+l.dataset.i) ? " sel" : ""));
+      };
+      root.querySelectorAll(".ln").forEach(el => {
+        el.onclick = () => toggle(el);
+        el.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(el); } };
+      });
+    }
+    if (ex.type === "text"){
+      const ed = q("textarea");
+      const saved = store.get(draftKey, null);
+      ed.value = saved !== null ? saved : ex.starter;
+      state[id] = ed.value;
+      const save = () => { state[id] = ed.value; store.set(draftKey, ed.value); };
+      const insert = t => {
+        ed.focus();
+        if (!document.execCommand || !document.execCommand("insertText", false, t)){
+          const s = ed.selectionStart, en = ed.selectionEnd;
+          ed.value = ed.value.slice(0, s) + t + ed.value.slice(en);
+          ed.selectionStart = ed.selectionEnd = s + t.length;
+          save();
+        }
+      };
+      ed.addEventListener("input", save);
+      ed.addEventListener("keydown", e => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(); return; }
+        if (ex.lang !== "yaml") return;
+        if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); insert("  "); return; }
+        if (e.key === "Tab" && e.shiftKey){
+          e.preventDefault();
+          const s = ed.selectionStart, ls = ed.value.lastIndexOf("\n", s - 1) + 1;
+          const n = ed.value.slice(ls, ls + 2).match(/^ {0,2}/)[0].length;
+          if (n){ ed.value = ed.value.slice(0, ls) + ed.value.slice(ls + n); ed.selectionStart = ed.selectionEnd = Math.max(ls, s - n); save(); }
+          return;
+        }
+        if (e.key === "Enter" && !e.shiftKey && !e.altKey){
+          const before = ed.value.slice(0, ed.selectionStart);
+          const line = before.slice(before.lastIndexOf("\n") + 1);
+          let ind = line.match(/^ */)[0].length;
+          const dm = line.slice(ind).match(/^(-\s+)+/);
+          if (dm && /:/.test(line)) ind += dm[0].length;
+          if (!/^\s*#/.test(line) && /(:|:\s*[|>][-+]?)\s*$/.test(line)) ind += 2;
+          e.preventDefault();
+          insert("\n" + " ".repeat(ind));
+        }
+      });
+    }
+
+    function clearMarks(){
+      root.querySelectorAll(".opt").forEach(o => o.classList.remove("right", "wrong"));
+    }
+
+    function check(){
+      const g = grade(ex, state[id]);
+      // per-item coloring
+      if (ex.type === "mc" || ex.type === "multi"){
+        clearMarks();
+        const sel = ex.type === "mc" ? (state[id] === null ? [] : [state[id]]) : state[id];
+        sel.forEach(i => root.querySelector(`.opt[data-i="${i}"]`).classList.add(
+          (ex.type === "mc" ? i === ex.answer : ex.answer.includes(i)) ? "right" : "wrong"));
+      }
+      if (ex.type === "order") root._draw(g.marks);
+      if (ex.type === "match") root.querySelectorAll(".match tr").forEach((tr, i) => tr.className = g.marks[i] ? "right" : "wrong");
+      if (ex.type === "fill") root.querySelectorAll(".fill input").forEach(inp => inp.className = g.marks[+inp.dataset.b] ? "right" : "wrong");
+      if (ex.type === "lines") root.querySelectorAll(".ln").forEach(l => {
+        const i = +l.dataset.i, sel = state[id].includes(i);
+        l.className = "ln" + (sel ? (ex.answer.includes(i) ? " right" : " wrong") : "");
+      });
+      q(".results").innerHTML = g.results.map(r =>
+        `<li class="${r.ok ? "pass" : "fail"}">${r.ok ? "✔" : "✘"} ${esc(r.l)}${(r.sub || []).map(s => `<span class="sub">↳ ${esc(s)}</span>`).join("")}</li>`).join("") +
+        (ex.type === "text" ? `<li class="${g.ok ? "pass" : "fail"}"><b>${g.results.filter(r => r.ok).length}/${g.results.length} checks passed${g.ok ? ". Nice work! 🎉" : ""}</b></li>` : "");
+      if (g.ok){
+        q(".why").style.display = "block";
+        if (!done.includes(id)){ done.push(id); store.set("done", done); renderNav(); }
+        root.classList.add("solved");
+      }
+    }
+
+    q(".checkBtn").onclick = check;
+    q(".hintBtn").onclick = () => { const h = q(".hint"); h.style.display = h.style.display === "block" ? "none" : "block"; };
+    q(".solBtn").onclick = e => {
+      const s = q(".solution"), show = s.style.display !== "block";
+      s.style.display = show ? "block" : "none";
+      q(".why").style.display = show || root.classList.contains("solved") ? "block" : "none";
+      e.target.textContent = show ? "Hide solution" : "Show solution";
+    };
+    q(".resetBtn").onclick = () => {
+      if (ex.type === "text") store.set(draftKey, null);
+      const fresh = document.createElement("section");
+      root.replaceWith(fresh);
+      buildExercise(ex, fresh);
+    };
+  }
+
+  function buildExercise(ex, el){
+    const n = ALL_EX.indexOf(ex) + 1;
+    el.className = "exercise" + (done.includes(ex.id) ? " solved" : "");
+    el.id = "ex-" + ex.id;
+    el.innerHTML = `
+      <h3>🧪 ${n}. ${ex.title} <span class="kind">${KIND[ex.type]}</span> <span class="badge">Completed</span></h3>
+      <div>${ex.q}</div>
+      ${bodyHtml(ex)}
+      <div class="btns">
+        <button class="btn primary checkBtn">Check my answer</button>
+        <button class="btn hintBtn">Hint</button>
+        <button class="btn solBtn">Show solution</button>
+        <button class="btn resetBtn">Reset</button>
+      </div>
+      <div class="hint">💡 ${ex.hint}</div>
+      <ul class="results"></ul>
+      <div class="solution"><p class="solhead">Model answer</p>${solutionHtml(ex)}</div>
+      <div class="why"><b>Why:</b> ${ex.why}</div>`;
+    wireExercise(ex, el);
+  }
+
+  function renderModule(){
+    const m = MODULES[current];
+    const sections = m.sections.map(s => `
+        <h3>${s.h}</h3>
+        ${s.p ? `<p>${s.p}</p>` : ""}
+        ${s.file ? `<div class="file">${s.file}</div>` : ""}
+        ${s.code ? codeBlock(s.code, s.lang) : ""}
+        ${s.after || ""}`).join("");
+
+    $("#content").innerHTML = `
+      <span class="tag">Module ${current + 1} of ${MODULES.length} · ${m.tag}</span>
+      <h2>${m.title}</h2>
+      <p class="lead">${m.intro}</p>
+      ${sections}
+      ${m.tip ? `<div class="note exam">🎯 <b>AZ-400 exam tip:</b> ${m.tip}</div>` : ""}
+      <h3 style="margin-top:36px">Exercises (${m.exercises.length})</h3>
+      <div id="exlist"></div>
+      <div class="navfoot">
+        <button class="btn" id="prevBtn" ${current === 0 ? "disabled" : ""}>← Previous</button>
+        <button class="btn" id="nextBtn" ${current === MODULES.length - 1 ? "disabled" : ""}>Next →</button>
+      </div>`;
+    const list = $("#exlist");
+    m.exercises.forEach(ex => { const el = document.createElement("section"); list.appendChild(el); buildExercise(ex, el); });
+    $("#prevBtn").onclick = () => go(current - 1);
+    $("#nextBtn").onclick = () => go(current + 1);
+    renderNav();
+    window.scrollTo(0, 0);
+  }
+
+  function go(i){
+    if (i < 0 || i >= MODULES.length) return;
+    current = i; store.set("current", i);
+    if (side.classList.contains("open")) showMenu(false);
+    renderModule();
+  }
+
+  $("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+  const side = $("#side"), menu = $("#menuBtn");
+  function showMenu(open) {
+    side.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", String(open));
+    if (open) $("#hideMenu").focus();
+    else menu.focus({preventScroll: true});
+  }
+  menu.onclick = () => showMenu(true);
+  $("#hideMenu").onclick = () => showMenu(false);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && side.classList.contains("open")) showMenu(false);
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.classList.contains("copy")) return;
+    const text = e.target.previousElementSibling.innerText;
+    navigator.clipboard?.writeText(text).then(() => { e.target.textContent = "Copied!"; setTimeout(() => e.target.textContent = "Copy", 1200); });
+  });
+  $("#themeBtn").onclick = () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark"; store.set("theme", root.dataset.theme);
+  };
+  $("#resetAllBtn").onclick = () => {
+    if (!confirm("Reset all progress and saved drafts for this lab?")) return;
+    done = []; store.set("done", done);
+    ALL_EX.filter(e => e.type === "text").forEach(e => store.set("draft:" + e.id, null));
+    renderModule();
+  };
+  const t = store.get("theme", null); if (t) document.documentElement.dataset.theme = t;
+
+  renderModule();
+}
+
+if (typeof document !== "undefined" && document.getElementById("content")) startApp();
+</script>
+</body>
+</html>

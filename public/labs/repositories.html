@@ -1,0 +1,1586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repository Management Practice Lab</title>
+<style>
+:root{
+  --bg:#f6f8fc; --panel:#ffffff; --text:#15213a; --muted:#5d6678; --line:#e1e5ec;
+  --accent:#365df4; --accent-soft:#edf1ff; --ok:#127a3c; --ok-soft:#e5f5eb; --bad:#b42318; --bad-soft:#fdecea;
+  --warn:#a35200; --warn-soft:#fdf1e3;
+  --code-bg:#0f1720; --code-text:#d6dde8;
+  --k:#7cc4ff; --s:#f2b880; --c:#7d8a9c; --d:#d7a6ff; --n:#9fe3a8; --t:#6fd6c9;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+    --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+    --warn:#f0b450; --warn-soft:#2b2112;
+    --code-bg:#0a0d12;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+  --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+  --warn:#f0b450; --warn-soft:#2b2112;
+  --code-bg:#0a0d12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code,pre,textarea{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:18px;margin:0 8px 4px}
+aside .sub{color:var(--muted);font-size:13px;margin:0 8px 14px}
+.progress{height:6px;background:var(--line);border-radius:4px;margin:0 8px 6px;overflow:hidden}
+.progress>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+.ptext{font-size:12px;color:var(--muted);margin:0 8px 14px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--text);
+  padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button:hover{background:var(--accent-soft)}
+nav button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav .num{flex:0 0 24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+nav button.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+nav .cnt{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400}
+nav .group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+.sidefoot{margin:18px 8px 0;display:grid;gap:10px;justify-items:start}
+.sidefoot a{font-size:13px;color:var(--accent)}
+.theme{font-size:13px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;cursor:pointer}
+main{padding:32px 40px 80px;max-width:980px;width:100%}
+.tag{display:inline-block;font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:20px;margin-bottom:8px}
+h2{font-size:28px;margin:0 0 8px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:8px 0}
+.lead{color:var(--muted);font-size:17px}
+:not(pre)>code{background:var(--accent-soft);padding:1px 6px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+.codewrap{position:relative;margin:12px 0}
+pre{background:var(--code-bg);color:var(--code-text);padding:16px 18px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.55;margin:0}
+.file{font-size:12px;color:var(--muted);margin:12px 0 -6px;font-family:Consolas,monospace}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;background:#ffffff1a;color:#cfd8e3;border:0;border-radius:6px;padding:4px 9px;cursor:pointer}
+.copy:hover{background:#ffffff33}
+.tk{color:var(--k)} .ts{color:var(--s)} .tc{color:var(--c);font-style:italic} .td{color:var(--d)} .tn{color:var(--n)} .tt{color:var(--t)}
+.tdash{color:var(--c)}
+ul.tips,ol.tips{padding-left:20px} .tips li{margin:4px 0}
+table.ref{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+table.ref th,table.ref td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.ref th{background:var(--accent-soft);font-weight:600}
+.tablewrap{overflow-x:auto}
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15px}
+.note.exam{border-left-color:var(--warn);background:var(--warn-soft)}
+.exercise{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.exercise h3{margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exercise h3 .kind{font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 10px}
+.exercise h3 .badge{font-size:12px;background:var(--ok);color:#fff;border-radius:20px;padding:2px 10px;display:none}
+.exercise.solved h3 .badge{display:inline-block}
+.exercise.solved{border-color:var(--ok)}
+textarea{width:100%;min-height:220px;background:var(--code-bg);color:var(--code-text);border:1px solid var(--line);border-radius:10px;
+  padding:14px;font-size:14px;line-height:1.55;resize:vertical;tab-size:2;outline:none;white-space:pre;overflow:auto}
+textarea.short{min-height:120px;white-space:pre-wrap}
+textarea:focus{border-color:var(--accent)}
+.edhelp{font-size:12px;color:var(--muted);margin:4px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.small{padding:2px 9px;font-size:13px}
+.results{list-style:none;padding:0;margin:10px 0}
+.results li{padding:6px 12px;border-radius:7px;margin:4px 0;font-size:14px}
+.results li.pass{background:var(--ok-soft);color:var(--ok)}
+.results li.fail{background:var(--bad-soft);color:var(--bad)}
+.results li .sub{display:block;font-size:13px;margin:2px 0 0 18px;opacity:.9}
+.hint{display:none;background:var(--accent-soft);padding:10px 14px;border-radius:8px;font-size:15px;margin:8px 0}
+.why{display:none;border-left:3px solid var(--ok);background:var(--ok-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:15px}
+.solution{display:none;margin:10px 0}
+.solution .solhead{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+/* choice */
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin-top:5px;flex:0 0 auto}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* order */
+.order{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.order li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.order li .pos{flex:0 0 24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:600}
+.order li .txt{flex:1}
+.order li .mv{display:flex;gap:4px}
+.order li.right{border-color:var(--ok);background:var(--ok-soft)}
+.order li.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* match */
+.match{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.match td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+.match td:first-child{width:58%}
+.match select{width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px}
+.match tr.right td{background:var(--ok-soft)}
+.match tr.wrong td{background:var(--bad-soft)}
+/* fill */
+.fill{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0;line-height:2.3}
+.fill.mono{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre-wrap;line-height:2.2}
+.fill input{font:inherit;font-size:14px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);min-width:90px}
+.fill input.right{border-color:var(--ok);background:var(--ok-soft)}
+.fill input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* lines */
+.lines{background:var(--code-bg);border-radius:10px;padding:8px 0;margin:12px 0;overflow:auto}
+.lines .ln{display:flex;gap:12px;padding:2px 14px;cursor:pointer;color:var(--code-text);font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre;border-left:3px solid transparent}
+.lines .ln:hover{background:#ffffff12}
+.lines .ln .no{color:var(--c);user-select:none;min-width:20px;text-align:right}
+.lines .ln.sel{background:#f2b88026;border-left-color:var(--s)}
+.lines .ln.right{background:#4cc27a2e;border-left-color:var(--n)}
+.lines .ln.wrong{background:#ff7b7230;border-left-color:#ff7b72}
+.lines.prose .ln{font-family:inherit;white-space:normal}
+.navfoot{display:flex;justify-content:space-between;margin-top:30px}
+.menu{display:none}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;inset:0 30% 0 0;z-index:5;transform:translateX(-105%);transition:transform .2s;height:100vh}
+  aside.open{transform:none;box-shadow:0 0 40px #0006}
+  main{padding:16px 16px 60px}
+  .menu{display:inline-block;margin-bottom:12px}
+  h2{font-size:23px}
+  .match td{display:block;width:100% !important;border:0;padding:4px 6px}
+  .match tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}
+}
+
+.lab-links{display:flex;align-items:center;justify-content:space-between;margin:0 8px 12px}
+.lab-links a{color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}
+.lab-links a:hover{text-decoration:underline}
+h2{line-height:1.28;letter-spacing:-.025em}
+main{min-width:0;overflow-wrap:anywhere}
+main input,main select{max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:820px){
+  aside:not(.open){visibility:hidden}
+  aside{width:min(330px,90%);height:100dvh}
+  .lab-links .menu{margin:0}
+  nav button,.btn,.theme{min-height:40px}
+  .btn.small{min-height:32px}
+  input,select,textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="lab-links">
+      <a href="../#/labs" target="_top">← All labs</a>
+      <button class="btn menu" id="hideMenu">Close</button>
+    </div>
+    <h1>Repositories Lab</h1>
+    <p class="sub">AZ-400 · 2.2 Repository configuration &amp; management</p>
+    <div class="progress"><div id="bar"></div></div>
+    <p class="ptext" id="ptext"></p>
+    <nav id="nav"></nav>
+    <div class="sidefoot">
+      <button class="theme" id="themeBtn">Toggle theme</button>
+      <button class="theme" id="resetAllBtn">Reset progress</button>
+      <a href="../#/labs/flow-of-work" target="_top">Open the Flow of Work Practice Lab</a>
+      <a href="../#/labs/azure-pipelines" target="_top">Open the Azure Pipelines Practice Lab</a>
+    </div>
+  </aside>
+  <main>
+    <button class="btn menu" id="menuBtn" aria-controls="side" aria-expanded="false">☰ Modules</button>
+    <div id="content"></div>
+  </main>
+</div>
+
+<script>
+/* ===================================================================
+   MODULE DATA
+   Exercise types (all share: id, title, q, hint, why):
+     mc     options[], answer: index
+     multi  options[], answer: [indexes]           (select all that apply)
+     order  items[] in the CORRECT order (shown shuffled)
+     match  rows: [[left html, correct choice]], choices[]
+     fill   tpl with [[0]], [[1]]… blanks, blanks: [[accepted…]]  (first = shown in solution)
+     lines  code: [lines], answer: [line indexes]  (click the faulty lines)
+     text   lang: "sh" | "text", starter, checks: [{l, t: api => bool}], solution
+            api = { src, lines, cmds }
+              lines: trimmed non-empty lines that are not # comments
+              cmds:  lines with "$ " prompts, quotes and trailing "# comments"
+                     removed and whitespace collapsed (good for commands)
+   =================================================================== */
+const anyCmd = (a, re) => a.cmds.some(l => re.test(l));
+
+const MODULES = [
+/* ================================================================ 1 */
+{
+  group:"Large files",
+  title:"Git LFS & git-fat",
+  tag:"track · .gitattributes · migrate · lock · git-fat",
+  intro:`Git keeps <b>every version of every file</b> in every clone. That is great for text and terrible for binaries: a 200 MB video changed ten times adds about 2 GB to every clone, forever. <b>Git Large File Storage (LFS)</b> keeps the big content on an LFS server and commits only a tiny <b>pointer file</b>.`,
+  sections:[
+    {h:"How LFS works", lang:"text", code:`# What Git actually stores for design/logo.psd (the pointer file)
+version https://git-lfs.github.com/spec/v1
+oid sha256:4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393
+size 48213371`,
+     p:`A <b>clean filter</b> swaps the real file for the pointer when you <code>git add</code>, and a <b>smudge filter</b> downloads the real file when you check out. Which files go through the filter is decided by <code>.gitattributes</code>, so that file must be <b>committed</b> like any other.`},
+    {h:"Setting it up", lang:"sh", code:`git lfs install                 # once per user/machine: registers the LFS filters
+git lfs track "*.psd"           # writes the pattern to .gitattributes
+git add .gitattributes          # commit the tracking rules!
+git add design/logo.psd
+git commit -m "Add logo source"
+git push                        # pushes commits + uploads LFS objects
+
+git lfs track                   # list tracked patterns
+git lfs ls-files                # list files currently stored in LFS`,
+     after:`<p><code>git lfs track "*.psd"</code> adds this line to <code>.gitattributes</code>:</p>
+<div class="codewrap"><pre><code>*.psd filter=lfs diff=lfs merge=lfs -text</code></pre></div>
+<p><code>-text</code> stops Git from treating the file as text (no line-ending conversion). Tracking only affects files added <b>from now on</b>. Files already committed stay as normal Git blobs in history until you <b>migrate</b> them.</p>`},
+    {h:"Migrating existing history", lang:"sh", code:`git lfs migrate info --everything                     # which file types take the space?
+git lfs migrate import --include="*.zip,*.mp4" --everything   # rewrite ALL refs
+git push --force --all && git push --force --tags      # history changed: force push
+git lfs migrate import --no-rewrite assets/big.zip     # alternative: new commit, history untouched`,
+     p:`<code>migrate import</code> rewrites commits (new SHAs), so coordinate with the team: everyone re-clones. <code>migrate export</code> does the opposite (moves files out of LFS).`},
+    {h:"Locking binary files", lang:"sh", code:`git lfs track "*.uasset" --lockable   # adds the "lockable" attribute
+git lfs lock Content/Hero.uasset      # take the lock on the server
+git lfs locks                         # who holds which lock
+git lfs unlock Content/Hero.uasset    # release it (--force breaks someone else's lock)`,
+     p:`Binary files can't be merged, so two people editing the same file means one of them loses their work. <b>Lockable</b> files are checked out <b>read-only</b> until you lock them, which reminds people to lock first. Locking needs an LFS server that implements the locking API (GitHub does).`},
+    {h:"LFS in pipelines and other handy switches", lang:"yaml", code:`# Azure Pipelines: LFS content is NOT downloaded unless you ask
+steps:
+- checkout: self
+  lfs: true
+
+# GitHub Actions
+- uses: actions/checkout@v4
+  with:
+    lfs: true`,
+     after:`<div class="tablewrap"><table class="ref">
+<tr><th>Command / setting</th><th>Effect</th></tr>
+<tr><td><code>GIT_LFS_SKIP_SMUDGE=1 git clone …</code></td><td>Clone with pointer files only; download content later</td></tr>
+<tr><td><code>git lfs pull</code></td><td>Download the LFS content for the current checkout</td></tr>
+<tr><td><code>git lfs fetch --all</code></td><td>Download LFS objects for all refs (e.g. before a migration or backup)</td></tr>
+<tr><td><code>git lfs prune</code></td><td>Delete old local LFS objects that are no longer needed</td></tr>
+</table></div>`},
+    {h:"git-fat (the older alternative)", p:`<b>git-fat</b> is an older open-source tool with the same idea: large files are replaced by placeholders and stored outside the repository. The difference is <b>where</b> they go: git-fat pushes them over <b>rsync</b> to a storage server <b>you run yourself</b>, configured in a <code>.gitfat</code> file, with <code>filter=fat</code> in <code>.gitattributes</code> (<code>git fat init</code>, <code>git fat push</code>, <code>git fat pull</code>). Azure Repos and GitHub have built-in LFS support, so LFS is the usual answer; git-fat fits when you must keep binaries on your own rsync-reachable storage.`}
+  ],
+  tip:`"Large binaries make clones slow" → <b>Git LFS</b>. "Already committed binaries are bloating history" → <b>git lfs migrate import</b> (rewrites history, force push). "Two artists overwrote each other's binary" → <b>lockable</b> + <code>git lfs lock</code>. Pipelines don't fetch LFS by default: <b><code>lfs: true</code></b>. GitHub blocks files over 100 MiB pushed without LFS.`,
+  exercises:[
+    {id:"lfs1", type:"order", title:"Start tracking PSD files",
+     q:`A repo has never used LFS. Put the steps in order so that <code>design/logo.psd</code> ends up stored in LFS.`,
+     items:[
+       "git lfs install",
+       'git lfs track "*.psd"',
+       "git add .gitattributes",
+       "git add design/logo.psd",
+       'git commit -m "Add logo source"',
+       "git push"
+     ],
+     hint:`The filter must exist and the pattern must be tracked <i>before</i> the file is staged, otherwise it goes in as a normal blob.`,
+     why:`<code>git lfs install</code> registers the filters, <code>git lfs track</code> writes the pattern to <code>.gitattributes</code>, and that file has to be committed so everybody (and every pipeline) applies the same rule. Only then is the PSD staged: the clean filter replaces it with a pointer. The push uploads the real file to the LFS store.`},
+    {id:"lfs2", type:"fill", title:"Read the LFS plumbing", mono:true,
+     q:`Complete the <code>.gitattributes</code> line written by <code>git lfs track "*.mp4"</code> and the pointer file that Git commits instead of the video.`,
+     tpl:`# .gitattributes
+*.mp4 filter=[[0]] diff=lfs merge=lfs [[1]]
+
+# pointer file committed for intro.mp4
+version https://git-lfs.github.com/spec/v1
+oid [[2]]:9a3f4c0d8e7b…
+[[3]] 734003200`,
+     blanks:[["lfs"],["-text"],["sha256"],["size"]],
+     hint:`The attribute that turns off text handling starts with a minus sign. The object id uses a SHA-2 hash, and the last line records the byte count.`,
+     why:`<code>filter=lfs diff=lfs merge=lfs -text</code> routes the file through LFS and marks it as binary. The pointer has three lines: the spec <code>version</code>, the <code>oid sha256:…</code> that identifies the content in the LFS store, and the <code>size</code> in bytes.`},
+    {id:"lfs3", type:"mc", title:"Binaries already in history",
+     q:`A repo contains 3 GB of <code>.zip</code> build outputs committed over two years on many branches. Clones take 25 minutes. You want the zips moved to LFS on <b>all</b> branches so that new clones are small. What do you run?`,
+     options:[
+       `<code>git lfs track "*.zip"</code>, commit <code>.gitattributes</code> and push`,
+       `<code>git lfs migrate import --include="*.zip" --everything</code>, then force push all branches and tags`,
+       `<code>git rm --cached *.zip</code> and add <code>*.zip</code> to <code>.gitignore</code>`,
+       `<code>git gc --aggressive</code> on the server`
+     ], answer:1,
+     hint:`Tracking only affects files added from now on. Old commits still contain the zip blobs.`,
+     why:`<code>git lfs migrate import</code> rewrites the existing commits so the zips become LFS pointers, and <code>--everything</code> applies it to all local and remote branches and tags. Because SHAs change, you must force push and everyone re-clones. Just tracking (option A) or <code>git rm --cached</code> leaves the old blobs in history, so clones stay big.`},
+    {id:"lfs4", type:"text", lang:"sh", title:"Lock before you edit",
+     q:`Your Unreal project stores <code>.uasset</code> files. Write the commands to:
+      <ol class="tips">
+        <li>track <code>*.uasset</code> in LFS as <b>lockable</b> files,</li>
+        <li>stage the updated tracking rules,</li>
+        <li>lock <code>Content/Hero.uasset</code> before you start editing it.</li>
+      </ol>`,
+     starter:``,
+     checks:[
+       {l:"Tracks *.uasset with LFS and marks it lockable", t:a => anyCmd(a, /^git lfs track\b/) && a.cmds.some(l => /^git lfs track\b/.test(l) && /\*\.uasset\b/.test(l) && /\s(--lockable|-l)(\s|$)/.test(l))},
+       {l:"Stages .gitattributes", t:a => anyCmd(a, /^git add\b.*(\.gitattributes|\s\.$|\s-A\b|\s--all\b)/)},
+       {l:"Locks Content/Hero.uasset", t:a => anyCmd(a, /^git lfs lock (\.\/)?content\/hero\.uasset$/i)}
+     ],
+     hint:`<code>git lfs track</code> has a <code>--lockable</code> switch. The lock command is <code>git lfs lock &lt;path&gt;</code>.`,
+     solution:`git lfs track "*.uasset" --lockable
+git add .gitattributes
+git commit -m "Track uasset files as lockable LFS objects"
+git lfs lock Content/Hero.uasset`,
+     why:`<code>--lockable</code> adds the <code>lockable</code> attribute, so Git LFS checks those files out read-only until someone locks them. <code>git lfs lock</code> registers the lock on the server; other people see it with <code>git lfs locks</code> and can't push changes to that file until you <code>git lfs unlock</code> it (an admin can break it with <code>--force</code>).`},
+    {id:"lfs5", type:"match", title:"LFS commands and settings",
+     q:`Match each need to the command or setting that does it.`,
+     choices:["lfs: true on the checkout step","GIT_LFS_SKIP_SMUDGE=1","git lfs pull","git lfs prune","git lfs ls-files","git lfs migrate info"],
+     rows:[
+       ["An Azure Pipelines YAML build fails because the textures are only 130-byte pointer files","lfs: true on the checkout step"],
+       ["Clone quickly with pointer files only, download the big content later","GIT_LFS_SKIP_SMUDGE=1"],
+       ["After that quick clone, download the LFS content for the current branch","git lfs pull"],
+       ["Your laptop's .git/lfs folder is 40 GB of old versions you no longer need","git lfs prune"],
+       ["Show which files in the current checkout are stored in LFS","git lfs ls-files"],
+       ["Find out which file types use the most space in history before migrating","git lfs migrate info"]
+     ],
+     hint:`Pointer files in a build = LFS content was never downloaded. "Smudge" is the filter that downloads content on checkout.`,
+     why:`Pipelines fetch LFS content only when asked (<code>lfs: true</code> in Azure Pipelines and in <code>actions/checkout</code>). Skipping the smudge filter leaves pointers in place, and <code>git lfs pull</code> fills them in later. <code>prune</code> cleans the local LFS cache, <code>ls-files</code> lists LFS files and <code>migrate info</code> reports space usage by file type.`},
+    {id:"lfs6", type:"lines", title:"Review the .gitattributes",
+     q:`A team wants big binaries in LFS and normal diffs and merges for source code. Click the <b>two</b> lines that are wrong.`,
+     code:[
+       "* text=auto",
+       "*.sh text eol=lf",
+       "*.psd filter=lfs diff=lfs merge=lfs -text",
+       "*.zip filter=lfs diff=lfs merge=lfs text",
+       "*.png binary",
+       "*.cs filter=lfs diff=lfs merge=lfs -text",
+       "*.fbx filter=lfs diff=lfs merge=lfs -text lockable"
+     ], answer:[3,5],
+     hint:`One LFS line has lost its minus sign. Another puts something in LFS that should never be there.`,
+     why:`LFS patterns need <code>-text</code>; plain <code>text</code> tells Git to treat the zip as text and apply line-ending conversion, which can corrupt it. Putting <code>*.cs</code> source files into LFS turns them into opaque pointers: no line diffs in pull requests and every merge becomes a binary conflict. LFS is for large binaries only. The other lines are valid: <code>text=auto</code> normalises line endings, <code>eol=lf</code> keeps shell scripts LF, <code>binary</code> is a macro for <code>-diff -merge -text</code>, and <code>lockable</code> enables LFS locking.`},
+    {id:"lfs7", type:"mc", title:"Where does git-fat put the files?",
+     q:`An architect proposes <b>git-fat</b> instead of Git LFS. Which statement correctly describes git-fat?`,
+     options:[
+       "It is a built-in Azure Repos feature that compresses large files in the repo",
+       "It replaces large files with placeholders and stores the content on a server you provide, synced with rsync and configured in a .gitfat file",
+       "It is GitHub's paid replacement for Git LFS with higher storage quotas",
+       "It splits large files into chunks that Git stores as normal blobs"
+     ], answer:1,
+     hint:`Think about who has to run the storage.`,
+     why:`git-fat uses a <code>filter=fat</code> entry in <code>.gitattributes</code> and keeps the real content on an rsync-reachable server defined in <code>.gitfat</code>, so you host and back up that storage yourself. Git LFS is supported natively by Azure Repos and GitHub, which is why it is usually the recommended choice.`}
+  ]
+},
+/* ================================================================ 2 */
+{
+  group:"Scale & structure",
+  title:"Scaling big repositories",
+  tag:"shallow · partial · sparse · Scalar · maintenance",
+  intro:`When a repo has a huge history or a huge working tree, you don't have to download all of it. Git gives you separate tools for <b>less history</b> (shallow clone), <b>fewer objects</b> (partial clone), <b>fewer files on disk</b> (sparse checkout) and <b>keeping things fast</b> (background maintenance). <b>Scalar</b> turns them all on in one go.`,
+  sections:[
+    {h:"The toolbox", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Technique</th><th>Command</th><th>What you get</th><th>Best for</th></tr>
+<tr><td><b>Shallow clone</b></td><td><code>git clone --depth 1 &lt;url&gt;</code></td><td>Only the latest commit(s); implies <code>--single-branch</code>. <code>git fetch --unshallow</code> gets the rest</td><td>Throw-away CI builds</td></tr>
+<tr><td><b>Blobless partial clone</b></td><td><code>git clone --filter=blob:none &lt;url&gt;</code></td><td>All commits and trees; file contents downloaded on demand</td><td>Developers: full <code>log</code>, history fetched lazily</td></tr>
+<tr><td><b>Treeless partial clone</b></td><td><code>git clone --filter=tree:0 &lt;url&gt;</code></td><td>All commits; trees and blobs on demand</td><td>CI that needs commit history but not old trees</td></tr>
+<tr><td><b>Sparse checkout</b></td><td><code>git sparse-checkout set src/web docs</code></td><td>Only those folders in the working tree</td><td>Working in one part of a monorepo</td></tr>
+<tr><td><b>Background maintenance</b></td><td><code>git maintenance start</code></td><td>Scheduled prefetch, commit-graph, loose-object cleanup and incremental repack</td><td>Keeping a big clone fast over time</td></tr>
+</table></div>
+<p><b>Sparse checkout alone does not shrink the download</b>: it only limits which files are written to disk. Combine it with a partial clone (<code>--filter=blob:none --sparse</code>) to skip the blobs you never check out.</p>`},
+    {h:"Partial clone + sparse checkout by hand", lang:"sh", code:`git clone --filter=blob:none --sparse https://dev.azure.com/contoso/Big/_git/platform
+cd platform                              # only top-level files are checked out
+git sparse-checkout set services/payments shared/contracts   # cone mode
+git sparse-checkout add docs             # add another folder later
+git sparse-checkout list
+git sparse-checkout disable              # back to a full working tree`},
+    {h:"Scalar", lang:"sh", code:`scalar clone https://dev.azure.com/contoso/Big/_git/platform
+#  → creates platform/src
+#  → blobless partial clone
+#  → sparse checkout in cone mode (top-level files only, add folders as needed)
+#  → registers background maintenance, enables the file system monitor
+#    and other config recommended for large repos
+
+scalar register          # apply the same config + maintenance to an existing clone
+scalar list              # repos Scalar is managing
+scalar clone --full-clone <url>   # skip the sparse checkout`,
+     p:`Scalar grew out of Microsoft's work on the Windows repository (VFS for Git) and now <b>ships with Git</b> (since 2.38) and Git for Windows. It doesn't invent new storage: it configures Git's own features for large repos.`},
+    {h:"Shallow fetch in pipelines", lang:"yaml", code:`# Azure Pipelines
+- checkout: self
+  fetchDepth: 1        # shallow; 0 = full history
+
+# GitHub Actions (actions/checkout fetches depth 1 by default)
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0     # full history, e.g. for GitVersion or git describe`}
+  ],
+  tip:`Match the symptom to the tool: <b>CI clone slow</b> → shallow fetch (<code>fetchDepth: 1</code>). <b>Developers need history but the repo is huge</b> → blobless partial clone. <b>Only need a few folders</b> → sparse checkout. <b>"One command that sets up a huge repo the recommended way"</b> → <b>Scalar</b>. Tools that compute versions from history (GitVersion, <code>git describe</code>) break on shallow clones: use full depth.`,
+  exercises:[
+    {id:"sc1", type:"match", title:"Pick the scaling technique",
+     q:`Match each situation to the best technique.`,
+     choices:["Shallow clone","Blobless partial clone","Sparse checkout","Scalar clone","git maintenance start"],
+     rows:[
+       ["A CI job builds the latest commit once and deletes the workspace","Shallow clone"],
+       ["A developer wants full <code>git log</code> and <code>blame</code> history without downloading every old file version up front","Blobless partial clone"],
+       ["A developer in a 40,000-folder monorepo only works in <code>services/payments</code>; the clone is already done","Sparse checkout"],
+       ["New hires should get a huge repo set up with partial clone, sparse checkout and background maintenance using one command","Scalar clone"],
+       ["An existing large clone gets slower every week; schedule prefetch, commit-graph updates and repacking","git maintenance start"]
+     ],
+     hint:`Shallow = less history, partial = fewer objects, sparse = fewer files on disk, Scalar = all of it plus maintenance.`,
+     why:`Shallow clones are ideal for one-off builds but awkward for development. Blobless clones keep the whole commit graph and fetch contents lazily. Sparse checkout limits the working tree. Scalar configures partial clone, sparse checkout, maintenance and other large-repo settings together, and <code>git maintenance start</code> schedules background tasks for a repo.`},
+    {id:"sc2", type:"fill", title:"Clone less", mono:true,
+     q:`Complete the commands.`,
+     tpl:`git clone --depth [[0]] https://github.com/contoso/web.git      # latest commit only
+git fetch [[1]]                                               # later: fetch the full history
+git clone [[2]]=blob:none https://github.com/contoso/web.git  # blobless partial clone
+git sparse-checkout [[3]] src/web docs                        # limit the working tree to 2 folders`,
+     blanks:[["1"],["--unshallow"],["--filter"],["set"]],
+     hint:`A depth of one commit. The opposite of shallow. Partial clone takes a filter spec. The sparse-checkout subcommand that replaces the folder list.`,
+     why:`<code>--depth 1</code> makes a shallow clone; <code>git fetch --unshallow</code> converts it to a full one. <code>--filter=blob:none</code> requests a blobless partial clone. <code>git sparse-checkout set</code> replaces the list of folders in the working tree (<code>add</code> appends to it).`},
+    {id:"sc3", type:"text", lang:"sh", title:"Partial clone with sparse checkout",
+     q:`Write the commands to clone <code>https://dev.azure.com/contoso/Big/_git/platform</code> as a <b>blobless partial clone</b> and then limit the working tree to <code>services/payments</code> and <code>shared/contracts</code> using sparse checkout. (A <code>cd</code> line is optional.)`,
+     starter:``,
+     checks:[
+       {l:"git clone with --filter=blob:none and the repo URL", t:a => anyCmd(a, /^git clone\b.*--filter[= ]blob:none\b/) && anyCmd(a, /^git clone\b.*https:\/\/dev\.azure\.com\/contoso\/Big\/_git\/platform\b/i)},
+       {l:"Sparse checkout includes services/payments", t:a => anyCmd(a, /^git sparse-checkout (set|add)\b.*\sservices\/payments\/?(\s|$)/)},
+       {l:"Sparse checkout includes shared/contracts", t:a => anyCmd(a, /^git sparse-checkout (set|add)\b.*\sshared\/contracts\/?(\s|$)/)}
+     ],
+     hint:`Clone with <code>--filter=blob:none</code> (add <code>--sparse</code> to start with only top-level files), then <code>git sparse-checkout set &lt;folder&gt; &lt;folder&gt;</code>.`,
+     solution:`git clone --filter=blob:none --sparse https://dev.azure.com/contoso/Big/_git/platform
+cd platform
+git sparse-checkout set services/payments shared/contracts`,
+     why:`The blobless clone downloads commits and trees but not file contents. <code>--sparse</code> starts with only the files in the root folder, and <code>sparse-checkout set</code> (cone mode by default in current Git) adds the two folders, so Git downloads only the blobs those folders need.`},
+    {id:"sc4", type:"multi", title:"What does scalar clone set up?",
+     q:`Which of these does <code>scalar clone &lt;url&gt;</code> configure? <i>Select all that apply.</i>`,
+     options:[
+       "A blobless partial clone",
+       "Sparse checkout in cone mode",
+       "Scheduled background maintenance for the repo",
+       "A shallow clone with depth 1",
+       "Migration of large binaries to Git LFS",
+       "Config recommended for large repos, such as the file system monitor"
+     ], answer:[0,1,2,5],
+     hint:`Scalar keeps the full commit history and never rewrites your files into another storage system.`,
+     why:`Scalar uses partial clone (not shallow, so history stays available), cone-mode sparse checkout, background maintenance and large-repo settings such as the built-in file system monitor. It does nothing with LFS; that's a separate decision about how binaries are stored.`},
+    {id:"sc5", type:"mc", title:"Sparse but still slow",
+     q:`A developer ran a normal <code>git clone</code> of a 60 GB monorepo, then <code>git sparse-checkout set services/payments</code>. The working tree is small now, but the clone still took an hour and <code>.git</code> is still 60 GB. Why?`,
+     options:[
+       "Sparse checkout only works with Scalar",
+       "Sparse checkout limits which files are written to disk, but a full clone has already downloaded every object; combine it with a partial clone",
+       "Cone mode was not enabled, so sparse checkout was ignored",
+       "The repo needs to be migrated to Git LFS first"
+     ], answer:1,
+     hint:`What does sparse checkout change: the object database or the working tree?`,
+     why:`Sparse checkout only controls the <b>working tree</b>. A normal clone has already downloaded every blob in history. Use <code>git clone --filter=blob:none --sparse</code> (or <code>scalar clone</code>) so blobs outside the sparse folders are never downloaded.`},
+    {id:"sc6", type:"mc", title:"GitVersion broke the build",
+     q:`After you set <code>fetchDepth: 1</code> on the checkout step to speed up an Azure Pipelines build, the GitVersion step calculates the wrong version. What's the right fix?`,
+     options:[
+       "Set fetchDepth: 0 on the checkout step of that pipeline",
+       "Set lfs: true on the checkout step",
+       "Switch the agent to a self-hosted pool",
+       "Add git maintenance start to the pipeline"
+     ], answer:0,
+     hint:`Version calculation walks back through commits and tags.`,
+     why:`GitVersion (like <code>git describe</code>) needs the commit history and tags to compute a version. A shallow fetch of depth 1 hides them. <code>fetchDepth: 0</code> fetches full history (the GitHub Actions equivalent is <code>fetch-depth: 0</code> on <code>actions/checkout</code>). Keep shallow fetch for pipelines that don't need history.`}
+  ]
+},
+/* ================================================================ 3 */
+{
+  group:"Scale & structure",
+  title:"Repo structure & sharing",
+  tag:"monorepo · multi-repo · submodules · subtrees · packages",
+  intro:`Before you scale a repository, decide what belongs in it. A <b>monorepo</b> keeps many projects together; <b>multiple repositories</b> keep them apart. When code has to be shared across repos you can use <b>submodules</b>, <b>subtrees</b> or (often best) <b>packages</b>.`,
+  sections:[
+    {h:"Monorepo vs. multiple repositories", after:`<div class="tablewrap"><table class="ref">
+<tr><th></th><th>Monorepo</th><th>Multiple repositories</th></tr>
+<tr><td>Cross-project change</td><td>One atomic commit / pull request</td><td>Coordinated PRs in several repos</td></tr>
+<tr><td>Versioning</td><td>Everything moves together</td><td>Each repo versions and releases independently</td></tr>
+<tr><td>Access control</td><td>Coarse: Azure Repos and GitHub grant read access per <b>repository</b>, not per folder</td><td>Fine-grained: per repo</td></tr>
+<tr><td>Builds</td><td>Need path filters / affected-project detection</td><td>Each repo builds itself</td></tr>
+<tr><td>Scale</td><td>Needs partial clone, sparse checkout, Scalar as it grows</td><td>Each repo stays small</td></tr>
+</table></div>`},
+    {h:"Submodules", lang:"sh", code:`git submodule add https://github.com/contoso/ui-kit.git libs/ui-kit
+git commit -m "Add ui-kit submodule"     # commits .gitmodules + a pointer to ONE commit
+
+git clone --recurse-submodules <url>     # clone with submodule content
+git submodule update --init --recursive  # existing clone: populate submodules
+git submodule update --remote libs/ui-kit  # move to the latest commit of the tracked branch
+                                           # (then commit the new pointer)`,
+     p:`A submodule is a <b>pointer to a specific commit</b> of another repository, recorded in the parent repo along with a <code>.gitmodules</code> file. A plain <code>git clone</code> leaves the submodule folder <b>empty</b>.`},
+    {h:"Subtrees", lang:"sh", code:`git subtree add  --prefix=libs/logging https://github.com/contoso/logging.git main --squash
+git subtree pull --prefix=libs/logging https://github.com/contoso/logging.git main --squash
+git subtree push --prefix=libs/logging https://github.com/contoso/logging.git fix/retry`,
+     p:`A subtree <b>copies the other repo's files into a folder</b> of yours. Consumers clone normally and need no extra commands; the cost is that updating and contributing back is more manual.`},
+    {h:"Packages and pipelines", p:`For shared <b>libraries</b>, publishing a versioned package (NuGet, npm, Maven, Python…) to <b>Azure Artifacts</b> or <b>GitHub Packages</b> is usually cleaner than sharing source: each consumer picks its version and upgrades on its own schedule. When a pipeline really needs source from several repos, check them out side by side:`,
+     lang:"yaml", code:`resources:
+  repositories:
+  - repository: tools              # alias
+    type: git                      # Azure Repos in the same organization
+    name: Platform/build-tools     # project/repo
+steps:
+- checkout: self
+  submodules: recursive            # true = one level, recursive = nested too
+- checkout: tools`}
+  ],
+  tip:`"Consumers must not need any extra Git commands" → <b>subtree</b>. "Pin an exact commit of another repo" → <b>submodule</b> (remember <code>submodules: true/recursive</code> in pipelines and <code>--recurse-submodules</code> when cloning). "Shared library, each team upgrades when ready" → <b>package feed</b>. "Different teams must not be able to read each other's code" → <b>separate repositories</b>.`,
+  exercises:[
+    {id:"rs1", type:"match", title:"Choose how to share code",
+     q:`Match each requirement to the best approach.`,
+     choices:["Package feed","Git submodule","Git subtree","Monorepo","Separate repositories"],
+     rows:[
+       ["A logging library used by 12 services; each service upgrades to new versions when it's ready","Package feed"],
+       ["The app must build against an exact, pinned commit of a vendor's open-source repo, and you want to see which commit at a glance","Git submodule"],
+       ["Vendor some shared scripts into your repo so that people who clone it get them without running any extra commands","Git subtree"],
+       ["Several tightly coupled services are always changed and released together, often in the same pull request","Monorepo"],
+       ["An external partner team must be able to read the API client code but not the rest of the product","Separate repositories"]
+     ],
+     hint:`Who controls the version: the consumer (package), a pointer commit (submodule), or a copy in your tree (subtree)? And can permissions be set per folder?`,
+     why:`Packages give independent, versioned upgrades. Submodules pin an exact commit through a pointer. Subtrees copy the files in, so a normal clone has everything. Tightly coupled code that changes together benefits from atomic commits in a monorepo. Read access in Azure Repos and GitHub is granted per repository, so code that needs different readers belongs in a separate repo.`},
+    {id:"rs2", type:"text", lang:"sh", title:"Add a submodule",
+     q:`Write the commands to:
+      <ol class="tips">
+        <li>add <code>https://github.com/contoso/ui-kit.git</code> as a submodule in <code>libs/ui-kit</code>,</li>
+        <li>commit it,</li>
+        <li>and the command a colleague runs in their <b>existing</b> clone, after pulling your commit, to populate <code>libs/ui-kit</code> (including any nested submodules).</li>
+      </ol>`,
+     starter:``,
+     checks:[
+       {l:"git submodule add with the URL and libs/ui-kit", t:a => anyCmd(a, /^git submodule add (-b \S+ )?https:\/\/github\.com\/contoso\/ui-kit(\.git)? libs\/ui-kit\/?$/i)},
+       {l:"Commits the change (.gitmodules + submodule pointer)", t:a => anyCmd(a, /^git commit\b/)},
+       {l:"Colleague runs git submodule update --init --recursive", t:a => anyCmd(a, /^git submodule update\b(?=.*\s--init\b)(?=.*\s--recursive\b)/)}
+     ],
+     hint:`<code>git submodule add &lt;url&gt; &lt;path&gt;</code>. In an existing clone, submodules have to be initialised and updated; nested ones need <code>--recursive</code>.`,
+     solution:`git submodule add https://github.com/contoso/ui-kit.git libs/ui-kit
+git commit -m "Add ui-kit as a submodule"
+
+# colleague, after git pull:
+git submodule update --init --recursive`,
+     why:`<code>submodule add</code> clones the repo into the folder, writes <code>.gitmodules</code> and stages a gitlink (a pointer to one commit). After pulling, the colleague's folder is empty until <code>git submodule update --init --recursive</code> fetches and checks out the recorded commit. New clones can use <code>git clone --recurse-submodules</code> instead.`},
+    {id:"rs3", type:"fill", title:"Submodules in pipelines", mono:true,
+     q:`Your repo has submodules, and one of them has its own nested submodule. Complete both pipelines so <b>all</b> levels are checked out.`,
+     tpl:`# Azure Pipelines
+steps:
+- checkout: self
+  submodules: [[0]]
+
+# GitHub Actions
+- uses: actions/checkout@v4
+  with:
+    submodules: [[1]]`,
+     blanks:[["recursive"],["recursive"]],
+     hint:`<code>true</code> only goes one level deep.`,
+     why:`Both the Azure Pipelines <code>checkout</code> step and <code>actions/checkout</code> accept <code>true</code> (top-level submodules only) or <code>recursive</code> (nested submodules too). Without the setting, submodule folders stay empty and the build fails. Private submodules also need credentials the pipeline can use.`},
+    {id:"rs4", type:"lines", title:"Submodule myths", prose:true,
+     q:`Click the <b>two</b> statements that are <b>false</b>.`,
+     code:[
+       "A submodule records one specific commit of the other repository.",
+       "The URL and path of each submodule are stored in .gitmodules in the parent repository.",
+       "A plain git clone of the parent repository automatically downloads the submodule's files.",
+       "After moving a submodule to a newer commit, you must commit the updated pointer in the parent repository.",
+       "With git subtree, every developer has to run a subtree command after cloning before the shared files appear.",
+       "A subtree copies the other repository's files into a folder of the parent repository."
+     ], answer:[2,4],
+     hint:`One of the false statements is about submodules, the other about subtrees.`,
+     why:`A plain <code>git clone</code> leaves submodule folders empty: you need <code>--recurse-submodules</code> or <code>git submodule update --init</code>. Subtrees are the opposite: the files are part of the parent repo, so a normal clone has them and no extra command is needed.`},
+    {id:"rs5", type:"mc", title:"Code from a second repo",
+     q:`A YAML pipeline in the <code>Shop/web</code> Azure Repos repository also needs the scripts in <code>Platform/build-tools</code> (another project in the same organization) during the build. What do you add?`,
+     options:[
+       "Make build-tools a Git LFS remote of the web repo",
+       "Declare build-tools under resources.repositories and add a second checkout step that uses its alias",
+       "Merge build-tools into the web repo with git filter-repo",
+       "Add build-tools as a tag in the web repository"
+     ], answer:1,
+     hint:`Pipelines can check out more than one repository in the same job.`,
+     why:`<code>resources.repositories</code> declares the extra repo with an alias, and <code>- checkout: &lt;alias&gt;</code> brings it in next to <code>- checkout: self</code> (each into its own folder under the sources directory). The pipeline's identity needs read access to that repo; if the "limit job authorization scope" settings are on, only repos referenced this way are accessible.`}
+  ]
+},
+/* ================================================================ 4 */
+{
+  group:"Access & organization",
+  title:"Repository permissions",
+  tag:"Azure Repos security · branch policies · GitHub roles · teams",
+  intro:`Both platforms control <b>who can read and change</b> a repository, but they slice it differently. Azure Repos uses <b>permissions on security groups</b> at three levels (all repos, one repo, one branch) plus <b>branch policies</b>. GitHub uses <b>repository roles</b> given to people and teams plus <b>rulesets / branch protection</b>.`,
+  sections:[
+    {h:"Azure Repos: where permissions are set", lang:"text", code:`Project settings → Repositories
+  ├─ Security (all Git repositories)   ← inherited by every repo in the project
+  │    └─ <one repository> → Security  ← inherited by its branches
+  │          └─ Branches → … → Branch security   (one branch or branch folder)
+  └─ Policies                           ← repo settings and branch policies`,
+     after:`<p>Each permission is <b>Allow</b>, <b>Deny</b> or <b>Not set</b> (inherits). An explicit <b>Deny wins</b> over an Allow from another group. The default groups: <b>Readers</b> (read), <b>Contributors</b> (read, contribute, create branches and tags, pull requests), <b>Project Administrators</b> (everything).</p>
+<div class="tablewrap"><table class="ref">
+<tr><th>Permission</th><th>Allows</th></tr>
+<tr><td>Read</td><td>Clone, fetch, browse</td></tr>
+<tr><td>Contribute</td><td>Push commits (and complete pull requests) to branches</td></tr>
+<tr><td>Contribute to pull requests</td><td>Create, comment on and vote on pull requests</td></tr>
+<tr><td>Create branch / Create tag</td><td>Push new branches / tags</td></tr>
+<tr><td>Force push (rewrite history, delete branches and tags)</td><td>What it says: needed for history rewrites and deletions</td></tr>
+<tr><td>Bypass policies when pushing</td><td>Push directly to a branch that has branch policies</td></tr>
+<tr><td>Bypass policies when completing pull requests</td><td>Complete a PR that doesn't meet the policies</td></tr>
+<tr><td>Edit policies</td><td>Change the branch policies</td></tr>
+<tr><td>Manage permissions</td><td>Change the permissions themselves</td></tr>
+<tr><td>Remove others' locks</td><td>Unlock a branch someone else locked</td></tr>
+</table></div>
+<p>At branch level only a subset applies: Contribute, Force push, Edit policies, the two Bypass permissions, Manage permissions and Remove others' locks.</p>`},
+    {h:"Branch policies vs. permissions", p:`<b>Permissions</b> decide who may push. <b>Branch policies</b> decide what a pull request must satisfy: minimum number of reviewers, linked work items, comment resolution, limit merge types, build validation, status checks and automatically included reviewers. A branch with required policies <b>can't be pushed to directly or deleted</b>: every change goes through a pull request unless someone has a Bypass permission. <b>Locking</b> a branch makes it read-only for everyone else (useful during a release freeze). Repository-level <b>policies</b> also exist, such as a maximum file size and reserved names, which block such pushes for the whole repo.`},
+    {h:"GitHub: roles, teams and rules", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Repository role</th><th>Typical use</th></tr>
+<tr><td><b>Read</b></td><td>View and clone, open issues and comment</td></tr>
+<tr><td><b>Triage</b></td><td>Manage issues and pull requests (labels, assignees, close) <b>without write access</b> to code</td></tr>
+<tr><td><b>Write</b></td><td>Push to the repo, merge pull requests</td></tr>
+<tr><td><b>Maintain</b></td><td>Manage the repository without access to sensitive or destructive actions</td></tr>
+<tr><td><b>Admin</b></td><td>Full access, including settings, security, deleting and transferring the repo</td></tr>
+</table></div>
+<ul class="tips">
+<li><b>Organization base permissions</b> (No permission / Read / Write / Admin) apply to every member on every repo.</li>
+<li><b>Teams</b> get a role on repos; <b>child teams inherit</b> the parent team's access.</li>
+<li><b>Outside collaborators</b> are not org members: they get access to specific repos only and can't join teams.</li>
+<li><b>Custom repository roles</b> (GitHub Enterprise Cloud) start from a base role and add specific permissions.</li>
+<li><b>Rulesets</b> and <b>branch protection rules</b> enforce reviews, status checks, no force pushes, no deletions; rulesets can also target <b>tags</b> and have a bypass list.</li>
+</ul>`}
+  ],
+  tip:`"Only through pull requests" → <b>branch policies</b> (Azure Repos) or <b>branch protection / rulesets</b> (GitHub), not "Deny Contribute" (that would also stop PR completion). "Manage issues but not push code" → <b>Triage</b>. "Admin tasks without delete" → <b>Maintain</b>. Rewriting history needs <b>Force push</b>, and on a branch with policies also <b>Bypass policies when pushing</b>. Neither platform restricts <b>read</b> access by folder.`,
+  exercises:[
+    {id:"pm1", type:"match", title:"Which Azure Repos permission?",
+     q:`Match each action to the Azure Repos permission it needs.`,
+     choices:["Contribute","Contribute to pull requests","Force push (rewrite history, delete branches and tags)","Bypass policies when completing pull requests","Create tag","Edit policies"],
+     rows:[
+       ["Push new commits to an existing feature branch","Contribute"],
+       ["Open a pull request, comment on it and approve it","Contribute to pull requests"],
+       ["Delete a branch after it was rebased, then push it again","Force push (rewrite history, delete branches and tags)"],
+       ["A release manager completes an urgent PR into main even though the build validation hasn't run","Bypass policies when completing pull requests"],
+       ["A pipeline pushes v3.2.0 to the repo after a release","Create tag"],
+       ["Change the minimum number of reviewers on main","Edit policies"]
+     ],
+     hint:`Read the permission names literally; most of them say exactly what they allow.`,
+     why:`Pushing commits = Contribute; PR participation = Contribute to pull requests; rewriting or deleting refs = Force push; completing a PR that fails its policies = Bypass policies when completing pull requests; pushing tags = Create tag; changing the policies = Edit policies.`},
+    {id:"pm2", type:"match", title:"Which GitHub role?",
+     q:`Give each person the <b>least-privileged</b> built-in repository role that lets them do their job.`,
+     choices:["Read","Triage","Write","Maintain","Admin"],
+     rows:[
+       ["A support engineer labels, assigns and closes issues and pull requests but never changes code","Triage"],
+       ["A developer pushes branches and merges approved pull requests","Write"],
+       ["A tech lead manages repo settings such as topics and merge options, but must not delete the repo or change security settings","Maintain"],
+       ["An auditor views the code and opens issues","Read"],
+       ["The repo owner manages security settings and may transfer or delete the repository","Admin"]
+     ],
+     hint:`Triage sits between Read and Write; Maintain sits between Write and Admin.`,
+     why:`Triage manages issues and PRs without write access. Write can push and merge. Maintain manages the repository without sensitive or destructive actions. Admin is full control including security, transfer and delete. Read is view, clone and discuss.`},
+    {id:"pm3", type:"mc", title:"Allow vs. Deny",
+     q:`Priya is in <b>Contributors</b> (Contribute: Allow on the repo). She is also in the <b>Contractors</b> group, which has <b>Contribute: Deny</b> on the <code>main</code> branch. What happens when she pushes directly to <code>main</code> (no branch policies are set)?`,
+     options:[
+       "The push succeeds, because Allow at repository level beats Deny at branch level",
+       "The push is rejected, because an explicit Deny takes precedence over Allow",
+       "The push succeeds, because she is in more groups that allow than deny",
+       "The push goes to a pending queue for approval"
+     ], answer:1,
+     hint:`In Azure DevOps security, which one wins when both apply?`,
+     why:`An explicit <b>Deny</b> overrides an Allow inherited or granted through another group. The branch-level Deny for Contractors applies to Priya, so she can't push to <code>main</code>, while other branches still inherit her repo-level Allow.`},
+    {id:"pm4", type:"mc", title:"Pull requests only",
+     q:`In Azure Repos, every change to <code>main</code> must go through a reviewed pull request, but developers must still be able to <b>complete</b> approved PRs. What do you configure?`,
+     options:[
+       "Set Contribute to Deny for Contributors on main",
+       "Add a branch policy on main, such as Require a minimum number of reviewers",
+       "Lock the main branch",
+       "Remove Contributors from the repository's Read permission"
+     ], answer:1,
+     hint:`Completing a PR writes to main, so the people completing it still need to be allowed to write.`,
+     why:`Once a branch has required policies, direct pushes are blocked and every change must come through a pull request that satisfies them. Denying Contribute or locking the branch would also stop developers completing PRs, and removing Read would lock them out of the repo entirely.`},
+    {id:"pm5", type:"multi", title:"GitHub teams and access",
+     q:`Which statements about GitHub organizations are true? <i>Select all that apply.</i>`,
+     options:[
+       "A child team inherits the repository access of its parent team",
+       "The organization's base permission applies to all members on all of the organization's repositories",
+       "Outside collaborators can be added to teams like any member",
+       "You can give a team a specific role, such as Write, on a repository",
+       "Branch protection rules can restrict who can read individual folders",
+       "Custom repository roles start from a base role and add extra permissions"
+     ], answer:[0,1,3,5],
+     hint:`Outside collaborators aren't organization members. And think about whether Git can hide part of a repo you can clone.`,
+     why:`Nested teams inherit the parent's access, base permissions apply org-wide, teams get repo roles, and custom repository roles (Enterprise Cloud) extend a base role. Outside collaborators get access to individual repos but can't join teams. Read access is all-or-nothing per repository: no folder-level read permissions.`},
+    {id:"pm6", type:"mc", title:"The pipeline can't push its tag",
+     q:`A YAML pipeline runs <code>git tag v1.4.0</code> and <code>git push origin v1.4.0</code> against its own Azure Repos repository. The push fails with a permission error. The checkout step already has <code>persistCredentials: true</code>. What's the fix?`,
+     options:[
+       "Give the build service identity of the project Create tag (and, to push commits, Contribute) permission on the repository",
+       "Add the pipeline to the Project Administrators group's Members list as a user",
+       "Set fetchDepth: 0 on the checkout step",
+       "Create the tag as a pipeline run tag instead"
+     ], answer:0,
+     hint:`The pipeline acts as an identity in the repository's security settings.`,
+     why:`Pipelines authenticate as the project's build service identity (for example <i>Shop Build Service (contoso)</i>). It needs <b>Create tag</b> on the repo to push tags and <b>Contribute</b> to push commits. <code>persistCredentials: true</code> keeps the token available to later <code>git</code> commands. A pipeline run tag is only a label on the run, not a Git tag.`}
+  ]
+},
+/* ================================================================ 5 */
+{
+  group:"Access & organization",
+  title:"Tags",
+  tag:"lightweight · annotated · push · delete · protect",
+  intro:`A tag is a <b>name for a commit</b> that, unlike a branch, doesn't move. Tags mark releases (<code>v2.1.0</code>), are what GitHub Releases are built on, and are what version tools like <code>git describe</code> and GitVersion read.`,
+  sections:[
+    {h:"Two kinds of tags", after:`<div class="tablewrap"><table class="ref">
+<tr><th></th><th>Lightweight</th><th>Annotated</th></tr>
+<tr><td>Create</td><td><code>git tag v1.0</code></td><td><code>git tag -a v1.0 -m "Release 1.0"</code> (<code>-s</code> = signed, also annotated)</td></tr>
+<tr><td>Stored as</td><td>Just a ref pointing at a commit</td><td>A full Git object: tagger, date, message, optional signature</td></tr>
+<tr><td>Use for</td><td>Private, temporary bookmarks</td><td><b>Releases</b> (who tagged it, when and why)</td></tr>
+<tr><td><code>git describe</code></td><td>Ignored unless <code>--tags</code></td><td>Used by default</td></tr>
+</table></div>`},
+    {h:"Working with tags", lang:"sh", code:`git tag -a v2.1.0 4f2a9c1 -m "Release 2.1.0"   # tag an older commit
+git tag -l "v2.*"                              # list matching tags
+git show v2.1.0                                # tag details + commit
+
+git push origin v2.1.0                         # push ONE tag (tags are not pushed by default)
+git push origin --tags                         # push all tags
+git push --follow-tags                         # push commits + their annotated tags
+
+git tag -d v2.1.0                              # delete locally
+git push origin --delete v2.1.0                # delete on the remote
+git fetch --tags                               # get all tags from the remote`},
+    {h:"Protecting tags", p:`<b>Azure Repos:</b> creating tags needs the <b>Create tag</b> permission; deleting or moving them needs <b>Force push (rewrite history, delete branches and tags)</b>. Tags are visible under Repos → Tags and can be created from the web portal. <b>GitHub:</b> create a <b>ruleset that targets tags</b> (for example <code>v*</code>) to restrict who can create, update or delete them, with a bypass list for the release team. Moving a published release tag is a bad idea: everyone who fetched it keeps the old commit.`},
+    {h:"Don't confuse them with…", p:`<b>Pipeline run tags</b> in Azure Pipelines (labels on a run, e.g. <code>release-candidate</code>) and <b>work item tags</b> in Azure Boards are metadata in Azure DevOps. They don't create Git tags.`}
+  ],
+  tip:`Release = <b>annotated</b> (or signed) tag. Tags are <b>not pushed by default</b>: push one by name, <code>--tags</code> for all, <code>--follow-tags</code> for annotated tags on the pushed commits. Delete remotely with <code>git push origin --delete &lt;tag&gt;</code>. Protect them with Azure Repos <b>Create tag / Force push</b> permissions or a GitHub <b>tag ruleset</b>.`,
+  exercises:[
+    {id:"tg1", type:"mc", title:"Which kind of tag for releases?",
+     q:`Your auditors want every production release to record <b>who</b> marked it, <b>when</b> and <b>why</b>, and ideally to be cryptographically signed. Which tag type?`,
+     options:[
+       "Lightweight tags, because they are smaller",
+       "Annotated tags (signed with -s where required)",
+       "Pipeline run tags in Azure Pipelines",
+       "A release/* branch per version instead of a tag"
+     ], answer:1,
+     hint:`Only one kind of Git tag is a full object with its own metadata.`,
+     why:`Annotated tags store the tagger, date and message, and can be GPG/SSH signed (<code>git tag -s</code>). Lightweight tags are just refs with no metadata. Pipeline run tags are labels inside Azure DevOps, not Git tags. A branch is movable, which is the opposite of what an audit trail needs.`},
+    {id:"tg2", type:"text", lang:"sh", title:"Tag and push a release",
+     q:`Create an <b>annotated</b> tag <code>v2.1.0</code> on commit <code>4f2a9c1</code> with the message <code>Release 2.1.0</code>, then push <b>only that tag</b> to <code>origin</code>.`,
+     starter:``,
+     checks:[
+       {l:"git tag creates an annotated (or signed) tag v2.1.0", t:a => a.cmds.some(l => /^git tag\b/.test(l) && /\s(-a|-s|--annotate|--sign)(\s|$)/.test(l) && /\sv2\.1\.0(\s|$)/.test(l))},
+       {l:"…on commit 4f2a9c1", t:a => a.cmds.some(l => /^git tag\b/.test(l) && /\s4f2a9c1(\s|$)/.test(l))},
+       {l:"…with a message (-m)", t:a => a.cmds.some(l => /^git tag\b/.test(l) && /\s(-m|--message)[ =]?\S/.test(l))},
+       {l:"Pushes v2.1.0 to origin by name", t:a => anyCmd(a, /^git push origin (tag )?(refs\/tags\/)?v2\.1\.0$/)},
+       {l:"Doesn't push every tag (no --tags / --follow-tags)", t:a => !anyCmd(a, /--tags\b|--follow-tags\b/)}
+     ],
+     hint:`<code>git tag -a &lt;name&gt; &lt;commit&gt; -m "&lt;message&gt;"</code>, then <code>git push origin &lt;name&gt;</code>.`,
+     solution:`git tag -a v2.1.0 4f2a9c1 -m "Release 2.1.0"
+git push origin v2.1.0`,
+     why:`<code>-a</code> makes it annotated and the commit argument tags an older commit instead of <code>HEAD</code>. <code>git push</code> doesn't send tags by default; naming the tag pushes exactly that one. <code>--tags</code> would also push any stray local tags.`},
+    {id:"tg3", type:"text", lang:"sh", title:"Delete a wrong tag everywhere",
+     q:`<code>v2.1.0</code> was put on the wrong commit and pushed a minute ago. Write the commands to delete it <b>locally</b> and on <b>origin</b> (so you can recreate it).`,
+     starter:``,
+     checks:[
+       {l:"Deletes the local tag", t:a => anyCmd(a, /^git tag (-d|--delete) v2\.1\.0$/)},
+       {l:"Deletes the tag on origin", t:a => anyCmd(a, /^git push (origin (--delete|-d) (refs\/tags\/)?v2\.1\.0|(--delete|-d) origin (refs\/tags\/)?v2\.1\.0|origin :(refs\/tags\/)?v2\.1\.0)$/)}
+     ],
+     hint:`Local: <code>git tag -d</code>. Remote: <code>git push</code> with <code>--delete</code> (or an empty source in the refspec).`,
+     solution:`git tag -d v2.1.0
+git push origin --delete v2.1.0
+# equivalent: git push origin :refs/tags/v2.1.0`,
+     why:`<code>git tag -d</code> only removes your local ref. The remote copy is deleted with <code>git push origin --delete v2.1.0</code> or the refspec form <code>:refs/tags/v2.1.0</code>. In Azure Repos this needs the Force push permission; on GitHub a tag ruleset may block it. Anyone who already fetched the tag keeps it until they delete it too, so re-tagging a published release is best avoided.`},
+    {id:"tg4", type:"fill", title:"Tag commands", mono:true,
+     q:`Complete the commands.`,
+     tpl:`git tag [[0]] "v1.*"         # list tags that start with v1.
+git push [[1]]              # push commits AND the annotated tags that point at them
+git push origin [[2]]          # push every local tag
+git [[3]] --tags              # get every tag from the remote`,
+     blanks:[["-l","--list"],["--follow-tags"],["--tags"],["fetch"]],
+     hint:`One of the push options "follows" the commits you push.`,
+     why:`<code>git tag -l &lt;pattern&gt;</code> lists matching tags. <code>--follow-tags</code> pushes annotated tags reachable from the commits being pushed (a safe default for releases), while <code>--tags</code> pushes all of them. <code>git fetch --tags</code> downloads all tags.`},
+    {id:"tg5", type:"multi", title:"Stop people moving release tags",
+     q:`Which settings stop ordinary developers from creating, moving or deleting <code>v*</code> release tags? <i>Select all that apply.</i>`,
+     options:[
+       "GitHub: a ruleset that targets tags matching v* and restricts creations, updates and deletions",
+       "Azure Repos: Deny Create tag for the Contributors group on the repository",
+       "Azure Repos: make sure Contributors don't have the Force push permission",
+       "GitHub: a branch protection rule with the pattern v*",
+       "A .gitattributes entry v* -tag",
+       "Azure Pipelines: a pipeline run tag named protected"
+     ], answer:[0,1,2],
+     hint:`Branch protection rules match branches only. .gitattributes is about file paths.`,
+     why:`GitHub rulesets can target tags with name patterns and a bypass list. In Azure Repos, Create tag controls new tags and Force push controls deleting or moving them. Branch protection rules don't apply to tags, <code>.gitattributes</code> has nothing to do with refs, and run tags are labels on pipeline runs.`},
+    {id:"tg6", type:"mc", title:"git describe sees nothing",
+     q:`A team tags releases with <code>git tag v3.0</code>. In the build, <code>git describe</code> (full history fetched) fails with "No annotated tags can describe…". Why?`,
+     options:[
+       "The tags were never pushed",
+       "Lightweight tags are ignored by git describe unless you add --tags; release tags should be annotated",
+       "git describe only reads tags created in the web portal",
+       "Tags must start with refs/ to be found"
+     ], answer:1,
+     hint:`Read the error message: which kind of tag is it looking for?`,
+     why:`<code>git describe</code> uses annotated tags by default. <code>git tag v3.0</code> creates a lightweight tag. Either run <code>git describe --tags</code> or, better, create release tags with <code>git tag -a</code>, which also records who tagged the release and why.`}
+  ]
+},
+/* ================================================================ 6 */
+{
+  group:"Recovery & cleanup",
+  title:"Recovering data",
+  tag:"reflog · revert · reset · cherry-pick · restore · deleted branches",
+  intro:`Git almost never loses committed work. Commits that no branch points to anymore still exist for a while, and the <b>reflog</b> remembers where <code>HEAD</code> and each branch have been. The skill is choosing the right tool: <b>rewrite</b> history you haven't shared, <b>add new commits</b> to undo history you have.`,
+  sections:[
+    {h:"Pick the tool", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Situation</th><th>Command</th></tr>
+<tr><td>Undo a commit that's already pushed/shared</td><td><code>git revert &lt;sha&gt;</code>: a new commit that reverses it (merge commit: <code>git revert -m 1 &lt;sha&gt;</code>)</td></tr>
+<tr><td>Undo local, unpushed commits</td><td><code>git reset --soft | --mixed | --hard HEAD~1</code></td></tr>
+<tr><td>Copy one commit onto another branch</td><td><code>git cherry-pick -x &lt;sha&gt;</code> (<code>-x</code> records the source commit)</td></tr>
+<tr><td>Discard uncommitted changes in a file</td><td><code>git restore &lt;file&gt;</code></td></tr>
+<tr><td>Unstage a file</td><td><code>git restore --staged &lt;file&gt;</code></td></tr>
+<tr><td>Bring back a file from an older commit</td><td><code>git restore --source=&lt;sha&gt; &lt;file&gt;</code> or <code>git checkout &lt;sha&gt; -- &lt;file&gt;</code></td></tr>
+<tr><td>Find "lost" commits (bad reset, deleted branch, botched rebase)</td><td><code>git reflog</code>, then <code>git branch &lt;name&gt; &lt;sha&gt;</code> or <code>git reset --hard HEAD@{n}</code></td></tr>
+</table></div>`},
+    {h:"The three resets", lang:"text", code:`git reset --soft  HEAD~1   commit undone, changes still STAGED
+git reset --mixed HEAD~1   commit undone, changes in working tree, unstaged   (default)
+git reset --hard  HEAD~1   commit undone, changes DISCARDED (recover via reflog)`},
+    {h:"The reflog", lang:"sh", code:`git reflog
+# 9c1e2f7 HEAD@{0}: reset: moving to HEAD~3
+# 51ab0d4 HEAD@{1}: commit: Add invoice export      ← the work you "lost"
+# ...
+git reset --hard HEAD@{1}           # undo the bad reset
+git branch feature/export 51ab0d4   # or put a branch back on it
+git log --diff-filter=D -- src/Tax.cs   # which commit deleted a file?`,
+     p:`The reflog is <b>local only</b>: it isn't pushed or cloned. Entries expire (by default 90 days, 30 days for commits no longer reachable), after which <code>git gc</code> can delete unreachable commits. <code>ORIG_HEAD</code> points at where <code>HEAD</code> was before the last reset, merge or rebase.`},
+    {h:"Deleted branches on the server", p:`<b>Azure Repos:</b> Repos → Branches, search for the <b>exact</b> branch name, choose <b>Search for exact match in deleted branches</b>, then <b>Restore branch</b>. <b>GitHub:</b> the pull request page of a merged or closed PR offers <b>Restore branch</b> after the branch was deleted. If the branch still exists in someone's clone, they can simply push it again. Both portals can also <b>revert</b> a completed/merged pull request: Azure Repos creates a revert branch, GitHub creates a revert pull request.`}
+  ],
+  tip:`Shared history → <b>revert</b> (never reset + force push on <code>main</code>). Local mistake → <b>reset</b>, and <b>reflog</b> to recover from a bad reset. Hotfix needed on another branch → <b>cherry-pick</b>. Deleted branch in Azure Repos → <b>search exact name in deleted branches → Restore</b>.`,
+  exercises:[
+    {id:"rc1", type:"match", title:"Pick the recovery command",
+     q:`Match each situation to the right command.`,
+     choices:["git revert","git reset --soft HEAD~1","git restore","git restore --staged","git cherry-pick","git reflog"],
+     rows:[
+       ["A commit on <code>main</code> broke production; it was pushed yesterday and others have pulled it","git revert"],
+       ["You committed locally too early and want the changes back in the staging area to add one more file","git reset --soft HEAD~1"],
+       ["Throw away your uncommitted edits to <code>appsettings.json</code>","git restore"],
+       ["You staged <code>secrets.local.json</code> by accident; unstage it but keep the file","git restore --staged"],
+       ["A fix committed on <code>main</code> must also go to <code>release/2.3</code>","git cherry-pick"],
+       ["After a <code>git reset --hard</code> you need to find the SHA of the commits you just lost","git reflog"]
+     ],
+     hint:`Is the history shared? Is the change committed, staged or only in the working tree?`,
+     why:`<code>revert</code> undoes shared commits with a new commit. <code>reset --soft</code> moves the branch back but keeps changes staged. <code>restore</code> discards working-tree changes; with <code>--staged</code> it unstages. <code>cherry-pick</code> copies a commit to another branch. <code>reflog</code> lists where <code>HEAD</code> has been, including commits no branch points to.`},
+    {id:"rc2", type:"order", title:"Bring back a deleted branch",
+     q:`You deleted your local branch <code>feature/export</code> with <code>git branch -D</code> before pushing it. Put the recovery steps in order.`,
+     items:[
+       "Run git reflog and look for the last commit you made on feature/export",
+       "Note that commit's SHA (for example 51ab0d4)",
+       "Recreate the branch: git branch feature/export 51ab0d4",
+       "Switch to it and check the history with git log",
+       "Push it so it isn't only on your machine: git push -u origin feature/export"
+     ],
+     hint:`Find the SHA first, then put a branch on it.`,
+     why:`Deleting a branch deletes only the ref; the commits stay until the reflog entries expire and garbage collection runs. The reflog shows the SHA, <code>git branch &lt;name&gt; &lt;sha&gt;</code> (or <code>git switch -c &lt;name&gt; &lt;sha&gt;</code>) restores the ref, and pushing it protects it from being lost again.`},
+    {id:"rc3", type:"text", lang:"sh", title:"Undo a pushed commit safely",
+     q:`Commit <code>a1b2c3d</code> on the shared <code>main</code> branch introduced a bug. Ten people have pulled since. Undo its changes <b>without rewriting history</b> and publish the fix.`,
+     starter:``,
+     checks:[
+       {l:"Reverts a1b2c3d", t:a => anyCmd(a, /^git revert( --no-edit)? a1b2c3d( --no-edit)?$/)},
+       {l:"Pushes the result", t:a => anyCmd(a, /^git push\b/)},
+       {l:"No reset and no force push (history stays intact)", t:a => !anyCmd(a, /^git reset\b|--force\b|\s-f(\s|$)|--force-with-lease\b|\spush\b.*\s\+/)}
+     ],
+     hint:`One command creates a new commit that does the opposite of an existing one.`,
+     solution:`git switch main
+git pull
+git revert a1b2c3d
+git push`,
+     why:`<code>git revert</code> adds a commit that reverses <code>a1b2c3d</code>, so nobody's clone diverges and the history shows what happened. <code>git reset</code> + force push would rewrite shared history and break everyone who already pulled (and branch policies or protection should block it anyway).`},
+    {id:"rc4", type:"fill", title:"Three kinds of reset", mono:true,
+     q:`Fill in the reset mode for each outcome.`,
+     tpl:`git reset [[0]] HEAD~1   # undo the commit, keep the changes staged
+git reset [[1]] HEAD~1   # undo the commit, keep the changes but unstaged (the default)
+git reset [[2]] HEAD~1   # undo the commit and throw the changes away
+git reset --hard [[3]]   # undo that last reset (the previous position of HEAD in the reflog)`,
+     blanks:[["--soft"],["--mixed"],["--hard"],["HEAD@{1}","ORIG_HEAD"]],
+     hint:`soft &lt; mixed &lt; hard, in how much they throw away. The reflog entry just before the current one is <code>HEAD@{…}</code>.`,
+     why:`<code>--soft</code> only moves the branch; <code>--mixed</code> also resets the index; <code>--hard</code> also resets the working tree. Right after a bad reset, <code>HEAD@{1}</code> (or <code>ORIG_HEAD</code>) is where you were before it, so <code>git reset --hard HEAD@{1}</code> undoes it.`},
+    {id:"rc5", type:"text", lang:"sh", title:"Bring back a deleted file",
+     q:`Commit <code>e7f8a9b</code> deleted <code>src/Billing/TaxRules.cs</code> by mistake (other changes in that commit are fine). Restore the file as it was <b>just before</b> that commit and commit it.`,
+     starter:``,
+     checks:[
+       {l:"Restores the file from the parent of e7f8a9b (e7f8a9b~1 or e7f8a9b^)", t:a => a.cmds.some(l =>
+          /^git (restore\b.*(--source[= ]|-s ?)e7f8a9b(~1?|\^1?)(\s|$)|checkout e7f8a9b(~1?|\^1?) (-- )?)/.test(l) && /src\/Billing\/TaxRules\.cs/.test(l))},
+       {l:"The restored file is staged (git add, restore --staged, or checkout)", t:a =>
+          anyCmd(a, /^git checkout e7f8a9b(~1?|\^1?) /) || anyCmd(a, /^git restore\b.*(--staged|\s-S|\s-[A-Za-z]*S[A-Za-z]*\s)/) || anyCmd(a, /^git add\b.*(TaxRules\.cs|\s\.$|\s-A\b|--all\b)/)},
+       {l:"Commits", t:a => anyCmd(a, /^git commit\b/)}
+     ],
+     hint:`The file still exists in the commit <i>before</i> <code>e7f8a9b</code>: refer to it as <code>e7f8a9b~1</code>. <code>git restore</code> only touches the working tree unless you add <code>--staged</code>, so stage it before committing.`,
+     solution:`git restore --source=e7f8a9b~1 src/Billing/TaxRules.cs
+git add src/Billing/TaxRules.cs
+git commit -m "Restore TaxRules.cs deleted in e7f8a9b"
+
+# older equivalent (also stages the file):
+# git checkout e7f8a9b~1 -- src/Billing/TaxRules.cs`,
+     why:`In <code>e7f8a9b</code> itself the file no longer exists, so you take it from its parent (<code>~1</code> or <code>^</code>). Reverting the whole commit would also undo the other, good changes. To find the deleting commit in the first place, use <code>git log --diff-filter=D -- &lt;path&gt;</code>.`},
+    {id:"rc6", type:"mc", title:"Deleted branch in Azure Repos",
+     q:`Someone deleted the <code>release/4.2</code> branch in an Azure Repos repo through the web portal. Nobody has a local copy. How do you get it back?`,
+     options:[
+       "Run git reflog on the build agent",
+       "Repos → Branches: search for release/4.2, choose Search for exact match in deleted branches, then Restore branch",
+       "It can't be recovered; recreate it from main",
+       "Open a support ticket; only Microsoft can restore branches"
+     ], answer:1,
+     hint:`The portal keeps track of deleted branches, but only finds them by exact name.`,
+     why:`Azure Repos lets users with the right permissions restore a deleted branch from the Branches page by searching its exact name in deleted branches. A reflog only exists in a local clone where the branch was checked out, and an agent's workspace won't have it.`},
+    {id:"rc7", type:"lines", title:"Review the recovery runbook", prose:true,
+     q:`Click the <b>three</b> lines in this team runbook that are wrong or dangerous.`,
+     code:[
+       "To undo a bad merge already on main, run git reset --hard HEAD~1 and force push main.",
+       "To undo a pushed merge commit, use git revert -m 1 <merge-sha>.",
+       "The reflog is stored on the server, so a fresh clone can recover anyone's lost commits.",
+       "When porting a hotfix with cherry-pick, add -x so the message records the original commit.",
+       "Reflog entries are kept forever, so there's no hurry to recover lost commits.",
+       "git restore --staged <file> unstages a file without changing its content in the working tree.",
+       "A completed pull request in Azure Repos can be undone with the Revert button, which creates a revert branch for a new PR."
+     ], answer:[0,2,4],
+     hint:`Watch for force pushes on shared branches and for wrong claims about where the reflog lives and how long it lasts.`,
+     why:`Resetting and force-pushing <code>main</code> rewrites shared history; revert the merge with <code>git revert -m 1</code> instead. The reflog is <b>local</b> to each clone and isn't pushed or cloned. Its entries expire (90 days by default, 30 for unreachable commits), after which garbage collection can delete the commits.`}
+  ]
+},
+/* ================================================================ 7 */
+{
+  group:"Recovery & cleanup",
+  title:"Removing data from history",
+  tag:"filter-repo · BFG · force push · leaked secrets",
+  intro:`Sometimes data must leave the repository <b>completely</b>: a leaked password, a customer data dump, a 2 GB video. Deleting the file in a new commit isn't enough, because every earlier commit still contains it. You have to <b>rewrite history</b>, force push it, and get everyone off the old history.`,
+  sections:[
+    {h:"Secrets first: rotate!", p:`Once a secret has been pushed, assume it's compromised: clones, forks, CI logs and caches may already have it. <b>Revoke or rotate the credential first</b>; rewriting history is cleanup, not a fix. Then prevent a repeat: secret scanning with <b>push protection</b> (GitHub, or GitHub Advanced Security for Azure DevOps), <code>.gitignore</code> for local config, and a secret store such as Key Vault.`},
+    {h:"git filter-repo (recommended)", lang:"sh", code:`git clone https://github.com/contoso/shop.git shop-clean   # work in a FRESH clone
+cd shop-clean
+git filter-repo --analyze                                   # report of big paths/blobs
+git filter-repo --path config/secrets.json --invert-paths   # remove a file from every commit
+git filter-repo --strip-blobs-bigger-than 50M               # remove every big blob
+git filter-repo --replace-text ../expressions.txt           # replace strings in all files
+
+git remote add origin https://github.com/contoso/shop.git   # filter-repo removes origin
+git push origin --force --all
+git push origin --force --tags`,
+     after:`<p>The <code>--replace-text</code> file has one rule per line. A bare string is replaced with <code>***REMOVED***</code>; <code>==&gt;</code> sets your own replacement; <code>regex:</code> and <code>glob:</code> prefixes switch the matching mode:</p>
+<div class="codewrap"><pre><code>P@ssw0rd!2024
+literal:db-admin-key==>DB_KEY_REMOVED
+regex:AKIA[0-9A-Z]{16}==>AWS_KEY_REMOVED</code></pre></div>
+<p><code>git filter-branch</code> still exists but is slow and error-prone; its own documentation recommends <b>git filter-repo</b> instead.</p>`},
+    {h:"BFG Repo-Cleaner", lang:"sh", code:`git clone --mirror https://github.com/contoso/shop.git     # bare mirror clone
+java -jar bfg.jar --delete-files secrets.json shop.git
+java -jar bfg.jar --replace-text passwords.txt shop.git
+java -jar bfg.jar --strip-blobs-bigger-than 100M shop.git
+cd shop.git
+git reflog expire --expire=now --all && git gc --prune=now --aggressive
+git push`,
+     p:`BFG is a fast Java tool for the common cases. By default it <b>protects your latest commit</b>: it won't change files in <code>HEAD</code>, so remove the file in a normal commit first (or knowingly use <code>--no-blob-protection</code>).`},
+    {h:"After the rewrite", lang:"text", code:`□ Force push all branches and tags (needs Force push in Azure Repos, plus
+  Bypass policies when pushing on branches with policies; temporarily lift
+  "block force pushes" rules on GitHub)
+□ Everyone re-clones; merging an old clone brings the data right back
+□ Old pull requests and forks may still reference the old commits
+  (on GitHub, contact Support to remove cached views and PR references)
+□ Turn on secret scanning / push protection so it doesn't happen again`}
+  ],
+  tip:`Order for a leaked secret: <b>rotate/revoke → rewrite (filter-repo or BFG) → force push → everyone re-clones → prevent (push protection)</b>. <code>git rm</code> + commit does <b>not</b> remove it from history. filter-repo = <code>--invert-paths</code>, <code>--replace-text</code>, <code>--strip-blobs-bigger-than</code>; BFG = <code>--delete-files</code>, <code>--replace-text</code>, <code>--strip-blobs-bigger-than</code>, protects HEAD.`,
+  exercises:[
+    {id:"rm1", type:"order", title:"A password was pushed",
+     q:`A database password was committed to <code>main</code> three weeks ago and pushed. Put the response in the right order.`,
+     items:[
+       "Rotate the database password so the leaked one stops working",
+       "Make a fresh clone of the repository",
+       "Rewrite history with git filter-repo --replace-text to remove the password from every commit",
+       "Force push all branches and tags",
+       "Have everyone delete their old clones and clone again",
+       "Enable secret scanning with push protection to block future leaks"
+     ],
+     hint:`The first step doesn't involve Git at all.`,
+     why:`The secret has been public to everyone with access for three weeks, so <b>rotation comes first</b>. Then rewrite in a fresh clone (filter-repo insists on it), force push the rewritten refs, and make sure no old clone pushes the history back. Push protection stops it happening again.`},
+    {id:"rm2", type:"text", lang:"sh", title:"Remove a file from all history",
+     q:`In a fresh clone, write the commands to remove <code>config/secrets.json</code> from <b>every commit</b> with <b>git filter-repo</b>, then publish the rewritten history: re-add the remote <code>https://dev.azure.com/contoso/Shop/_git/shop</code> as <code>origin</code> (filter-repo removes it) and force push <b>all branches and all tags</b>.`,
+     starter:``,
+     checks:[
+       {l:"git filter-repo --path config/secrets.json", t:a => anyCmd(a, /^git filter-repo\b.*--path[= ]config\/secrets\.json(\s|$)/)},
+       {l:"…with --invert-paths (remove it, keep everything else)", t:a => anyCmd(a, /^git filter-repo\b.*--invert-paths\b/)},
+       {l:"Re-adds origin", t:a => anyCmd(a, /^git remote add origin https:\/\/dev\.azure\.com\/contoso\/Shop\/_git\/shop$/i)},
+       {l:"Force pushes all branches", t:a => a.cmds.some(l => /^git push\b/.test(l) && /(--force|\s-f)(\s|$)/.test(l) && /--all\b|--mirror\b/.test(l))},
+       {l:"Force pushes all tags", t:a => a.cmds.some(l => /^git push\b/.test(l) && /(--force|\s-f)(\s|$)/.test(l) && /--tags\b|--mirror\b/.test(l))}
+     ],
+     hint:`<code>--path</code> selects the file, and <code>--invert-paths</code> flips the selection to "everything except this". Branches and tags are pushed separately with <code>--all</code> and <code>--tags</code>.`,
+     solution:`git filter-repo --path config/secrets.json --invert-paths
+git remote add origin https://dev.azure.com/contoso/Shop/_git/shop
+git push origin --force --all
+git push origin --force --tags`,
+     why:`Without <code>--invert-paths</code>, <code>--path</code> would keep <i>only</i> that file. filter-repo rewrites every commit (new SHAs) and removes the <code>origin</code> remote as a safety measure, so you add it back deliberately. <code>--all</code> and <code>--tags</code> push every rewritten branch and tag; in Azure Repos that needs the Force push permission (and Bypass policies when pushing on branches with policies).`},
+    {id:"rm3", type:"text", lang:"text", title:"Write the replace-text rules",
+     q:`Write an expressions file for <code>git filter-repo --replace-text</code> that:
+      <ul class="tips">
+        <li>replaces the literal string <code>P@ssw0rd!2024</code> with the <b>default</b> replacement,</li>
+        <li>replaces anything matching the regular expression <code>AKIA[0-9A-Z]{16}</code> with <code>AWS_KEY_REMOVED</code>.</li>
+      </ul>`,
+     starter:``,
+     checks:[
+       {l:"A line for P@ssw0rd!2024 using the default replacement", t:a => a.lines.some(l => /^(literal:)?P@ssw0rd!2024(==>\*\*\*REMOVED\*\*\*)?$/.test(l))},
+       {l:"A regex: rule for AKIA[0-9A-Z]{16}", t:a => a.lines.some(l => /^regex:AKIA\[(0-9A-Z|A-Z0-9)\]\{16\}(==>|$)/.test(l))},
+       {l:"…replaced with AWS_KEY_REMOVED", t:a => a.lines.some(l => /^regex:.*==>AWS_KEY_REMOVED$/.test(l))}
+     ],
+     hint:`One rule per line. A bare string uses the default <code>***REMOVED***</code>. Prefix <code>regex:</code> for a pattern and add <code>==&gt;replacement</code> at the end.`,
+     solution:`P@ssw0rd!2024
+regex:AKIA[0-9A-Z]{16}==>AWS_KEY_REMOVED`,
+     why:`Lines are literal by default (you can also write <code>literal:</code>), and without <code>==&gt;</code> the match becomes <code>***REMOVED***</code>. <code>regex:</code> switches to a regular expression, which catches every AWS access key ID in history, not just the one you know about. BFG's <code>--replace-text</code> uses a similar file format.`},
+    {id:"rm4", type:"fill", title:"Clean a repo with BFG", mono:true,
+     q:`Complete the BFG workflow that removes every blob larger than 100 MB.`,
+     tpl:`git clone [[0]] https://github.com/contoso/media.git
+java -jar bfg.jar [[1]] 100M media.git
+cd media.git
+git reflog expire --expire=now --all && git gc --prune=[[2]] --aggressive
+git [[3]]`,
+     blanks:[["--mirror"],["--strip-blobs-bigger-than"],["now"],["push"]],
+     hint:`BFG works on a bare copy of every ref. After it runs, the old objects are still in the pack until reflog and gc clean them up.`,
+     why:`A <code>--mirror</code> clone contains every branch and tag. <code>--strip-blobs-bigger-than 100M</code> removes the big blobs from history (except in the protected HEAD commit). Expiring the reflog and running <code>gc --prune=now</code> actually deletes the unreferenced objects, and <code>git push</code> from a mirror clone updates all refs on the server.`},
+    {id:"rm5", type:"mc", title:"BFG left the file in place",
+     q:`You ran <code>java -jar bfg.jar --delete-files dump.sql repo.git</code>. Older commits are clean, but <code>dump.sql</code> is still in the latest commit on <code>main</code>. Why?`,
+     options:[
+       "BFG only processes tags",
+       "BFG protects the HEAD commit by default; delete the file in a normal commit first, then run BFG (or use --no-blob-protection)",
+       "You need to run git filter-branch after BFG",
+       "The file was stored in Git LFS"
+     ], answer:1,
+     hint:`BFG assumes your current commit is the version you want to keep.`,
+     why:`BFG's default blob protection never changes the files in the latest commit of your branches. The recommended pattern is to remove the file in a regular commit (so <code>HEAD</code> is clean), then let BFG clean the older history.`},
+    {id:"rm6", type:"multi", title:"Is this enough?",
+     q:`A developer pushed <code>appsettings.Production.json</code> containing a storage account key. Which actions are needed? <i>Select all that apply.</i>`,
+     options:[
+       "Regenerate (rotate) the storage account key",
+       "Rewrite history to remove the file, then force push branches and tags",
+       "Make sure every collaborator re-clones instead of pushing from an old clone",
+       "Only delete the file with git rm and commit; that removes it from history",
+       "Add the file name to .gitignore; that removes it from past commits",
+       "Move the secret to a secret store such as Azure Key Vault and enable push protection"
+     ], answer:[0,1,2,5],
+     hint:`Two options assume something removes data from <i>past</i> commits. Neither does.`,
+     why:`The key must be rotated, history rewritten and force-pushed, old clones retired, and the root cause fixed. <code>git rm</code> only removes the file from future commits, and <code>.gitignore</code> only stops <i>untracked</i> files from being added; neither touches history.`}
+  ]
+},
+/* ================================================================ 8 */
+{
+  group:"Wrap-up",
+  title:"Mixed exam scenarios",
+  tag:"all topics · exam style",
+  intro:`Exam questions mix these topics into short case studies. Read each scenario for the <b>key constraint</b> (shared history? binaries? who may read? one command?) before looking at the answers.`,
+  sections:[
+    {h:"Quick decision guide", lang:"text", code:`Big binaries, slow clones               → Git LFS (migrate import for old history)
+Binary files overwritten by two people  → LFS lockable + git lfs lock
+Huge repo, devs need a few folders      → partial clone + sparse checkout / Scalar
+CI clone slow                           → shallow fetch (fetchDepth: 1)
+Shared library, independent upgrades    → package feed
+Pinned external repo commit             → submodule
+Undo pushed commit                      → git revert
+Lost local commits                      → git reflog
+Fix needed on another branch            → git cherry-pick -x
+Secret pushed                           → rotate → filter-repo/BFG → force push → re-clone
+Release marker with metadata            → annotated (signed) tag`}
+  ],
+  tip:`When two answers both "work", the exam usually wants the one that <b>doesn't rewrite shared history</b>, uses <b>least privilege</b>, and is the <b>built-in / recommended</b> tool (filter-repo over filter-branch, LFS over git-fat, Scalar over a hand-built setup).`,
+  exercises:[
+    {id:"sx1", type:"mc", title:"Game studio art assets",
+     q:`A game studio keeps 80 GB of textures and 3D models in Git. Clones take hours, and twice this month two artists edited the same model and one person's work was lost when the binary file conflicted. What should they implement?`,
+     options:[
+       "Shallow clones for artists and a rule to communicate in Teams",
+       "Git LFS for the asset types, marked lockable, with artists locking files before editing",
+       "Sparse checkout only",
+       "A separate repository per artist"
+     ], answer:1,
+     hint:`Two problems: size and unmergeable files. One feature set solves both.`,
+     why:`LFS moves the large binary content out of Git history (with <code>git lfs migrate import</code> for existing commits), and lockable files plus <code>git lfs lock</code> stop two people editing the same unmergeable file. Shallow clones or sparse checkout don't address binaries in history or edit conflicts.`},
+    {id:"sx2", type:"mc", title:"Onboarding to a giant monorepo",
+     q:`Your company's monorepo has 2 million files and 15 years of history. New developers need full <code>git log</code> history but work in a handful of folders, and the repo should stay fast over time. You want the simplest, supported setup.`,
+     options:[
+       "git clone --depth 1",
+       "scalar clone <url>",
+       "Split the monorepo into one repository per folder",
+       "Migrate all files to Git LFS"
+     ], answer:1,
+     hint:`Full history rules out one option. "Simplest supported setup" points at one command.`,
+     why:`<code>scalar clone</code> sets up a blobless partial clone (full commit history, contents on demand), cone-mode sparse checkout, background maintenance and large-repo config in one step. A depth-1 clone loses history, splitting the repo is a huge restructuring, and LFS is for large binaries, not many source files.`},
+    {id:"sx3", type:"mc", title:"Hotfix on the release branch",
+     q:`Production runs from <code>release/5.1</code>. A security fix was merged to <code>main</code> as commit <code>c0ffee1</code>, but <code>main</code> also contains unreleased features. How do you ship only the fix?`,
+     options:[
+       "Merge main into release/5.1",
+       "Rebase release/5.1 onto main",
+       "On a branch from release/5.1, git cherry-pick -x c0ffee1, then open a pull request into release/5.1",
+       "git revert c0ffee1 on main"
+     ], answer:2,
+     hint:`You need one commit, not a whole branch.`,
+     why:`Cherry-picking copies just that commit onto the release line; <code>-x</code> records the original SHA for traceability, and going through a PR keeps the release branch's policies in force. Merging or rebasing would bring the unreleased features along.`},
+    {id:"sx4", type:"multi", title:"Rewriting main in Azure Repos",
+     q:`An administrator must force push a rewritten <code>main</code> (after removing a leaked file) to an Azure Repos repository where <code>main</code> has branch policies. Which permissions does the admin need on that branch or repository? <i>Select all that apply.</i>`,
+     options:[
+       "Force push (rewrite history, delete branches and tags)",
+       "Bypass policies when pushing",
+       "Bypass policies when completing pull requests",
+       "Contribute to pull requests",
+       "Create repository"
+     ], answer:[0,1],
+     hint:`It's a direct push (not a PR) that rewrites history, onto a branch that normally only accepts PRs.`,
+     why:`Rewriting history needs <b>Force push</b>. Because <code>main</code> has policies that block direct pushes, the admin also needs <b>Bypass policies when pushing</b>. The PR-related permissions don't apply because no pull request is involved, and Create repository is unrelated.`},
+    {id:"sx5", type:"mc", title:"Key on a public repo",
+     q:`A cloud access key was pushed to a <b>public</b> GitHub repository two hours ago. What is the <b>first</b> thing to do?`,
+     options:[
+       "Run git filter-repo to remove the key from history",
+       "Make the repository private",
+       "Revoke or rotate the key",
+       "Delete the file and push a new commit"
+     ], answer:2,
+     hint:`Public for two hours = assume someone already has it.`,
+     why:`Automated scanners harvest keys from public repos within minutes, so the key must be revoked first. Rewriting history, changing visibility and deleting the file are cleanup steps that don't make the leaked key safe.`},
+    {id:"sx6", type:"mc", title:"Least privilege for a triage team",
+     q:`A support team must apply labels, assign people, and close or reopen issues and pull requests in a GitHub repository. They must not push code. Which built-in role do you give their team?`,
+     options:["Read","Triage","Write","Maintain"], answer:1,
+     hint:`There's a role named after exactly this job.`,
+     why:`<b>Triage</b> lets people manage issues and pull requests without write access to the code. Read can't apply labels or close others' issues, and Write/Maintain would let them push.`},
+    {id:"sx7", type:"mc", title:"Lost work after a reset",
+     q:`A developer ran <code>git reset --hard HEAD~3</code> on a local branch, wiping out three commits that were <b>never pushed</b>. Can the work be recovered, and how?`,
+     options:[
+       "No: hard reset deletes the commits immediately",
+       "Yes: find the commits with git reflog and run git reset --hard HEAD@{1} (or create a branch at the old SHA)",
+       "Yes: git revert HEAD~3",
+       "Only by restoring the branch from the server"
+     ], answer:1,
+     hint:`The commits still exist; nothing points at them anymore.`,
+     why:`<code>reset --hard</code> moves the branch pointer and discards the working tree changes, but the commits stay in the object database and the reflog records the previous position. <code>git reset --hard HEAD@{1}</code> (or <code>ORIG_HEAD</code>) puts the branch back. The server can't help because the commits were never pushed.`}
+  ]
+}
+];
+
+/* ===================================================================
+   CHECKING (pure functions, no DOM: also used by the self-test)
+   =================================================================== */
+const norm = s => String(s).trim().replace(/\s+/g, " ").toLowerCase();
+const normFill = s => norm(s).replace(/^["'`]+|["'`]+$/g, "");
+
+function textApi(text){
+  const lines = text.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+  const cmds = lines.map(l => l
+      .replace(/^\$\s+/, "")
+      .replace(/\s+#.*$/, "")
+      .replace(/["']/g, "")
+      .replace(/\s+/g, " ")
+      .trim())
+    .flatMap(l => l.split(/\s*(?:&&|;)\s*/))
+    .filter(Boolean);
+  return {src:text, lines, cmds};
+}
+
+// Returns {ok, results:[{l, ok, sub?}], marks}  (marks drive per-item coloring)
+function grade(ex, ans){
+  switch (ex.type){
+    case "mc": {
+      const ok = ans === ex.answer;
+      return {ok, results:[{l: ans === null || ans === undefined ? "Pick an answer first." : ok ? "Correct!" : "Not quite. Read the hint and try again.", ok}]};
+    }
+    case "multi": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = [];
+      if (ok) r.push({l:"Correct! You found exactly the right options.", ok:true});
+      else {
+        r.push({l: missing ? `${missing} correct option${missing > 1 ? "s" : ""} not selected` : "All correct options selected", ok: !missing});
+        r.push({l: extra ? `${extra} selected option${extra > 1 ? "s are" : " is"} wrong` : "No wrong options selected", ok: !extra});
+      }
+      return {ok, results:r};
+    }
+    case "order": {
+      const seq = ans || [];
+      const marks = seq.map((it, pos) => it === pos);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.items.length;
+      return {ok, marks, results:[{l: ok ? "Correct order!" : `${right}/${ex.items.length} items are in the right position.`, ok}]};
+    }
+    case "match": {
+      const sel = ans || [];
+      const marks = ex.rows.map((r, i) => sel[i] === r[1]);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.rows.length;
+      return {ok, marks, results:[{l: ok ? "All matches correct!" : `${right}/${ex.rows.length} matches correct.`, ok}]};
+    }
+    case "fill": {
+      const vals = ans || [];
+      const marks = ex.blanks.map((acc, i) => acc.some(a => normFill(a) === normFill(vals[i] || "")));
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.blanks.length;
+      return {ok, marks, results:[{l: ok ? "All blanks correct!" : `${right}/${ex.blanks.length} blanks correct.`, ok}]};
+    }
+    case "lines": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = ok ? [{l:"Correct! You spotted exactly the right lines.", ok:true}] : [
+        {l: missing ? `${missing} line${missing > 1 ? "s" : ""} still to find` : "You found every faulty line", ok: !missing},
+        {l: extra ? `${extra} selected line${extra > 1 ? "s are" : " is"} actually fine` : "No correct lines selected by mistake", ok: !extra}];
+      return {ok, results:r};
+    }
+    case "text": {
+      const api = textApi(String(ans || "").replace(/\r/g, ""));
+      const results = [];
+      for (const c of ex.checks){
+        let ok = false;
+        try { ok = !!c.t(api); } catch (e) { ok = false; }
+        results.push({l:c.l, ok});
+      }
+      return {ok: results.every(r => r.ok), results};
+    }
+  }
+  return {ok:false, results:[]};
+}
+
+// The model answer for each exercise, in the same shape grade() expects.
+function modelAnswer(ex){
+  switch (ex.type){
+    case "mc": return ex.answer;
+    case "multi": case "lines": return ex.answer.slice();
+    case "order": return ex.items.map((_, i) => i);
+    case "match": return ex.rows.map(r => r[1]);
+    case "fill": return ex.blanks.map(b => b[0]);
+    case "text": return ex.solution;
+  }
+}
+
+// Deterministic shuffle so the starting order is stable between visits.
+function scramble(id, n){
+  let seed = 0; for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (a.every((v, i) => v === i)) a.reverse();
+  return a;
+}
+
+const ALL_EX = MODULES.flatMap(m => m.exercises);
+
+/* ===================================================================
+   HIGHLIGHTER (tiny, dependency-free)
+   =================================================================== */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function commentAt(v){
+  let q = null;
+  for (let i = 0; i < v.length; i++){
+    const ch = v[i];
+    if (q){ if (ch === q) q = null; continue; }
+    if ((ch === "'" || ch === '"') && (i === 0 || /\s/.test(v[i - 1]))){ q = ch; continue; }
+    if (ch === "#" && (i === 0 || /\s/.test(v[i - 1]))) return i;
+  }
+  return -1;
+}
+function hlValue(v){
+  const ci = commentAt(v);
+  const body = ci >= 0 ? v.slice(0, ci) : v, comment = ci >= 0 ? v.slice(ci) : "";
+  const t = body.trim();
+  let out;
+  if (/^(['"]).*\1$/.test(t)) out = `<span class="ts">${esc(body)}</span>`;
+  else if (/^[|>][-+]?\d*$/.test(t)) out = `<span class="tk">${esc(body)}</span>`;
+  else if (/^(true|false|none|null|~|-?\d+(\.\d+)?)$/i.test(t)) out = `<span class="tn">${esc(body)}</span>`;
+  else out = esc(body);
+  return out + (comment ? `<span class="tc">${esc(comment)}</span>` : "");
+}
+function hlYaml(code){
+  return code.split("\n").map(line => {
+    const [, sp, dash, rest] = line.match(/^(\s*)((?:-\s+|-$)*)(.*)$/);
+    if (rest.startsWith("#")) return esc(sp + dash) + `<span class="tc">${esc(rest)}</span>`;
+    let out = esc(sp) + (dash ? `<span class="tdash">${esc(dash)}</span>` : "");
+    const km = /^['"]/.test(rest) ? null : rest.match(/^([^\s:]+(?: [^\s:]+)*?)(\s*:)(\s+.*)?$/);
+    if (km){
+      out += `<span class="tk">${esc(km[1])}</span>${esc(km[2])}`;
+      if (km[3]){ const lead = km[3].match(/^\s*/)[0]; out += lead + hlValue(km[3].slice(lead.length)); }
+    } else out += hlValue(rest);
+    return out;
+  }).join("\n");
+}
+function hlSh(code){
+  return code.split("\n").map(line => {
+    const m = line.match(/^(\s*)(#.*)$/);
+    if (m) return esc(m[1]) + `<span class="tc">${esc(m[2])}</span>`;
+    const ci = line.search(/\s#\s/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, c = ci >= 0 ? line.slice(ci) : "";
+    // strings first, marked with sentinels so later passes can't touch span attributes
+    return esc(body).replace(/"[^"]*"/g, s => "\u0001" + s + "\u0002")
+      .replace(/^(\s*)(git|gh|scalar|java|cd)\b/, '$1<span class="tk">$2</span>')
+      .replace(/(&amp;&amp;\s*)(git)\b/g, '$1<span class="tk">$2</span>')
+      .replace(/(\s)(--?[\w-]+)/g, '$1<span class="tt">$2</span>')
+      .replace(/\u0001/g, '<span class="ts">').replace(/\u0002/g, "</span>")
+      + (c ? `<span class="tc">${esc(c)}</span>` : "");
+  }).join("\n");
+}
+function hlText(code){
+  // comment lines (#…) and trailing "  # comment" or "  ← note" in grey
+  return code.split("\n").map(line => {
+    if (/^\s*#/.test(line)) return `<span class="tc">${esc(line)}</span>`;
+    const ci = line.search(/\s+(#\s|←)/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, rest = ci >= 0 ? line.slice(ci) : "";
+    return esc(body) + (rest ? `<span class="tc">${esc(rest)}</span>` : "");
+  }).join("\n");
+}
+function highlight(code, lang){
+  if (lang === "text") return hlText(code);
+  if (lang === "sh") return hlSh(code);
+  return hlYaml(code);
+}
+function codeBlock(code, lang){
+  return `<div class="codewrap"><pre><code>${highlight(code, lang || "yaml")}</code></pre><button class="copy">Copy</button></div>`;
+}
+
+/* ===================================================================
+   UI
+   =================================================================== */
+const KIND = {mc:"Single choice", multi:"Select all that apply", order:"Put in order", match:"Match", fill:"Fill in the blanks", lines:"Spot the error", text:"Write it"};
+
+function startApp(){
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem("az400:lab:repositories:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v){ try { localStorage.setItem("az400:lab:repositories:" + k, JSON.stringify(v)); } catch {} }
+  };
+  let done = store.get("done", []).filter(id => ALL_EX.some(e => e.id === id));
+  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const $ = s => document.querySelector(s);
+  const state = {};   // exercise id → current answer
+  const modDone = m => m.exercises.filter(e => done.includes(e.id)).length;
+
+  function renderNav(){
+    let html = "", lastGroup = "";
+    MODULES.forEach((m, i) => {
+      if (m.group !== lastGroup){ html += `<div class="group">${m.group}</div>`; lastGroup = m.group; }
+      const n = modDone(m), all = n === m.exercises.length;
+      const cls = [i === current ? "active" : "", all ? "done" : ""].join(" ");
+      html += `<button class="${cls}" data-i="${i}"><span class="num">${all ? "✓" : i + 1}</span>${m.title}<span class="cnt">${n}/${m.exercises.length}</span></button>`;
+    });
+    $("#nav").innerHTML = html;
+    $("#bar").style.width = (done.length / ALL_EX.length * 100) + "%";
+    $("#ptext").textContent = `${done.length} of ${ALL_EX.length} exercises completed`;
+  }
+
+  /* ---------- per-type input rendering ---------- */
+  function bodyHtml(ex){
+    const sid = ex.id;
+    switch (ex.type){
+      case "mc": case "multi":
+        return `<div class="opts">${ex.options.map((o, i) =>
+          `<label class="opt" data-i="${i}"><input type="${ex.type === "mc" ? "radio" : "checkbox"}" name="${sid}" value="${i}"><span>${o}</span></label>`).join("")}</div>`;
+      case "order":
+        return `<ol class="order" id="ol-${sid}"></ol>`;
+      case "match":
+        return `<table class="match">${ex.rows.map((r, i) =>
+          `<tr data-i="${i}"><td>${r[0]}</td><td><select aria-label="Answer ${i + 1}"><option value="">— choose —</option>${ex.choices.map(c => `<option>${esc(c)}</option>`).join("")}</select></td></tr>`).join("")}</table>`;
+      case "fill": {
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => {
+          const w = Math.max(6, ...ex.blanks[+n].map(b => b.length)) + 2;
+          return `<input data-b="${n}" size="${w}" aria-label="Blank ${+n + 1}" autocomplete="off" spellcheck="false">`;
+        });
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines":
+        return `<div class="lines${ex.prose ? " prose" : ""}">${ex.code.map((l, i) =>
+          `<div class="ln" data-i="${i}" role="button" tabindex="0"><span class="no">${i + 1}</span><span>${esc(l) || " "}</span></div>`).join("")}</div>`;
+      case "text":
+        return `<textarea class="short" spellcheck="false" aria-label="Answer editor" placeholder="${ex.lang === "sh" ? "One command per line…" : "One rule per line…"}"></textarea>
+          <p class="edhelp">${ex.lang === "sh" ? "One command per line; # comments are ignored · " : ""}Ctrl+Enter checks your answer · your draft is saved automatically</p>`;
+    }
+  }
+
+  function solutionHtml(ex){
+    switch (ex.type){
+      case "mc": return `<p><b>Answer:</b> ${ex.options[ex.answer]}</p>`;
+      case "multi": return `<ul class="tips">${ex.answer.map(i => `<li>${ex.options[i]}</li>`).join("")}</ul>`;
+      case "order": return `<ol class="tips">${ex.items.map(t => `<li>${esc(t)}</li>`).join("")}</ol>`;
+      case "match": return `<div class="tablewrap"><table class="ref">${ex.rows.map(r => `<tr><td>${r[0]}</td><td><b>${esc(r[1])}</b></td></tr>`).join("")}</table></div>`;
+      case "fill": {
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => `<b><u>${esc(ex.blanks[+n][0])}</u></b>`);
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines": return `<p>Faulty line${ex.answer.length > 1 ? "s" : ""}: ${ex.answer.map(i => `<b>${i + 1}</b>`).join(", ")}</p>`;
+      case "text": return codeBlock(ex.solution, ex.lang);
+    }
+  }
+
+  function wireExercise(ex, root){
+    const id = ex.id;
+    const q = s => root.querySelector(s);
+    const draftKey = "draft:" + id;
+
+    if (ex.type === "mc"){
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => { state[id] = +inp.value; clearMarks(); });
+      state[id] = null;
+    }
+    if (ex.type === "multi"){
+      state[id] = [];
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => {
+        state[id] = [...root.querySelectorAll("input:checked")].map(x => +x.value); clearMarks();
+      });
+    }
+    if (ex.type === "order"){
+      state[id] = scramble(id, ex.items.length);
+      const ol = q(".order");
+      let dragFrom = null;
+      const draw = (marks) => {
+        ol.innerHTML = state[id].map((it, pos) =>
+          `<li draggable="true" data-pos="${pos}" class="${marks ? (marks[pos] ? "right" : "wrong") : ""}"><span class="pos">${pos + 1}</span><span class="txt">${esc(ex.items[it])}</span>
+            <span class="mv"><button class="btn small" data-mv="-1" ${pos === 0 ? "disabled" : ""} aria-label="Move up">↑</button><button class="btn small" data-mv="1" ${pos === ex.items.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button></span></li>`).join("");
+      };
+      const move = (from, to) => {
+        const a = state[id]; const [x] = a.splice(from, 1); a.splice(to, 0, x); draw();
+      };
+      ol.onclick = e => {
+        const b = e.target.closest("button[data-mv]"); if (!b) return;
+        const pos = +b.closest("li").dataset.pos, to = pos + +b.dataset.mv;
+        if (to >= 0 && to < ex.items.length) move(pos, to);
+      };
+      ol.addEventListener("dragstart", e => { const li = e.target.closest("li"); if (li){ dragFrom = +li.dataset.pos; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", ""); } catch {} } });
+      ol.addEventListener("dragover", e => { if (dragFrom !== null) e.preventDefault(); });
+      ol.addEventListener("drop", e => { e.preventDefault(); const li = e.target.closest("li"); if (li && dragFrom !== null) move(dragFrom, +li.dataset.pos); dragFrom = null; });
+      ol.addEventListener("dragend", () => { dragFrom = null; });
+      root._draw = draw;
+      draw();
+    }
+    if (ex.type === "match"){
+      state[id] = ex.rows.map(() => "");
+      root.querySelectorAll("select").forEach((s, i) => s.onchange = () => { state[id][i] = s.value; s.closest("tr").className = ""; });
+    }
+    if (ex.type === "fill"){
+      state[id] = ex.blanks.map(() => "");
+      root.querySelectorAll(".fill input").forEach(inp => {
+        inp.oninput = () => { state[id][+inp.dataset.b] = inp.value; inp.className = ""; };
+        inp.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); check(); } };
+      });
+    }
+    if (ex.type === "lines"){
+      state[id] = [];
+      const toggle = el => {
+        const i = +el.dataset.i, a = state[id];
+        if (a.includes(i)) a.splice(a.indexOf(i), 1); else a.push(i);
+        root.querySelectorAll(".ln").forEach(l => l.className = "ln" + (a.includes(+l.dataset.i) ? " sel" : ""));
+      };
+      root.querySelectorAll(".ln").forEach(el => {
+        el.onclick = () => toggle(el);
+        el.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(el); } };
+      });
+    }
+    if (ex.type === "text"){
+      const ed = q("textarea");
+      const saved = store.get(draftKey, null);
+      ed.value = saved !== null ? saved : ex.starter;
+      state[id] = ed.value;
+      const save = () => { state[id] = ed.value; store.set(draftKey, ed.value); };
+      ed.addEventListener("input", save);
+      ed.addEventListener("keydown", e => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(); }
+      });
+    }
+
+    function clearMarks(){
+      root.querySelectorAll(".opt").forEach(o => o.classList.remove("right", "wrong"));
+    }
+
+    function check(){
+      const g = grade(ex, state[id]);
+      if (ex.type === "mc" || ex.type === "multi"){
+        clearMarks();
+        const sel = ex.type === "mc" ? (state[id] === null ? [] : [state[id]]) : state[id];
+        sel.forEach(i => root.querySelector(`.opt[data-i="${i}"]`).classList.add(
+          (ex.type === "mc" ? i === ex.answer : ex.answer.includes(i)) ? "right" : "wrong"));
+      }
+      if (ex.type === "order") root._draw(g.marks);
+      if (ex.type === "match") root.querySelectorAll(".match tr").forEach((tr, i) => tr.className = g.marks[i] ? "right" : "wrong");
+      if (ex.type === "fill") root.querySelectorAll(".fill input").forEach(inp => inp.className = g.marks[+inp.dataset.b] ? "right" : "wrong");
+      if (ex.type === "lines") root.querySelectorAll(".ln").forEach(l => {
+        const i = +l.dataset.i, sel = state[id].includes(i);
+        l.className = "ln" + (sel ? (ex.answer.includes(i) ? " right" : " wrong") : "");
+      });
+      q(".results").innerHTML = g.results.map(r =>
+        `<li class="${r.ok ? "pass" : "fail"}">${r.ok ? "✔" : "✘"} ${esc(r.l)}${(r.sub || []).map(s => `<span class="sub">↳ ${esc(s)}</span>`).join("")}</li>`).join("") +
+        (ex.type === "text" ? `<li class="${g.ok ? "pass" : "fail"}"><b>${g.results.filter(r => r.ok).length}/${g.results.length} checks passed${g.ok ? ". Nice work! 🎉" : ""}</b></li>` : "");
+      if (g.ok){
+        q(".why").style.display = "block";
+        if (!done.includes(id)){ done.push(id); store.set("done", done); renderNav(); }
+        root.classList.add("solved");
+      }
+    }
+
+    q(".checkBtn").onclick = check;
+    q(".hintBtn").onclick = () => { const h = q(".hint"); h.style.display = h.style.display === "block" ? "none" : "block"; };
+    q(".solBtn").onclick = e => {
+      const s = q(".solution"), show = s.style.display !== "block";
+      s.style.display = show ? "block" : "none";
+      q(".why").style.display = show || root.classList.contains("solved") ? "block" : "none";
+      e.target.textContent = show ? "Hide solution" : "Show solution";
+    };
+    q(".resetBtn").onclick = () => {
+      if (ex.type === "text") store.set(draftKey, null);
+      const fresh = document.createElement("section");
+      root.replaceWith(fresh);
+      buildExercise(ex, fresh);
+    };
+  }
+
+  function buildExercise(ex, el){
+    const n = ALL_EX.indexOf(ex) + 1;
+    el.className = "exercise" + (done.includes(ex.id) ? " solved" : "");
+    el.id = "ex-" + ex.id;
+    el.innerHTML = `
+      <h3>🧪 ${n}. ${ex.title} <span class="kind">${KIND[ex.type]}</span> <span class="badge">Completed</span></h3>
+      <div>${ex.q}</div>
+      ${bodyHtml(ex)}
+      <div class="btns">
+        <button class="btn primary checkBtn">Check my answer</button>
+        <button class="btn hintBtn">Hint</button>
+        <button class="btn solBtn">Show solution</button>
+        <button class="btn resetBtn">Reset</button>
+      </div>
+      <div class="hint">💡 ${ex.hint}</div>
+      <ul class="results"></ul>
+      <div class="solution"><p class="solhead">Model answer</p>${solutionHtml(ex)}</div>
+      <div class="why"><b>Why:</b> ${ex.why}</div>`;
+    wireExercise(ex, el);
+  }
+
+  function renderModule(){
+    const m = MODULES[current];
+    const sections = m.sections.map(s => `
+        <h3>${s.h}</h3>
+        ${s.p ? `<p>${s.p}</p>` : ""}
+        ${s.code ? codeBlock(s.code, s.lang) : ""}
+        ${s.after || ""}`).join("");
+
+    $("#content").innerHTML = `
+      <span class="tag">Module ${current + 1} of ${MODULES.length} · ${m.tag}</span>
+      <h2>${m.title}</h2>
+      <p class="lead">${m.intro}</p>
+      ${sections}
+      ${m.tip ? `<div class="note exam">🎯 <b>AZ-400 exam tip:</b> ${m.tip}</div>` : ""}
+      <h3 style="margin-top:36px">Exercises (${m.exercises.length})</h3>
+      <div id="exlist"></div>
+      <div class="navfoot">
+        <button class="btn" id="prevBtn" ${current === 0 ? "disabled" : ""}>← Previous</button>
+        <button class="btn" id="nextBtn" ${current === MODULES.length - 1 ? "disabled" : ""}>Next →</button>
+      </div>`;
+    const list = $("#exlist");
+    m.exercises.forEach(ex => { const el = document.createElement("section"); list.appendChild(el); buildExercise(ex, el); });
+    $("#prevBtn").onclick = () => go(current - 1);
+    $("#nextBtn").onclick = () => go(current + 1);
+    renderNav();
+    window.scrollTo(0, 0);
+  }
+
+  function go(i){
+    if (i < 0 || i >= MODULES.length) return;
+    current = i; store.set("current", i);
+    if (side.classList.contains("open")) showMenu(false);
+    renderModule();
+  }
+
+  $("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+  const side = $("#side"), menu = $("#menuBtn");
+  function showMenu(open) {
+    side.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", String(open));
+    if (open) $("#hideMenu").focus();
+    else menu.focus({preventScroll: true});
+  }
+  menu.onclick = () => showMenu(true);
+  $("#hideMenu").onclick = () => showMenu(false);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && side.classList.contains("open")) showMenu(false);
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.classList.contains("copy")) return;
+    const text = e.target.previousElementSibling.innerText;
+    navigator.clipboard?.writeText(text).then(() => { e.target.textContent = "Copied!"; setTimeout(() => e.target.textContent = "Copy", 1200); });
+  });
+  $("#themeBtn").onclick = () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark"; store.set("theme", root.dataset.theme);
+  };
+  $("#resetAllBtn").onclick = () => {
+    if (!confirm("Reset all progress and saved drafts for this lab?")) return;
+    done = []; store.set("done", done);
+    ALL_EX.filter(e => e.type === "text").forEach(e => store.set("draft:" + e.id, null));
+    renderModule();
+  };
+  const t = store.get("theme", null); if (t) document.documentElement.dataset.theme = t;
+
+  renderModule();
+}
+
+if (typeof document !== "undefined" && document.getElementById("content")) startApp();
+</script>
+</body>
+</html>

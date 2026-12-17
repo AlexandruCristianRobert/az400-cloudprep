@@ -1,0 +1,1269 @@
+[
+  {
+    "theme": "1.1",
+    "title": "Trace a fix from request to release",
+    "intro": "Support wants proof that a reported checkout bug is fixed in production. A closed ticket tells only part of the story.",
+    "steps": [
+      {
+        "title": "Start with a work item",
+        "body": "Record the failure, reproduction steps and a testable acceptance criterion in Azure Boards. Connect the GitHub repository to the Boards project before relying on automatic links."
+      },
+      {
+        "title": "Link the change",
+        "body": "Create a short-lived branch. Put AB# followed by the work item ID in the commit message or pull request description. Use a transition keyword only if merging should change the item’s state."
+      },
+      {
+        "title": "Follow the evidence",
+        "body": "Check the linked pull request, the commit that entered the build, its regression test result and the artifact version. Confirm that production received that exact version in deployment history."
+      }
+    ],
+    "example": {
+      "title": "A GitHub pull request description",
+      "code": "Fixes AB#428\nRelated to AB#431\n\nReject a duplicate payment token.\nRegression test: submitting twice creates one charge.",
+      "explanation": "On merge into the default branch, the first reference requests a state transition for 428. The second just links 431. Each item that should change state needs its own transition keyword."
+    },
+    "trap": "An AB# mention in a pull request title or comment does not create the Azure Boards link. Put it in the description.",
+    "recall": [
+      {
+        "prompt": "Which prefix links a GitHub change to an Azure Boards work item?",
+        "answer": "Use AB# followed by the numeric ID.",
+        "keywords": [
+          "ab#",
+          "ab hash",
+          "ab pound",
+          "ab number",
+          "a b hash",
+          "a b pound",
+          "a b number",
+          "ab sharp",
+          "a b sharp",
+          "ab hashtag",
+          "a b hashtag"
+        ]
+      },
+      {
+        "prompt": "Where in a GitHub pull request should you put the work item reference?",
+        "answer": "Put it in the pull request description.",
+        "keywords": [
+          "description",
+          "body"
+        ]
+      },
+      {
+        "prompt": "Which branch must receive the merge for the automatic work item transition?",
+        "answer": "The repository’s default branch must receive it.",
+        "keywords": [
+          "default branch",
+          "default"
+        ]
+      },
+      {
+        "prompt": "What history proves the tested artifact actually reached production?",
+        "answer": "Check the production deployment history for the same artifact version.",
+        "keywords": [
+          "deployment history",
+          "deployment record",
+          "deployment log",
+          "release history",
+          "release record",
+          "release log"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/devops/boards/github/link-to-from-github?view=azure-devops"
+  },
+  {
+    "theme": "1.2",
+    "title": "Find where delivery time goes",
+    "intro": "A team finishes work quickly once it starts, yet customers wait a week. Start by naming the two events that define each metric.",
+    "steps": [
+      {
+        "title": "Measure the wait",
+        "body": "In Azure Boards, lead time runs from work item creation to completion. Cycle time starts when work first becomes active. Their difference reveals time spent waiting to start."
+      },
+      {
+        "title": "Look for a growing queue",
+        "body": "Open a cumulative flow diagram. A widening band means more items are in that state. Check whether work is arriving faster than the next state can accept it."
+      },
+      {
+        "title": "Separate speed from reliability",
+        "body": "Deployment frequency counts releases to production per period. Change failure rate measures the fraction that need intervention. Time to restore service measures the outage interval after a failure."
+      }
+    ],
+    "example": {
+      "title": "One work item and one release window",
+      "code": "Created Mon 09:00 → Active Thu 09:00 → Done Fri 09:00\nLead time    96 hours\nCycle time   24 hours\nWaiting      72 hours\n\n2 failed changes / 40 production changes = 5%",
+      "explanation": "Three quarters of the lead time passed before work began. Adding a developer to the final day addresses only a small fraction of the delay."
+    },
+    "trap": "The Azure Boards lead time widget starts at work item creation. A question about lead time for software changes may instead specify commit to production. Check the endpoints.",
+    "recall": [
+      {
+        "prompt": "Which Azure Boards metric includes the wait before work starts?",
+        "answer": "Lead time includes the wait from creation until active work begins.",
+        "keywords": [
+          "lead time",
+          "leadtime",
+          "lead times"
+        ]
+      },
+      {
+        "prompt": "Which metric runs from first active work to final completion?",
+        "answer": "Cycle time measures that interval, including rework.",
+        "keywords": [
+          "cycle time",
+          "cycletime"
+        ]
+      },
+      {
+        "prompt": "Which diagram shows a review queue as a widening band?",
+        "answer": "A cumulative flow diagram shows the number of items in each state over time.",
+        "keywords": [
+          "cumulative flow",
+          "cfd",
+          "c f d"
+        ]
+      },
+      {
+        "prompt": "Which metric gives the share of production changes that require a fix or rollback?",
+        "answer": "Change failure rate is the share of deployments that require remediation.",
+        "keywords": [
+          "change failure rate",
+          "change fail rate",
+          "change failure percentage",
+          "change failure ratio"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/devops/report/dashboards/cycle-time-and-lead-time?view=azure-devops"
+  },
+  {
+    "theme": "1.3",
+    "title": "Turn merged changes into release notes",
+    "intro": "The release manager wants customer-facing fixes grouped by type and a link back to each change. The team already labels its GitHub pull requests.",
+    "steps": [
+      {
+        "title": "Start from the release boundary",
+        "body": "Choose a release tag and the previous tag to compare against. GitHub can generate notes using merged pull requests, contributors and a link to the full change history."
+      },
+      {
+        "title": "Use labels as categories",
+        "body": "Agree on pull request labels before merging. Put grouping and exclusion rules in .github/release.yml. Add a catch-all category so a missing label remains visible."
+      },
+      {
+        "title": "Route the right event",
+        "body": "For custom automation, subscribe a webhook to release events and check for the published action. For channel updates, use a Teams integration with subscriptions scoped to the repository."
+      }
+    ],
+    "example": {
+      "title": ".github/release.yml",
+      "code": "changelog:\n  categories:\n    - title: Fixes\n      labels:\n        - bug\n    - title: Other changes\n      labels:\n        - \"*\"",
+      "explanation": "The bug label places a merged pull request under Fixes. The wildcard catches the rest. Review the generated draft for internal details before publishing."
+    },
+    "trap": "A pull request template helps authors describe changes. It does not configure the categories in generated GitHub release notes.",
+    "recall": [
+      {
+        "prompt": "What metadata groups GitHub pull requests into release note categories?",
+        "answer": "Pull request labels drive the categories.",
+        "keywords": [
+          "label",
+          "labels"
+        ]
+      },
+      {
+        "prompt": "Which configuration file defines the categories for GitHub release notes?",
+        "answer": "Use .github/release.yml to define the categories.",
+        "keywords": [
+          "release yml",
+          "release yaml",
+          "release y m l",
+          "release dot yml",
+          "release dot yaml",
+          "release dot y m l"
+        ]
+      },
+      {
+        "prompt": "Which Git marker identifies the previous release for comparison?",
+        "answer": "Select the previous release tag.",
+        "keywords": [
+          "tag",
+          "tags"
+        ]
+      },
+      {
+        "prompt": "What sends a release event to a custom HTTP endpoint?",
+        "answer": "A webhook delivers the event payload.",
+        "keywords": [
+          "webhook",
+          "web hook"
+        ]
+      }
+    ],
+    "source": "https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes"
+  },
+  {
+    "theme": "2.1",
+    "title": "Protect the merge into main",
+    "intro": "A team needs two independent approvals and passing tests for every change. It also wants each merged feature to appear as one commit.",
+    "steps": [
+      {
+        "title": "Choose a branch lifetime",
+        "body": "For frequent delivery, merge small changes from short-lived branches. Hide unfinished functionality behind feature flags. Maintain release branches when older production versions still need independent fixes."
+      },
+      {
+        "title": "Enforce the checks on the target",
+        "body": "On main in Azure Repos, require two reviewers and exclude the author’s vote. Require automatic build validation and reset approvals after new changes if the latest code must be reviewed. Restrict policy bypass permissions."
+      },
+      {
+        "title": "Choose the history",
+        "body": "Limit merge types to squash for one commit per completed pull request. A merge commit preserves the branch structure. Rebasing can produce linear history with several individual commits."
+      }
+    ],
+    "example": {
+      "title": "Review a late change",
+      "code": "09:00  Commit A   2 approvals   Build passed\n09:15  Commit B   0 approvals   Build queued\n09:20  Commit B   0 approvals   Build passed",
+      "explanation": "With vote reset enabled, the 09:20 build satisfies only the build policy. Two fresh approvals are still needed before the pull request can complete."
+    },
+    "trap": "In Azure Repos Git, set build validation on the target branch for pull requests. A YAML push trigger alone can run after the change has already reached main.",
+    "recall": [
+      {
+        "prompt": "Which Azure Repos policy requires a passing pipeline before merge?",
+        "answer": "Require build validation on the target branch.",
+        "keywords": [
+          "build validation",
+          "build policy",
+          "build verification"
+        ]
+      },
+      {
+        "prompt": "Which merge type combines all commits from a pull request into one?",
+        "answer": "A squash merge produces one commit.",
+        "keywords": [
+          "squash"
+        ]
+      },
+      {
+        "prompt": "What policy behavior prevents old approvals surviving new pushes?",
+        "answer": "Reset reviewer votes or approvals when new changes are pushed.",
+        "keywords": [
+          "reset",
+          "dismiss stale",
+          "clear votes",
+          "clear approval",
+          "reapprove",
+          "re approve"
+        ]
+      },
+      {
+        "prompt": "What kind of branch lets you patch a supported older version independently?",
+        "answer": "A release branch can carry fixes for that supported version.",
+        "keywords": [
+          "release branch",
+          "maintenance branch",
+          "release branches",
+          "support branch"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies?view=azure-devops"
+  },
+  {
+    "theme": "2.2",
+    "title": "Recover the right piece of Git history",
+    "intro": "A file disappeared, a bad commit reached main and a developer lost a local branch. Each incident requires a different recovery operation.",
+    "steps": [
+      {
+        "title": "Restore a file",
+        "body": "Use git restore with a known good source revision and a path to recover one file. Inspect local changes first. Restoring a path replaces the working copy for that path."
+      },
+      {
+        "title": "Undo a published commit",
+        "body": "Use git revert on a clean branch to record an inverse commit. Submit it through review. A reset moves a branch pointer and can disrupt colleagues if you rewrite shared history."
+      },
+      {
+        "title": "Locate a lost commit",
+        "body": "On the machine that held the branch, inspect git reflog for recent reference movements. Once you recognize the commit, create a new branch at its ID before local cleanup removes it."
+      },
+      {
+        "title": "Keep large files manageable",
+        "body": "For large binary assets, Git LFS stores small pointer files in Git and the content in separate storage. Commit the tracking rules in .gitattributes. Existing history requires a separate migration."
+      }
+    ],
+    "example": {
+      "title": "Undo one ordinary commit on shared main",
+      "code": "git fetch origin\ngit switch -c undo-price-fix origin/main\ngit revert --no-edit a34c9de\ngit show --stat HEAD",
+      "explanation": "Replace a34c9de with the faulty commit ID. Review the inverse diff and run tests before opening the pull request. Later unrelated commits remain in history."
+    },
+    "trap": "Reverting a leaked credential leaves the earlier value in history. Revoke or rotate it promptly, then coordinate any history cleanup.",
+    "recall": [
+      {
+        "prompt": "Which Git command creates an inverse commit on shared history?",
+        "answer": "Git revert records a new commit that reverses a change.",
+        "keywords": [
+          "revert"
+        ]
+      },
+      {
+        "prompt": "Which local log can help you find a recently lost branch tip?",
+        "answer": "Use the reflog on the machine where the branch existed.",
+        "keywords": [
+          "reflog",
+          "ref log",
+          "reference log"
+        ]
+      },
+      {
+        "prompt": "Which Git extension replaces large binary files with pointers?",
+        "answer": "Git LFS stands for Large File Storage.",
+        "keywords": [
+          "git lfs",
+          "lfs",
+          "l f s",
+          "large file storage"
+        ]
+      },
+      {
+        "prompt": "What should you do first when a live credential appears in Git history?",
+        "answer": "Revoke or rotate the exposed credential immediately.",
+        "keywords": [
+          "revoke",
+          "rotate",
+          "invalidate",
+          "disable",
+          "revocation",
+          "rotation",
+          "revoking",
+          "rotating",
+          "reissue"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/devops/repos/git/undo?view=azure-devops"
+  },
+  {
+    "theme": "3.1",
+    "title": "Promote a tested package without rebuilding it",
+    "intro": "Developers need immediate access to new packages. Production builds should consume only versions that passed validation.",
+    "steps": [
+      {
+        "title": "Publish once",
+        "body": "Publish the version to the Azure Artifacts base feed. Its @Local view contains published versions and packages saved from upstream sources such as public registries."
+      },
+      {
+        "title": "Promote the exact version",
+        "body": "Let a Feed Publisher or Owner promote the tested version into @Release. Configure production consumers to use the release view and check their access to alternative package sources."
+      },
+      {
+        "title": "Communicate compatibility",
+        "body": "For a stable public API, bump the patch number for a compatible bug fix, the minor number for a compatible feature and the major number for a breaking change. Commit a lock file to make dependency resolution reproducible."
+      }
+    ],
+    "example": {
+      "title": "Shipping a library with a new optional method",
+      "code": "Current version    2.4.3\nPublish            2.5.0 → @Local\nTest               2.5.0\nPromote            2.5.0 → @Release\nProduction pins    2.5.0",
+      "explanation": "The method adds functionality without breaking existing callers. The version stays 2.5.0 throughout validation and promotion. A compatible fix discovered later can ship as 2.5.1."
+    },
+    "trap": "Azure Artifacts reserves a published version even after deletion. Promotion adds visibility through a view. You cannot overwrite that version or demote it.",
+    "recall": [
+      {
+        "prompt": "Which Azure Artifacts view contains everything published to the base feed?",
+        "answer": "The Local view also includes saved upstream packages.",
+        "keywords": [
+          "local"
+        ]
+      },
+      {
+        "prompt": "What action makes a tested version available in the Release view?",
+        "answer": "Promote that version to the Release view.",
+        "keywords": [
+          "promote",
+          "promotion",
+          "promoting"
+        ]
+      },
+      {
+        "prompt": "Which semantic version component changes for an incompatible public API change after version one?",
+        "answer": "Increment the major version.",
+        "keywords": [
+          "major"
+        ]
+      },
+      {
+        "prompt": "Which file records the resolved dependency versions for future installs?",
+        "answer": "A lock file records the dependency graph used by the package manager.",
+        "keywords": [
+          "lock file",
+          "lockfile",
+          "package lock",
+          "yarn lock"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/devops/artifacts/feeds/views?view=azure-devops"
+  },
+  {
+    "theme": "3.2",
+    "title": "Keep failed tests visible and block the merge",
+    "intro": "Tests fail in CI, but the Azure Pipelines Tests tab is empty. Follow the path from the test runner to the merge policy.",
+    "steps": [
+      {
+        "title": "Place the tests",
+        "body": "Run fast unit tests on every change. Add integration tests for real service boundaries. Use a representative environment for load tests and a short smoke test after deployment."
+      },
+      {
+        "title": "Publish the results",
+        "body": "Configure the runner to write a supported results file. Use PublishTestResults@2 with a matching file pattern and format. Let the publishing step run after a test failure so the team can inspect it."
+      },
+      {
+        "title": "Enforce the outcome",
+        "body": "Fail the job on test failures or missing reports. Require the validation build in the branch policy. For coverage, publish the separate coverage file and configure a threshold check if the team requires one."
+      }
+    ],
+    "example": {
+      "title": "Azure Pipelines step after a JUnit test runner",
+      "code": "- task: PublishTestResults@2\n  condition: succeededOrFailed()\n  inputs:\n    testResultsFormat: JUnit\n    testResultsFiles: '**/TEST-*.xml'\n    failTaskOnFailedTests: true\n    failTaskOnMissingResultsFile: true",
+      "explanation": "The runner creates XML. The task uploads it even if the previous step failed. A test failure recorded in the XML can fail the task even if the runner returned a successful exit code."
+    },
+    "trap": "Publishing a report alone does not enforce a merge gate. Confirm the pipeline fails on the unwanted result and make its status mandatory.",
+    "recall": [
+      {
+        "prompt": "What Azure Pipelines task puts existing JUnit XML in the Tests tab?",
+        "answer": "Use the Publish Test Results task, version two.",
+        "keywords": [
+          "publishtestresults",
+          "publish test results",
+          "publish test result"
+        ]
+      },
+      {
+        "prompt": "Which condition publishes results even after a test fails but skips a canceled run?",
+        "answer": "Use succeededOrFailed on the publishing step.",
+        "keywords": [
+          "succeededorfailed",
+          "succeeded or failed",
+          "success or failure",
+          "succeed or fail"
+        ]
+      },
+      {
+        "prompt": "Which test quickly checks critical paths just after deployment?",
+        "answer": "A smoke test checks that the basic service works.",
+        "keywords": [
+          "smoke"
+        ]
+      },
+      {
+        "prompt": "Which test measures behavior under a realistic volume of concurrent requests?",
+        "answer": "A load test measures behavior under expected traffic.",
+        "keywords": [
+          "load test",
+          "load testing",
+          "load"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/publish-test-results-v2?view=azure-pipelines"
+  },
+  {
+    "theme": "3.3",
+    "title": "Choose an agent that can reach the target",
+    "intro": "Unit tests need a clean Linux machine. Integration tests need a licensed tool and a private database with no public endpoint.",
+    "steps": [
+      {
+        "title": "Place each job separately",
+        "body": "Use a fresh Microsoft-hosted agent for ordinary builds. Put the integration job on an authorized pool with a route to the private network, working DNS and the required tool. A self-hosted agent is one option."
+      },
+      {
+        "title": "Match job requirements",
+        "body": "In Azure Pipelines, an agent advertises capabilities and a job declares demands. In GitHub Actions, target runners with runs-on labels and restrict repository access through runner groups."
+      },
+      {
+        "title": "Check capacity and trust",
+        "body": "A matching idle agent and a free parallel job slot are both needed in Azure DevOps Services. Keep untrusted pull request code away from privileged internal agents. Plan patching and cleanup for persistent machines."
+      }
+    ],
+    "example": {
+      "title": "Route one Azure Pipelines job",
+      "code": "- job: Integration\n  pool:\n    name: PrivateLinux\n    demands:\n      - Agent.OS -equals Linux\n      - LicensedTool\n  steps:\n    - script: ./run-integration-tests.sh",
+      "explanation": "The job requires a Linux agent in PrivateLinux with a capability named LicensedTool. The pool administrator must install the tool and configure its capability. Database connectivity still needs to be tested."
+    },
+    "trap": "A demand selects a suitable agent. It cannot install software, grant a license or create a private network route.",
+    "recall": [
+      {
+        "prompt": "What does an Azure Pipelines agent advertise about its installed tools?",
+        "answer": "Agent capabilities describe the installed tools and other properties.",
+        "keywords": [
+          "capabilities",
+          "capability"
+        ]
+      },
+      {
+        "prompt": "What does a self-hosted Azure Pipelines job declare to require a tool?",
+        "answer": "The job declares a demand that matches an agent capability.",
+        "keywords": [
+          "demand",
+          "demands"
+        ]
+      },
+      {
+        "prompt": "Idle agents match all demands, but the organization is already at its concurrency limit. What capacity is missing?",
+        "answer": "A parallel job slot must become available.",
+        "keywords": [
+          "parallel job",
+          "parallel jobs",
+          "parallelism",
+          "concurrency slot",
+          "concurrent job"
+        ]
+      },
+      {
+        "prompt": "Which GitHub Actions job key selects runner labels?",
+        "answer": "Use runs-on to select matching runners.",
+        "keywords": [
+          "runs on",
+          "runson"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/agents?view=azure-devops"
+  },
+  {
+    "theme": "3.4",
+    "title": "Make deployment wait for every check",
+    "intro": "A release must run only from main, after tests and a security scan both pass. The production owner must also approve the deployment.",
+    "steps": [
+      {
+        "title": "Draw the execution order",
+        "body": "Azure Pipelines stages normally run in sequence. Independent jobs within a stage can run in parallel. Use dependsOn to make another job wait for them, or put deployment in a later stage that depends on the validation stage. GitHub Actions uses needs for job dependencies."
+      },
+      {
+        "title": "Keep the success check",
+        "body": "A custom condition replaces the default. Combine succeeded() with the full source branch comparison so a failed scan cannot be ignored just because the run came from main."
+      },
+      {
+        "title": "Protect the resource",
+        "body": "Reference the production environment from a deployment job. Have its administrator configure the approval check on that environment. Keep the deployment in a later stage if approval should happen only after validation finishes."
+      },
+      {
+        "title": "Choose the evaluation time",
+        "body": "Use template expressions like ${{ parameters.region }} to shape the plan at compile time. Use runtime expressions like $[variables.region] to compute variables at runtime and macros like $(Build.BuildId) for task inputs."
+      }
+    ],
+    "example": {
+      "title": "Two stages with jobs defined in templates",
+      "code": "stages:\n- stage: Verify\n  jobs:\n    - template: jobs/tests.yml\n    - template: jobs/scan.yml\n- stage: Release\n  dependsOn: Verify\n  condition: |\n    and(succeeded(),\n        eq(variables['Build.SourceBranch'],\n           'refs/heads/main'))\n  jobs:\n    - template: jobs/deploy-prod.yml",
+      "explanation": "The Verify templates define independent jobs. Release waits for the entire stage. The last template must define a deployment job that targets the protected production environment."
+    },
+    "trap": "Azure Pipelines checks run before a stage consumes its protected resources. If validation and deployment share that stage, the approver might be prompted before the tests run.",
+    "recall": [
+      {
+        "prompt": "Which Azure Pipelines key names the prerequisite jobs or stages?",
+        "answer": "Use dependsOn to declare the dependencies.",
+        "keywords": [
+          "dependson",
+          "depends on"
+        ]
+      },
+      {
+        "prompt": "Which function preserves the normal success requirement in a custom condition?",
+        "answer": "Include succeeded in the condition.",
+        "keywords": [
+          "succeeded",
+          "succeed",
+          "succeeded function"
+        ]
+      },
+      {
+        "prompt": "Where should the production owner put an approval in Azure Pipelines so YAML authors cannot edit it?",
+        "answer": "Set the approval under Approvals and checks on the environment.",
+        "keywords": [
+          "environment",
+          "approvals and checks",
+          "resource settings"
+        ]
+      },
+      {
+        "prompt": "When does Azure Pipelines expand template parameters?",
+        "answer": "It expands them at compile time, before jobs begin.",
+        "keywords": [
+          "compile time",
+          "compilation",
+          "template expansion",
+          "before execution",
+          "before jobs",
+          "before the run"
+        ]
+      },
+      {
+        "prompt": "Which GitHub Actions key is equivalent to an Azure job dependency list?",
+        "answer": "Use needs to name the prerequisite jobs.",
+        "keywords": [
+          "needs"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/conditions?view=azure-devops"
+  },
+  {
+    "theme": "3.5",
+    "title": "Choose a rollout and a stopping rule",
+    "intro": "Checkout is changing just before a busy weekend. Pick the rollout by identifying who sees the new version first and how you can stop it.",
+    "steps": [
+      {
+        "title": "Limit exposure",
+        "body": "A canary sends a small share of production traffic to the new version. Release rings advance through defined groups such as staff, pilot customers and everyone else. An A/B test compares business outcomes between variants."
+      },
+      {
+        "title": "Choose the infrastructure",
+        "body": "Blue-green keeps two full environments ready for a traffic switch. Rolling updates replace instances in batches, so old and new versions must coexist during the rollout."
+      },
+      {
+        "title": "Agree on the decision",
+        "body": "Compare failures and latency against the stable version over a meaningful sample. Stop at a threshold agreed in advance. Keep the previous version usable and check whether it can still read the database."
+      }
+    ],
+    "example": {
+      "title": "Canary decision after the first traffic shift",
+      "code": "Stable     20 failures / 10,000 requests = 0.2%\nCanary     12 failures /  1,000 requests = 1.2%\nStop if    canary exceeds 0.5% after 1,000 requests\nDecision   route traffic back to stable",
+      "explanation": "The canary has fewer failures in absolute terms but a sixfold higher failure rate. The agreed sample size and stop threshold have both been reached."
+    },
+    "trap": "A traffic switch can restore the old application version. It cannot undo incompatible data changes made by the new version.",
+    "recall": [
+      {
+        "prompt": "Which rollout first exposes a small percentage of real traffic to a new build?",
+        "answer": "A canary rollout limits initial exposure.",
+        "keywords": [
+          "canary"
+        ]
+      },
+      {
+        "prompt": "Which deployment pattern keeps two complete environments for a traffic switch?",
+        "answer": "Blue-green deployment keeps both environments ready.",
+        "keywords": [
+          "blue green",
+          "bluegreen",
+          "blue and green"
+        ]
+      },
+      {
+        "prompt": "Which strategy replaces running instances in batches?",
+        "answer": "A rolling deployment updates one batch at a time.",
+        "keywords": [
+          "rolling"
+        ]
+      },
+      {
+        "prompt": "What kind of experiment compares conversion rates between two variants?",
+        "answer": "An A/B test compares outcomes across variants.",
+        "keywords": [
+          "a/b",
+          "a b test",
+          "ab test",
+          "a and b",
+          "split test",
+          "a versus b",
+          "a or b",
+          "ab testing"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments"
+  },
+  {
+    "theme": "3.6",
+    "title": "Release an application and its schema safely",
+    "intro": "Version two adds a delivery window to checkout. During a rolling deployment, both versions must continue writing orders to the same database.",
+    "steps": [
+      {
+        "title": "Expand the schema",
+        "body": "Add the new field as nullable or with a compatible default. Run the migration once in a dedicated job. Make the application deployment depend on its success."
+      },
+      {
+        "title": "Deploy a compatible version",
+        "body": "Use the same tested package or container image digest in each environment. Have the new code tolerate older rows and keep the old path available. Backfill missing values if the feature needs them."
+      },
+      {
+        "title": "Control exposure",
+        "body": "Use a feature flag in Azure App Configuration to target a pilot group. Have the application load and refresh flags. Monitor errors and disable the feature if needed."
+      },
+      {
+        "title": "Remove old behavior later",
+        "body": "Wait until older clients and rollback candidates no longer require the old schema. Only then enforce a new constraint or remove an old field in a separate migration."
+      }
+    ],
+    "example": {
+      "title": "A staged database change",
+      "code": "1. ALTER TABLE dbo.Orders\n     ADD DeliveryWindow nvarchar(40) NULL;\n\n2. Deploy v2 with ScheduleDelivery disabled.\n3. Enable ScheduleDelivery for pilot customers.\n4. Verify orders from v1 and v2 before expanding.",
+      "explanation": "The original app can still omit the new column when it uses an explicit insert column list. If the pilot fails, turn off the flag while diagnosing the new behavior."
+    },
+    "trap": "Disabling a flag stops the guarded behavior after configuration refresh. It cannot reverse a schema change or undo writes that already happened.",
+    "recall": [
+      {
+        "prompt": "Which database migration pattern adds compatible structures before removing obsolete ones?",
+        "answer": "Use the expand and contract pattern.",
+        "keywords": [
+          "expand and contract",
+          "expand contract",
+          "expand then contract",
+          "expand migrate contract",
+          "expand and contract strategy"
+        ]
+      },
+      {
+        "prompt": "Which Azure service can manage runtime feature flags for a pilot group?",
+        "answer": "Azure App Configuration manages feature flags and targeting.",
+        "keywords": [
+          "app configuration",
+          "app config",
+          "application configuration"
+        ]
+      },
+      {
+        "prompt": "Which immutable container image identifier should you promote between environments?",
+        "answer": "Use the image digest, typically a SHA-256 hash.",
+        "keywords": [
+          "digest",
+          "sha256",
+          "sha 256",
+          "image hash"
+        ]
+      },
+      {
+        "prompt": "What must the app do to pick up a feature flag change while it runs?",
+        "answer": "Refresh the flag configuration at runtime.",
+        "keywords": [
+          "refresh",
+          "reload",
+          "poll",
+          "re-fetch",
+          "fetch again"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-feature-management"
+  },
+  {
+    "theme": "3.7",
+    "title": "Preview infrastructure changes before deployment",
+    "intro": "Reviewers want to see what a pull request would change in Azure. The same template must also support a disposable test environment.",
+    "steps": [
+      {
+        "title": "Keep intent in source control",
+        "body": "Describe the desired resources in Bicep or ARM templates. Keep environment differences in parameter files and review changes through pull requests. Avoid committing secrets."
+      },
+      {
+        "title": "Check the right layer",
+        "body": "Lint and compile locally to catch authoring errors. Validate in the target Azure scope. Run what-if with the intended parameters to compare the proposed deployment with live resources."
+      },
+      {
+        "title": "Review and apply",
+        "body": "Investigate unexpected replacements, deletions and unresolved values. Approve an identified revision and parameter set, then deploy that revision. Recheck if the target or inputs have changed."
+      },
+      {
+        "title": "Handle guest configuration",
+        "body": "Use Azure Machine Configuration to audit or enforce operating system settings inside Azure VMs and Arc-enabled servers. Azure Policy can apply those assignments across a scope."
+      }
+    ],
+    "example": {
+      "title": "Preview at resource group scope in Bash",
+      "code": "az deployment group what-if \\\n  --resource-group rg-shop-test \\\n  --template-file main.bicep \\\n  --parameters @test.parameters.json",
+      "explanation": "This compares main.bicep with the target group using the test values. It does not create resources. The identity still needs deployment permissions for the operation."
+    },
+    "trap": "Incremental mode leaves unrelated resources in place, but omitted properties of a resource you redeploy can return to defaults. Describe the desired state of that resource fully.",
+    "recall": [
+      {
+        "prompt": "Which ARM operation predicts deployment changes against live resources?",
+        "answer": "Use what-if at the intended deployment scope.",
+        "keywords": [
+          "what-if",
+          "whatif"
+        ]
+      },
+      {
+        "prompt": "What is the default ARM deployment mode that leaves unrelated resources in place?",
+        "answer": "Incremental mode leaves resources outside the template in place.",
+        "keywords": [
+          "incremental"
+        ]
+      },
+      {
+        "prompt": "Which Azure feature audits configuration inside a virtual machine through Azure Policy?",
+        "answer": "Azure Machine Configuration can audit settings inside the guest operating system.",
+        "keywords": [
+          "machine configuration",
+          "guest configuration",
+          "machine config",
+          "guest config"
+        ]
+      },
+      {
+        "prompt": "What property means reapplying the same desired state produces no further changes?",
+        "answer": "Idempotency means repeated application converges to the same state.",
+        "keywords": [
+          "idempotency",
+          "idempotence",
+          "idempotent"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-what-if"
+  },
+  {
+    "theme": "3.8",
+    "title": "Remove avoidable pipeline delays",
+    "intro": "A build waits four minutes for an agent, spends six minutes downloading packages and then runs a two-minute test suite. Each delay has a different remedy.",
+    "steps": [
+      {
+        "title": "Separate queue time from execution",
+        "body": "Check agent availability, demands and parallel job capacity for the queue. Inspect task timings for execution. Compare trends across similar builds to identify the largest repeatable cost."
+      },
+      {
+        "title": "Cache replaceable inputs",
+        "body": "Cache the package manager’s download directory. Include the operating system and a hash of the lock file in the cache key. Keep the installation step so a cold cache still works."
+      },
+      {
+        "title": "Publish required outputs",
+        "body": "Use a pipeline artifact for the tested ZIP that the deployment stage requires. Set run retention to cover the rollback window. Preserve important runs when normal cleanup would remove them."
+      },
+      {
+        "title": "Track reliability separately",
+        "body": "If the same test changes result on the same revision, flag it as potentially flaky. Capture logs and investigate shared state or timing issues instead of treating a successful rerun as a fix."
+      }
+    ],
+    "example": {
+      "title": "Cache npm downloads in Azure Pipelines",
+      "code": "variables:\n  npm_config_cache: $(Pipeline.Workspace)/.npm\n\nsteps:\n- task: Cache@2\n  inputs:\n    key: '\"npm\" | \"$(Agent.OS)\" | package-lock.json'\n    path: $(npm_config_cache)\n- script: npm ci",
+      "explanation": "The task hashes package-lock.json when computing the key. A lock file change produces a new key. The npm install still runs, but it can reuse downloaded packages."
+    },
+    "trap": "A cache miss must be survivable. If losing a file makes deployment impossible, publish and retain it as an artifact.",
+    "recall": [
+      {
+        "prompt": "How should a build share its required release ZIP with a later stage?",
+        "answer": "Publish a pipeline artifact for the next stage to download.",
+        "keywords": [
+          "artifact",
+          "artifacts",
+          "artefact",
+          "artefacts"
+        ]
+      },
+      {
+        "prompt": "What should speed up repeated downloads without becoming a required input?",
+        "answer": "Use a pipeline cache for replaceable downloads.",
+        "keywords": [
+          "cache",
+          "caching",
+          "cash"
+        ]
+      },
+      {
+        "prompt": "Which npm file should invalidate the cache key when resolved versions change?",
+        "answer": "Hash package-lock.json as part of the key.",
+        "keywords": [
+          "package-lock",
+          "packagelock",
+          "lock file",
+          "lockfile"
+        ]
+      },
+      {
+        "prompt": "What do you call a test that passes and fails on unchanged code?",
+        "answer": "A flaky test has inconsistent results under apparently identical conditions.",
+        "keywords": [
+          "flaky",
+          "flakey",
+          "intermittent",
+          "nondeterministic",
+          "non deterministic"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/devops/pipelines/release/caching?view=azure-devops"
+  },
+  {
+    "theme": "3.9",
+    "title": "Reference a resource that another team owns",
+    "intro": "Your app needs the endpoint of a shared storage account in another resource group. The infrastructure team owns its configuration.",
+    "steps": [
+      {
+        "title": "Describe the inputs",
+        "body": "Use parameters for values supplied per environment. Use a variable for a value calculated inside the file. The symbolic name you choose in Bicep is separate from the deployed Azure resource name."
+      },
+      {
+        "title": "Reference the right scope",
+        "body": "Declare the storage account with existing. Set its name and use resourceGroup(...) as its scope for a different group in the same subscription. Your deployment identity needs access to read its properties."
+      },
+      {
+        "title": "Let references determine order",
+        "body": "For resources being created together, a direct reference to another resource’s property creates an implicit dependency. Use explicit dependsOn only when the ordering requirement is otherwise invisible."
+      },
+      {
+        "title": "Expose a safe value",
+        "body": "Use outputs for a nonsecret endpoint or resource ID. A caller can read a module output through its symbolic name. Keep credentials out of ordinary outputs and deployment logs."
+      }
+    ],
+    "example": {
+      "title": "Read a shared blob endpoint",
+      "code": "param sharedGroup string\nparam accountName string\n\nresource shared 'Microsoft.Storage/storageAccounts@2025-06-01' existing = {\n  scope: resourceGroup(sharedGroup)\n  name: accountName\n}\n\noutput endpoint string = shared.properties.primaryEndpoints.blob",
+      "explanation": "The symbolic name is shared. The actual account name comes from accountName. The output reads a live property without redeploying or changing the storage account."
+    },
+    "trap": "With this declaration, an incorrect scope or missing account causes the property lookup to fail. The existing keyword never provisions a missing account.",
+    "recall": [
+      {
+        "prompt": "Which Bicep keyword references an Azure resource without deploying it?",
+        "answer": "Use existing in the resource declaration.",
+        "keywords": [
+          "existing"
+        ]
+      },
+      {
+        "prompt": "Which property points this resource declaration to a different resource group?",
+        "answer": "Set the scope property to the target resource group.",
+        "keywords": [
+          "scope"
+        ]
+      },
+      {
+        "prompt": "What kind of dependency comes from a direct property reference between two resources being deployed?",
+        "answer": "Bicep infers an implicit dependency.",
+        "keywords": [
+          "implicit",
+          "inferred",
+          "automatic"
+        ]
+      },
+      {
+        "prompt": "What Bicep declaration returns a value to the calling module or deployment?",
+        "answer": "Use an output declaration.",
+        "keywords": [
+          "output",
+          "outputs"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/existing-resource"
+  },
+  {
+    "theme": "4.1",
+    "title": "Give an application just enough access",
+    "intro": "A nightly worker needs to read invoice blobs. The compute instance is replaced weekly, but the access grant must survive.",
+    "steps": [
+      {
+        "title": "Choose the identity lifetime",
+        "body": "A system-assigned managed identity belongs to one resource and ends with it. A user-assigned managed identity exists independently. Attach it to the replacement worker without creating a new principal each week."
+      },
+      {
+        "title": "Scope the authorization",
+        "body": "Identify the data operation, select the least privileged role that provides it and choose the narrowest practical scope. Reading blob contents requires a data role such as Storage Blob Data Reader."
+      },
+      {
+        "title": "Separate deployment from execution",
+        "body": "Use a distinct identity to deploy the worker. Limit the Azure DevOps service connection to the pipelines that need it. Keep the application’s runtime permissions limited to reading invoices."
+      }
+    ],
+    "example": {
+      "title": "Review a proposed role assignment",
+      "code": "Principal   invoice-reader (user-assigned identity)\nRole        Storage Blob Data Reader\nScope       invoices container\nWorkload    current nightly worker",
+      "explanation": "The role stays with the independent identity. Reattach that identity to the new worker and verify the app selects it when requesting a token."
+    },
+    "trap": "A successful sign-in proves identity. A valid token can still lead to an authorization failure if the role lacks blob data permissions or is scoped to the wrong resource.",
+    "recall": [
+      {
+        "prompt": "Which managed identity type can survive replacement of its virtual machine?",
+        "answer": "A user-assigned managed identity has an independent lifetime.",
+        "keywords": [
+          "user assigned",
+          "userassigned"
+        ]
+      },
+      {
+        "prompt": "Which managed identity disappears when its owning resource is deleted?",
+        "answer": "A system-assigned identity shares its resource’s lifetime.",
+        "keywords": [
+          "system assigned",
+          "systemassigned"
+        ]
+      },
+      {
+        "prompt": "Which built-in role grants read-only access to blob contents?",
+        "answer": "Storage Blob Data Reader grants permission to read and list blob data.",
+        "keywords": [
+          "storage blob data reader",
+          "blob data reader"
+        ]
+      },
+      {
+        "prompt": "Which Azure DevOps resource holds a pipeline’s connection to Azure?",
+        "answer": "An Azure Resource Manager service connection represents that connection.",
+        "keywords": [
+          "service connection",
+          "service connections"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview"
+  },
+  {
+    "theme": "4.2",
+    "title": "Sign in to Azure without a stored client secret",
+    "intro": "A GitHub Actions deployment must reach Azure without keeping a long-lived Azure password in the repository or its settings.",
+    "steps": [
+      {
+        "title": "Establish trust",
+        "body": "Configure a federated identity credential in Microsoft Entra ID. Match GitHub’s issuer, audience and actual subject for the intended repository and deployment context. Protect the production environment with deployment rules."
+      },
+      {
+        "title": "Request a short-lived token",
+        "body": "Give the deployment job id-token write permission. The Azure Login action exchanges GitHub’s OpenID Connect token for Azure access. Grant the Azure identity only the roles needed at the target scope."
+      },
+      {
+        "title": "Protect remaining secrets",
+        "body": "Use Azure Key Vault for credentials an external service still requires. Use Secure Files in Azure Pipelines for restricted signing files. Limit access to the authorized job and avoid printing sensitive values."
+      }
+    ],
+    "example": {
+      "title": "GitHub Actions deployment job fragment",
+      "code": "environment: production\npermissions:\n  id-token: write\n  contents: read\nsteps:\n  - uses: azure/login@8c334a195cbb38e46038007b304988d888bf676a\n    with:\n      client-id: ${{ vars.DEPLOY_CLIENT_ID }}\n      tenant-id: ${{ vars.TENANT_ID }}\n      subscription-id: ${{ vars.SUBSCRIPTION_ID }}",
+      "explanation": "The three variables identify the Azure account context. The federated trust and short-lived token provide authentication. The Azure role assignment controls what the job can change."
+    },
+    "trap": "The id-token permission only lets a job request an identity token. It grants no Azure resource permissions. Log masking also cannot guarantee that transformed fragments of a secret stay hidden.",
+    "recall": [
+      {
+        "prompt": "Which protocol lets GitHub Actions authenticate to Azure using a short-lived identity token?",
+        "answer": "OpenID Connect, or OIDC, enables federated sign-in.",
+        "keywords": [
+          "openid connect",
+          "open id connect",
+          "oidc",
+          "o i d c",
+          "open i d connect",
+          "workload identity federation"
+        ]
+      },
+      {
+        "prompt": "What GitHub Actions permission allows a job to request that identity token?",
+        "answer": "Grant id-token write on the deployment job.",
+        "keywords": [
+          "id-token: write",
+          "id token right",
+          "i d token write",
+          "id token colon write",
+          "i d token colon write",
+          "id token permission write"
+        ]
+      },
+      {
+        "prompt": "Which Azure service stores secrets, keys and certificates centrally?",
+        "answer": "Azure Key Vault manages these sensitive values.",
+        "keywords": [
+          "key vault",
+          "keyvault"
+        ]
+      },
+      {
+        "prompt": "Which Azure Pipelines library feature protects a signing file?",
+        "answer": "Secure Files can restrict access to authorized pipelines.",
+        "keywords": [
+          "secure files",
+          "secure file",
+          "securefiles"
+        ]
+      }
+    ],
+    "source": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure"
+  },
+  {
+    "theme": "4.3",
+    "title": "Put the right security check at each stage",
+    "intro": "One pull request contains a new library, a code change and an accidentally pasted token. Each issue needs a different control.",
+    "steps": [
+      {
+        "title": "Protect the push",
+        "body": "Enable push protection to block supported secret patterns before they enter the repository. Secret scanning alerts can reveal credentials already present. Treat real exposures as incidents and revoke or rotate the credential."
+      },
+      {
+        "title": "Review source and dependency changes",
+        "body": "Use CodeQL code scanning to analyze application source. Run dependency review on pull requests to identify vulnerable package changes and check license restrictions. Require the relevant check before merging."
+      },
+      {
+        "title": "Watch existing dependencies",
+        "body": "Dependabot alerts identify known vulnerabilities in dependencies already in the graph. Security updates can propose a fix. Scheduled version updates also keep dependencies current when no advisory exists."
+      },
+      {
+        "title": "Inspect the built image",
+        "body": "Scan the container image for vulnerable components, including base operating system packages. Associate the scan with the image digest that will be deployed."
+      }
+    ],
+    "example": {
+      "title": "Match each finding to a control",
+      "code": "Token in outgoing commit                    → Push protection\nNew unsafe code path            → CodeQL\nNew dependency violates policy  → Dependency review\nNew advisory for existing package   → Dependabot alert\nOld OS library in base layer    → Container image scan",
+      "explanation": "The lock file may stay unchanged while a new advisory appears or a base image ages. Continue monitoring after the pull request has merged."
+    },
+    "trap": "An alert informs a team. To enforce a pull request gate, make a failing check required by the target branch policy or ruleset.",
+    "recall": [
+      {
+        "prompt": "Which GitHub control blocks a recognized secret during a push?",
+        "answer": "Push protection can block the push before the secret lands.",
+        "keywords": [
+          "push protection",
+          "push protect"
+        ]
+      },
+      {
+        "prompt": "Which GitHub analysis engine checks application source for vulnerable code paths?",
+        "answer": "CodeQL analyzes application source for security issues.",
+        "keywords": [
+          "codeql",
+          "code ql",
+          "code q l",
+          "code queue l",
+          "code quel"
+        ]
+      },
+      {
+        "prompt": "Which GitHub feature warns about newly disclosed vulnerabilities in existing dependencies?",
+        "answer": "Dependabot alerts identify affected dependencies.",
+        "keywords": [
+          "dependabot",
+          "depend a bot",
+          "depend bot"
+        ]
+      },
+      {
+        "prompt": "Which pull request check can flag a newly introduced vulnerable library before merge?",
+        "answer": "Dependency review checks the dependency changes in the pull request.",
+        "keywords": [
+          "dependency review",
+          "dependencies review"
+        ]
+      }
+    ],
+    "source": "https://docs.github.com/en/code-security/getting-started/github-security-features"
+  },
+  {
+    "theme": "5.1",
+    "title": "Route a useful alert to the on-call team",
+    "intro": "The team needs a page when checkout slows down and a way to investigate the affected requests. Design collection, detection and notification separately.",
+    "steps": [
+      {
+        "title": "Collect the right signal",
+        "body": "Instrument the application with Application Insights to capture requests and dependency calls. For platform resource logs, configure diagnostic settings and select a Log Analytics workspace as the destination."
+      },
+      {
+        "title": "Define the alert rule",
+        "body": "Use a metric alert for a numeric time series such as average server response time. Choose a log search alert for a KQL condition such as failed requests grouped by route. Set the scope, time window and evaluation frequency."
+      },
+      {
+        "title": "Connect the response",
+        "body": "Attach an action group to notify the on-call team or invoke automation. Reuse it across rules. Use an alert processing rule to suppress notifications during a planned maintenance window."
+      }
+    ],
+    "example": {
+      "title": "A latency alert for checkout",
+      "code": "Scope        Checkout Application Insights resource\nSignal       Average server response time\nCondition    Above 2 seconds over the last 5 minutes\nEvaluate     Every minute\nAction group Checkout on-call",
+      "explanation": "At each evaluation the rule checks a sliding five-minute average. A single slow request might leave the average below the threshold. Use request logs to investigate outliers."
+    },
+    "trap": "An action group handles notifications and automation. Defining it alone creates neither an alert condition nor the telemetry needed to evaluate one.",
+    "recall": [
+      {
+        "prompt": "Which Azure Monitor feature captures application requests and outgoing dependencies?",
+        "answer": "Application Insights collects request and dependency telemetry.",
+        "keywords": [
+          "application insights",
+          "app insights",
+          "appinsights"
+        ]
+      },
+      {
+        "prompt": "What routes Azure resource logs to a Log Analytics workspace?",
+        "answer": "Diagnostic settings select the resource log categories and destination.",
+        "keywords": [
+          "diagnostic setting",
+          "diagnostic settings",
+          "diagnostics settings"
+        ]
+      },
+      {
+        "prompt": "Which reusable Azure Monitor object holds notification recipients?",
+        "answer": "An action group defines notifications and automated actions.",
+        "keywords": [
+          "action group",
+          "action groups",
+          "actiongroup"
+        ]
+      },
+      {
+        "prompt": "What can suppress alert notifications on a maintenance schedule?",
+        "answer": "An alert processing rule can suppress actions on a schedule.",
+        "keywords": [
+          "alert processing rule",
+          "processing rule",
+          "alert processing"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-overview"
+  },
+  {
+    "theme": "5.2",
+    "title": "Find slow requests and trace a single failure",
+    "intro": "Users report intermittent delays while the overall average looks normal. Inspect the slower end of the distribution and follow an affected request across services.",
+    "steps": [
+      {
+        "title": "Start in the right schema",
+        "body": "In Log Analytics, query AppRequests and AppDependencies. In the Application Insights query context the corresponding tables are requests and dependencies. Column names and duration types differ too."
+      },
+      {
+        "title": "Filter and aggregate",
+        "body": "Use where to restrict the time range and operation. Use summarize to group records and bin to put timestamps into fixed intervals. The 95th percentile highlights slower requests that an average can hide."
+      },
+      {
+        "title": "Trace the cause",
+        "body": "Open a slow request in transaction details. Use OperationId to correlate telemetry across instrumented services and parent identifiers to reconstruct individual calls. Compare dependency latency with the total request time."
+      }
+    ],
+    "example": {
+      "title": "KQL in a Log Analytics workspace",
+      "code": "AppRequests\n| where TimeGenerated > ago(1h)\n| where Name == \"POST /checkout\"\n| summarize P95ms = percentile(DurationMs, 95),\n            Samples = count()\n    by bin(TimeGenerated, 5m)\n| order by TimeGenerated asc",
+      "explanation": "Each row represents a five-minute interval with data. P95ms estimates the duration below which 95% of the recorded requests fall. Samples counts stored rows. Low counts make the percentile less reliable."
+    },
+    "trap": "When sampling is enabled, one record can represent many requests. Use sum(ItemCount) to estimate total request volume. The example calculates the percentile over the stored rows.",
+    "recall": [
+      {
+        "prompt": "Which KQL operator filters rows before aggregation?",
+        "answer": "Use where to filter by a condition.",
+        "keywords": [
+          "where",
+          "wear"
+        ]
+      },
+      {
+        "prompt": "Which KQL operator groups rows and calculates aggregates?",
+        "answer": "Use summarize to compute aggregates for each group.",
+        "keywords": [
+          "summarize",
+          "summarise"
+        ]
+      },
+      {
+        "prompt": "Which KQL function groups timestamps into fixed intervals?",
+        "answer": "Use bin with a timespan such as five minutes.",
+        "keywords": [
+          "bin",
+          "binning",
+          "bin function"
+        ]
+      },
+      {
+        "prompt": "Which Log Analytics field ties request and dependency records to one operation?",
+        "answer": "OperationId links telemetry from the same distributed operation.",
+        "keywords": [
+          "operationid",
+          "operation id",
+          "operation i d",
+          "operation identifier"
+        ]
+      }
+    ],
+    "source": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete"
+  }
+]

@@ -1,0 +1,1853 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity &amp; Access Practice Lab</title>
+<style>
+:root{
+  --bg:#f6f8fc; --panel:#ffffff; --text:#15213a; --muted:#5d6678; --line:#e1e5ec;
+  --accent:#365df4; --accent-soft:#edf1ff; --ok:#127a3c; --ok-soft:#e5f5eb; --bad:#b42318; --bad-soft:#fdecea;
+  --warn:#a35200; --warn-soft:#fdf1e3;
+  --code-bg:#0f1720; --code-text:#d6dde8;
+  --k:#7cc4ff; --s:#f2b880; --c:#7d8a9c; --d:#d7a6ff; --n:#9fe3a8; --t:#6fd6c9;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+    --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+    --warn:#f0b450; --warn-soft:#2b2112;
+    --code-bg:#0a0d12;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+  --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+  --warn:#f0b450; --warn-soft:#2b2112;
+  --code-bg:#0a0d12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code,pre,textarea{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:18px;margin:0 8px 4px}
+aside .sub{color:var(--muted);font-size:13px;margin:0 8px 14px}
+.progress{height:6px;background:var(--line);border-radius:4px;margin:0 8px 6px;overflow:hidden}
+.progress>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+.ptext{font-size:12px;color:var(--muted);margin:0 8px 14px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--text);
+  padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button:hover{background:var(--accent-soft)}
+nav button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav .num{flex:0 0 24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+nav button.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+nav .cnt{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400}
+nav .group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+.sidefoot{margin:18px 8px 0;display:grid;gap:10px;justify-items:start}
+.sidefoot a{font-size:13px;color:var(--accent)}
+.theme{font-size:13px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;cursor:pointer}
+main{padding:32px 40px 80px;max-width:980px;width:100%}
+.tag{display:inline-block;font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:20px;margin-bottom:8px}
+h2{font-size:28px;margin:0 0 8px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:8px 0}
+.lead{color:var(--muted);font-size:17px}
+:not(pre)>code{background:var(--accent-soft);padding:1px 6px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+.codewrap{position:relative;margin:12px 0}
+pre{background:var(--code-bg);color:var(--code-text);padding:16px 18px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.55;margin:0}
+.file{font-size:12px;color:var(--muted);margin:12px 0 -6px;font-family:Consolas,monospace}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;background:#ffffff1a;color:#cfd8e3;border:0;border-radius:6px;padding:4px 9px;cursor:pointer}
+.copy:hover{background:#ffffff33}
+.tk{color:var(--k)} .ts{color:var(--s)} .tc{color:var(--c);font-style:italic} .td{color:var(--d)} .tn{color:var(--n)} .tt{color:var(--t)}
+.tdash{color:var(--c)}
+ul.tips,ol.tips{padding-left:20px} .tips li{margin:4px 0}
+table.ref{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+table.ref th,table.ref td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.ref th{background:var(--accent-soft);font-weight:600}
+.tablewrap{overflow-x:auto}
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15px}
+.note.exam{border-left-color:var(--warn);background:var(--warn-soft)}
+.exercise{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.exercise h3{margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exercise h3 .kind{font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 10px}
+.exercise h3 .badge{font-size:12px;background:var(--ok);color:#fff;border-radius:20px;padding:2px 10px;display:none}
+.exercise.solved h3 .badge{display:inline-block}
+.exercise.solved{border-color:var(--ok)}
+textarea{width:100%;min-height:220px;background:var(--code-bg);color:var(--code-text);border:1px solid var(--line);border-radius:10px;
+  padding:14px;font-size:14px;line-height:1.55;resize:vertical;tab-size:2;outline:none;white-space:pre;overflow:auto}
+textarea.short{min-height:120px;white-space:pre-wrap}
+textarea:focus{border-color:var(--accent)}
+.edhelp{font-size:12px;color:var(--muted);margin:4px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.small{padding:2px 9px;font-size:13px}
+.results{list-style:none;padding:0;margin:10px 0}
+.results li{padding:6px 12px;border-radius:7px;margin:4px 0;font-size:14px}
+.results li.pass{background:var(--ok-soft);color:var(--ok)}
+.results li.fail{background:var(--bad-soft);color:var(--bad)}
+.results li .sub{display:block;font-size:13px;margin:2px 0 0 18px;opacity:.9}
+.hint{display:none;background:var(--accent-soft);padding:10px 14px;border-radius:8px;font-size:15px;margin:8px 0}
+.why{display:none;border-left:3px solid var(--ok);background:var(--ok-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:15px}
+.solution{display:none;margin:10px 0}
+.solution .solhead{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+/* choice */
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin-top:5px;flex:0 0 auto}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* order */
+.order{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.order li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.order li .pos{flex:0 0 24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:600}
+.order li .txt{flex:1}
+.order li .mv{display:flex;gap:4px}
+.order li.right{border-color:var(--ok);background:var(--ok-soft)}
+.order li.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* match */
+.match{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.match td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+.match td:first-child{width:58%}
+.match select{width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px}
+.match tr.right td{background:var(--ok-soft)}
+.match tr.wrong td{background:var(--bad-soft)}
+/* fill */
+.fill{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0;line-height:2.3}
+.fill.mono{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre-wrap;line-height:2.2}
+.fill input{font:inherit;font-size:14px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);min-width:90px}
+.fill input.right{border-color:var(--ok);background:var(--ok-soft)}
+.fill input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* lines */
+.lines{background:var(--code-bg);border-radius:10px;padding:8px 0;margin:12px 0;overflow:auto}
+.lines .ln{display:flex;gap:12px;padding:2px 14px;cursor:pointer;color:var(--code-text);font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre;border-left:3px solid transparent}
+.lines .ln:hover{background:#ffffff12}
+.lines .ln .no{color:var(--c);user-select:none;min-width:20px;text-align:right}
+.lines .ln.sel{background:#f2b88026;border-left-color:var(--s)}
+.lines .ln.right{background:#4cc27a2e;border-left-color:var(--n)}
+.lines .ln.wrong{background:#ff7b7230;border-left-color:#ff7b72}
+.lines.prose .ln{font-family:inherit;white-space:normal}
+.navfoot{display:flex;justify-content:space-between;margin-top:30px}
+.menu{display:none}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;inset:0 30% 0 0;z-index:5;transform:translateX(-105%);transition:transform .2s;height:100vh}
+  aside.open{transform:none;box-shadow:0 0 40px #0006}
+  main{padding:16px 16px 60px}
+  .menu{display:inline-block;margin-bottom:12px}
+  h2{font-size:23px}
+  .match td{display:block;width:100% !important;border:0;padding:4px 6px}
+  .match tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}
+}
+
+.lab-links{display:flex;align-items:center;justify-content:space-between;margin:0 8px 12px}
+.lab-links a{color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}
+.lab-links a:hover{text-decoration:underline}
+h2{line-height:1.28;letter-spacing:-.025em}
+main{min-width:0;overflow-wrap:anywhere}
+main input,main select{max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:820px){
+  aside:not(.open){visibility:hidden}
+  aside{width:min(330px,90%);height:100dvh}
+  .lab-links .menu{margin:0}
+  nav button,.btn,.theme{min-height:40px}
+  .btn.small{min-height:32px}
+  input,select,textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="lab-links">
+      <a href="../#/labs" target="_top">← All labs</a>
+      <button class="btn menu" id="hideMenu">Close</button>
+    </div>
+    <h1>Identity &amp; Access Lab</h1>
+    <p class="sub">AZ-400 · 4.1 Authentication &amp; authorization</p>
+    <div class="progress"><div id="bar"></div></div>
+    <p class="ptext" id="ptext"></p>
+    <nav id="nav"></nav>
+    <div class="sidefoot">
+      <button class="theme" id="themeBtn">Toggle theme</button>
+      <button class="theme" id="resetAllBtn">Reset progress</button>
+      <a href="../#/labs/azure-pipelines" target="_top">Open the Azure Pipelines Practice Lab</a>
+      <a href="../#/labs/bicep" target="_top">Open the Bicep Practice Lab</a>
+    </div>
+  </aside>
+  <main>
+    <button class="btn menu" id="menuBtn" aria-controls="side" aria-expanded="false">☰ Modules</button>
+    <div id="content"></div>
+  </main>
+</div>
+
+<script>
+/* ===================================================================
+   MODULE DATA
+   Exercise types (all share: id, title, q, hint, why):
+     mc     options[], answer: index
+     multi  options[], answer: [indexes]           (select all that apply)
+     order  items[] in the CORRECT order (shown shuffled)
+     match  rows: [[left html, correct choice]], choices[]
+     fill   tpl with [[0]], [[1]]… blanks, blanks: [[accepted…]]  (first = shown in solution)
+     lines  code: [lines], answer: [line indexes]  (click the faulty lines)
+     text   lang: "yaml" | "text", starter, checks: [{l, t: api => bool}], solution
+            yaml → api is the YAML query api (h, item, count, first, src)
+            text → api is { src, lines }
+   =================================================================== */
+const MODULES = [
+/* ================================================================ 1 */
+{
+  group:"Identities for automation",
+  title:"Service principals & managed identities",
+  tag:"app registration · system-assigned · user-assigned · RBAC",
+  intro:`Automation needs an identity in <b>Microsoft Entra ID</b> that Azure RBAC can grant roles to. You have two kinds: a <b>service principal</b> created from an <b>app registration</b>, and a <b>managed identity</b>, a special kind of service principal whose credentials Azure manages for you. The exam asks you to choose between them.`,
+  sections:[
+    {h:"The options side by side", after:`<div class="tablewrap"><table class="ref">
+<tr><th></th><th>Service principal (app registration)</th><th>System-assigned managed identity</th><th>User-assigned managed identity</th></tr>
+<tr><td><b>Created as</b></td><td>App registration + its service principal in the tenant</td><td>Turned on for one Azure resource</td><td>A standalone Azure resource (<code>Microsoft.ManagedIdentity/userAssignedIdentities</code>)</td></tr>
+<tr><td><b>Lifecycle</b></td><td>Independent, you delete it</td><td>Tied to the resource: deleted with it</td><td>Independent, survives the resources that use it</td></tr>
+<tr><td><b>Sharing</b></td><td>Any workload that has its credential</td><td>Only that one resource</td><td>Can be attached to many resources; a resource can have several</td></tr>
+<tr><td><b>Credentials</b></td><td>Client secret, certificate, or <b>federated credential</b></td><td>Managed by Azure, nothing to rotate</td><td>Managed by Azure; can also have <b>federated credentials</b></td></tr>
+<tr><td><b>Typical use</b></td><td>Workloads outside Azure, multi-tenant apps</td><td>One app that needs access to other Azure services</td><td>Shared identity, roles assigned before the resources exist, self-hosted agents</td></tr>
+</table></div>`},
+    {h:"How a managed identity is used", lang:"sh", code:`az webapp identity assign --name app-shop --resource-group rg-shop     # system-assigned
+az identity create --name id-deploy --resource-group rg-shop           # user-assigned
+az role assignment create --assignee <principal-id> \\
+   --role "Key Vault Secrets User" --scope <key-vault-resource-id>     # grant access (RBAC)`,
+     p:`Code running <b>on</b> the Azure resource asks the platform for a token (for example through <code>DefaultAzureCredential</code> in the Azure SDKs). There is no secret in config, and nothing outside that resource can use the identity directly.`},
+    {h:"Least privilege", p:`Whichever identity you choose, give it the <b>narrowest role at the narrowest scope</b>: a data-plane role like <i>Key Vault Secrets User</i> rather than <i>Contributor</i>, scoped to a resource group or resource rather than the subscription. Use <i>Owner</i> or <i>User Access Administrator</i> only when the automation really must create role assignments.`}
+  ],
+  tip:`"Must not manage any credentials" + "runs on an Azure resource" = <b>managed identity</b>. "Identity deleted with the resource" = <b>system-assigned</b>. "Shared by several resources" or "must exist before the resource / survive redeployments" = <b>user-assigned</b>. Runs <b>outside</b> Azure (GitHub-hosted runner, another cloud, a partner's SaaS) = <b>service principal</b> (ideally with a federated credential, see the next module).`,
+  exercises:[
+    {id:"sp1", type:"match", title:"Pick the identity",
+     q:`Match each requirement to the best identity type.`,
+     choices:["Service principal (app registration)","System-assigned managed identity","User-assigned managed identity"],
+     rows:[
+       ["One Azure Function app must read Key Vault secrets; the identity should disappear when the app is deleted","System-assigned managed identity"],
+       ["Ten container apps must share one identity whose role assignments are created before the apps are deployed","User-assigned managed identity"],
+       ["A multi-tenant SaaS product from another company needs access to resources in your tenant","Service principal (app registration)"],
+       ["An app is deleted and recreated on every blue/green release, but its identity must keep its role assignments","User-assigned managed identity"],
+       ["A build server running in another cloud provider must deploy to Azure","Service principal (app registration)"]
+     ],
+     hint:`Managed identities only work for workloads that run on Azure. Then ask: is the identity tied to one resource, or does it need its own lifecycle?`,
+     why:`System-assigned identities live and die with one resource. User-assigned identities are standalone resources, so they can be shared, pre-created and kept across redeployments. Workloads outside Azure (another cloud, a partner's multi-tenant app) need an app registration / service principal.`},
+    {id:"sp2", type:"multi", title:"Managed identity facts",
+     q:`Which statements are true? <i>Select all that apply.</i>`,
+     options:[
+       "A system-assigned managed identity is deleted automatically when its Azure resource is deleted",
+       "A user-assigned managed identity is a standalone Azure resource that can be attached to several resources",
+       "A resource can have one system-assigned identity and, at the same time, several user-assigned identities",
+       "You must rotate a managed identity's client secret regularly",
+       "A managed identity is a special type of service principal in Microsoft Entra ID",
+       "Code on a developer's laptop can request tokens for a VM's system-assigned identity"
+     ], answer:[0,1,2,4],
+     hint:`Two statements contradict the whole point of managed identities: no credentials to handle, and usable only from the Azure resource.`,
+     why:`Managed identities are service principals whose credentials Azure manages, so there's no secret to rotate, and only code running on the resource can get tokens for it. A resource has at most one system-assigned identity but can have several user-assigned ones.`},
+    {id:"sp3", type:"mc", title:"Deploying from a GitHub-hosted runner",
+     q:`A GitHub Actions workflow on a <b>GitHub-hosted runner</b> deploys to Azure. Security requires that <b>no long-lived secret</b> is stored in GitHub. Which identity setup works?`,
+     options:[
+       "The system-assigned managed identity of the target web app",
+       "An app registration (or a user-assigned managed identity) with a federated credential that trusts the repository",
+       "A service principal with a client secret stored as a repository secret",
+       "A personal access token of the deployment engineer"
+     ], answer:1,
+     hint:`A GitHub-hosted runner isn't your Azure resource, so it can't use a managed identity's local token endpoint. What lets it prove who it is without a secret?`,
+     why:`The runner is outside Azure, so it can't use a resource's managed identity directly. A <b>federated credential</b> on an app registration or on a user-assigned managed identity lets Entra ID accept the workflow's OIDC token instead of a secret. A client secret works but is exactly the long-lived secret you were told to avoid, and a PAT is a GitHub credential, not an Azure one.`},
+    {id:"sp4", type:"fill", title:"Azure CLI: identities and roles", mono:true,
+     q:`Complete the commands.`,
+     tpl:`az webapp identity [[0]] --name app-shop --resource-group rg-shop        # turn on system-assigned
+az [[1]] create --name id-deploy --resource-group rg-shop                # create a user-assigned identity
+az role [[2]] create --assignee &lt;principal-id&gt; --role "Key Vault Secrets User" --scope &lt;vault-id&gt;`,
+     blanks:[["assign"],["identity"],["assignment"]],
+     hint:`Enabling an identity on a resource is an "assign" verb. User-assigned identities have their own command group. RBAC grants are role <i>assignments</i>.`,
+     why:`<code>az webapp identity assign</code> (and <code>az vm identity assign</code>, etc.) turns on the system-assigned identity. <code>az identity create</code> creates a user-assigned identity. <code>az role assignment create</code> grants it an RBAC role at a scope.`},
+    {id:"sp5", type:"mc", title:"Least privilege for a deployment identity",
+     q:`A pipeline identity deploys App Service and Storage resources into the resource group <code>rg-web</code> only. It never creates role assignments. Which role assignment follows least privilege?`,
+     options:[
+       "Owner on the subscription",
+       "Contributor on the subscription",
+       "Contributor on the resource group rg-web",
+       "User Access Administrator on the resource group rg-web"
+     ], answer:2,
+     hint:`Smallest scope that still covers the work, and no role-assignment rights it doesn't need.`,
+     why:`Contributor can create and manage resources but can't grant access, and scoping it to <code>rg-web</code> keeps the blast radius to that group. Owner and User Access Administrator can create role assignments, which the pipeline doesn't need, and subscription scope is wider than required.`}
+  ]
+},
+/* ================================================================ 2 */
+{
+  group:"Identities for automation",
+  title:"Workload identity federation (OIDC)",
+  tag:"federated credentials · azure/login · id-token: write · service connections",
+  intro:`<b>Workload identity federation</b> replaces secrets with trust. The CI system (GitHub Actions or Azure Pipelines) issues a short-lived <b>OIDC token</b> describing the workflow run. Microsoft Entra ID checks it against a <b>federated identity credential</b> on an app registration or <b>user-assigned</b> managed identity and, if issuer, subject and audience match, returns an Azure access token. Nothing long-lived is stored anywhere.`,
+  sections:[
+    {h:"The token exchange", lang:"text", code:`GitHub Actions job  (permissions: id-token: write)
+  │ 1 request OIDC token from GitHub's provider
+  ▼
+OIDC token   iss = https://token.actions.githubusercontent.com
+             sub = repo:contoso/shop:environment:production
+             aud = api://AzureADTokenExchange
+  │ 2 azure/login sends it to Microsoft Entra ID
+  ▼
+Entra ID: is there a federated credential with this issuer + subject + audience?
+  │ 3 yes → short-lived access token for the app / managed identity
+  ▼
+az / Azure PowerShell / deploy actions run with the identity's RBAC roles`},
+    {h:"GitHub Actions: subject claims", p:`The <b>subject</b> in a standard federated credential must match the token exactly (no wildcards). It depends on how the job runs:`,
+     lang:"text", code:`Job uses an environment         repo:contoso/shop:environment:production
+Push to a branch                repo:contoso/shop:ref:refs/heads/main
+Push of a tag                   repo:contoso/shop:ref:refs/tags/v2.0.0
+pull_request event              repo:contoso/shop:pull_request`,
+     after:`<p>If the job references an <code>environment</code>, the subject is the environment form, even when the run was triggered by a push to <code>main</code>. Audience is <code>api://AzureADTokenExchange</code> (the default for <code>azure/login</code> in the public cloud).</p>`},
+    {h:"GitHub Actions: the workflow", file:".github/workflows/deploy.yml", code:`permissions:
+  id-token: write      # allow the job to request an OIDC token
+  contents: read       # still needed for actions/checkout
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: \${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: \${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: \${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - run: az group list -o table`,
+     after:`<p>The three IDs are not secrets in the cryptographic sense, but Microsoft's guidance is to store them as GitHub secrets (environment secrets for protected environments). There is <b>no</b> <code>creds</code> JSON and no client secret.</p>`},
+    {h:"Azure Pipelines: WIF service connections", p:`An <b>Azure Resource Manager</b> service connection can use workload identity federation instead of a secret.`,
+     lang:"text", code:`Automatic   Azure DevOps creates the app registration, its federated credential
+            and a role assignment at the scope you pick (subscription / resource group)
+Manual      you create the federated credential yourself on an app registration
+            or a user-assigned managed identity, pasting the Issuer and Subject
+            identifier that Azure DevOps shows you
+Convert     existing secret-based ARM connections can be converted to WIF`,
+     after:`<p>Azure DevOps is moving WIF connections in the public cloud from its own issuer to the Microsoft Entra issuer; new connections use the Entra issuer by default, and the UI flags older ones with an <b>Update</b> action. Either way, you copy the values Azure DevOps shows rather than typing them by hand.</p>`}
+  ],
+  tip:`"No secrets", "no credential rotation", "secretless" → <b>workload identity federation / OIDC</b>. In GitHub Actions, OIDC needs <code>permissions: id-token: write</code> plus <code>azure/login</code> with <code>client-id</code>, <code>tenant-id</code> and <code>subscription-id</code>. Login fails with a subject mismatch? Compare the federated credential's subject with how the job runs (environment vs branch vs pull request).`,
+  exercises:[
+    {id:"wif1", type:"order", title:"Set up OIDC from GitHub to Azure",
+     q:`Put the setup steps in order.`,
+     items:[
+       "Create an app registration (or a user-assigned managed identity)",
+       "Add a federated credential for the repository with the right subject, e.g. environment:production",
+       "Assign the identity an Azure RBAC role at the narrowest scope that works",
+       "Store the client, tenant and subscription IDs as GitHub secrets",
+       "Add permissions: id-token: write and an azure/login step to the workflow"
+     ],
+     hint:`Identity first, then trust, then authorization in Azure, then the GitHub side.`,
+     why:`The identity must exist before it can hold a federated credential. The federated credential establishes trust (who may sign in), the role assignment decides what it may do, and only then does the workflow need the IDs, the <code>id-token: write</code> permission and <code>azure/login</code>.`},
+    {id:"wif2", type:"fill", title:"Write the subject claims", mono:true,
+     q:`Repository <code>contoso/shop</code>. Fill in the rest of each federated credential subject.`,
+     tpl:`Push to the main branch            repo:contoso/shop:[[0]]
+Job that uses environment production  repo:contoso/shop:[[1]]
+Workflow triggered by pull_request    repo:contoso/shop:[[2]]
+Push of the tag v2.0.0                repo:contoso/shop:[[3]]`,
+     blanks:[["ref:refs/heads/main"],["environment:production"],["pull_request"],["ref:refs/tags/v2.0.0"]],
+     hint:`Branches and tags use the full Git ref after <code>ref:</code>. Environments use <code>environment:</code>. Pull requests have a fixed suffix.`,
+     why:`GitHub builds the <code>sub</code> claim as <code>repo:OWNER/REPO:</code> plus the context: <code>ref:refs/heads/BRANCH</code>, <code>ref:refs/tags/TAG</code>, <code>environment:NAME</code> or <code>pull_request</code>. A standard federated credential must match it exactly.`},
+    {id:"wif3", type:"text", lang:"yaml", title:"Write the OIDC deploy workflow",
+     q:`Write <code>.github/workflows/deploy.yml</code>:
+      <ul class="tips">
+        <li>runs on a <b>push to main</b></li>
+        <li>one job <code>deploy</code> on <code>ubuntu-latest</code> using the environment <code>production</code></li>
+        <li>the token may request an OIDC token and read repository contents, nothing else</li>
+        <li>steps: <code>actions/checkout</code>, then <code>azure/login</code> using the secrets <code>AZURE_CLIENT_ID</code>, <code>AZURE_TENANT_ID</code>, <code>AZURE_SUBSCRIPTION_ID</code></li>
+        <li>no client secret and no <code>creds</code> JSON</li>
+      </ul>`,
+     starter:`name: deploy
+`,
+     checks:[
+       {l:"Triggered by push to main", t:a => a.h("on.push.branches[]","main") || a.h("on.push.branches","main")},
+       {l:"Job deploy runs on ubuntu-latest", t:a => a.h("jobs.deploy.runs-on","ubuntu-latest")},
+       {l:"Job uses the production environment", t:a => a.h("jobs.deploy.environment",/^production$/i) || a.h("jobs.deploy.environment.name",/^production$/i)},
+       {l:"permissions: id-token: write", t:a => a.h("**permissions.id-token","write")},
+       {l:"permissions: contents: read", t:a => a.h("**permissions.contents","read")},
+       {l:"No other permissions (and no write-all / read-all)", t:a => !a.h(/^(jobs\.[^.]+\.)?permissions\.(?!id-token$|contents$)[^.]+$/) && !a.h(/^(jobs\.[^.]+\.)?permissions$/, /^(read|write)-all$/)},
+       {l:"Checks out the code with actions/checkout", t:a => a.item("jobs.deploy.steps",{uses:/^actions\/checkout@/i})},
+       {l:"azure/login with client-id, tenant-id and subscription-id from secrets", t:a => a.item("jobs.deploy.steps",{uses:/^azure\/login@v\d+/i,"with.client-id":/secrets\.AZURE_CLIENT_ID/,"with.tenant-id":/secrets\.AZURE_TENANT_ID/,"with.subscription-id":/secrets\.AZURE_SUBSCRIPTION_ID/})},
+       {l:"No creds JSON and no client secret", t:a => !a.h("**with.creds") && !/client[-_]?secret/i.test(a.src)}
+     ],
+     hint:`<code>permissions</code> can sit at the top level or under the job. Steps are a list; <code>with:</code> lines up with <code>uses:</code>. Secrets are referenced as <code>\${{ secrets.NAME }}</code>.`,
+     solution:`name: deploy
+on:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: \${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: \${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: \${{ secrets.AZURE_SUBSCRIPTION_ID }}`,
+     why:`<code>id-token: write</code> lets the job request the OIDC token; <code>contents: read</code> keeps checkout working, because setting any permission sets every unlisted one to <code>none</code>. <code>azure/login</code> with the three IDs (and no <code>creds</code>) switches to OIDC. Because the job uses <code>environment: production</code>, the federated credential's subject must be <code>repo:OWNER/REPO:environment:production</code>.`},
+    {id:"wif4", type:"lines", title:"Spot the errors in the OIDC workflow",
+     q:`This workflow is meant to sign in to Azure with OIDC and no secret. Click the <b>two</b> faulty lines.`,
+     code:[
+       "on:",
+       "  push:",
+       "    branches: [main]",
+       "permissions:",
+       "  id-token: read",
+       "  contents: read",
+       "jobs:",
+       "  deploy:",
+       "    runs-on: ubuntu-latest",
+       "    steps:",
+       "      - uses: actions/checkout@v4",
+       "      - uses: azure/login@v2",
+       "        with:",
+       "          client-id: ${{ secrets.AZURE_CLIENT_ID }}",
+       "          client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}",
+       "          tenant-id: ${{ secrets.AZURE_TENANT_ID }}",
+       "          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+     ], answer:[4,14],
+     hint:`One permission only accepts <code>write</code> or <code>none</code>. And what does "no secret" rule out?`,
+     why:`<code>id-token</code> only accepts <code>write</code> or <code>none</code>; requesting an OIDC token needs <code>id-token: write</code>. <code>azure/login</code> has no <code>client-secret</code> input, and adding a secret defeats the purpose: with only <code>client-id</code>, <code>tenant-id</code> and <code>subscription-id</code> it uses OIDC.`},
+    {id:"wif5", type:"mc", title:"Why does login fail?",
+     q:`A federated credential has subject <code>repo:contoso/shop:ref:refs/heads/main</code>. The workflow runs on a push to <code>main</code>, and the job now has <code>environment: production</code>. <code>azure/login</code> fails with an error that no matching federated identity record was found. What's the fix?`,
+     options:[
+       "Add id-token: read to the job",
+       "Add a federated credential with subject repo:contoso/shop:environment:production",
+       "Change the audience to https://token.actions.githubusercontent.com",
+       "Use a wildcard subject repo:contoso/shop:*"
+     ], answer:1,
+     hint:`Once a job references an environment, which form does the subject claim take?`,
+     why:`When a job uses an environment, the token's subject becomes <code>repo:contoso/shop:environment:production</code>, which doesn't match the branch-based credential. Add (or switch to) an environment-based federated credential. The audience stays <code>api://AzureADTokenExchange</code>; the GitHub URL is the <i>issuer</i>. Standard federated credentials don't accept wildcards.`},
+    {id:"wif6", type:"multi", title:"Federation in Azure Pipelines and Entra ID",
+     q:`Which statements are true? <i>Select all that apply.</i>`,
+     options:[
+       "A WIF service connection stores no secret, so there is nothing to expire or rotate",
+       "With the automatic option, Azure DevOps creates the app registration, the federated credential and a role assignment",
+       "With the manual option, you add a federated credential using the Issuer and Subject identifier that Azure DevOps displays",
+       "Federated credentials can be added to app registrations and to user-assigned managed identities",
+       "Federated credentials can be added to system-assigned managed identities",
+       "Existing secret-based ARM service connections must be deleted and recreated to use WIF"
+     ], answer:[0,1,2,3],
+     hint:`Two options are wrong: one about which managed identity type supports federation, one about migrating existing connections.`,
+     why:`WIF connections hold no secret. The automatic option creates everything for you; the manual option lets you use your own app registration or user-assigned managed identity. Only <b>user-assigned</b> managed identities support federated credentials, and existing secret-based connections can be <b>converted</b> in place.`}
+  ]
+},
+/* ================================================================ 3 */
+{
+  group:"GitHub",
+  title:"GITHUB_TOKEN",
+  tag:"automatic token · permissions key · default permissions · limits",
+  intro:`At the start of every job GitHub creates a <b><code>GITHUB_TOKEN</code></b>, an installation token for the GitHub Actions app, available as <code>\${{ secrets.GITHUB_TOKEN }}</code> or <code>\${{ github.token }}</code>. You don't create it, and it expires when the job finishes (or at its maximum lifetime, whichever comes first).`,
+  sections:[
+    {h:"What it can (not) do", lang:"text", code:`Scope        only the repository that contains the workflow
+Lifetime     one job
+Recursion    events it causes do NOT start new workflow runs
+             (except workflow_dispatch and repository_dispatch)
+Forks        pull_request runs from forks get a read-only token and no secrets
+             (unless an admin enables "Send write tokens to workflows from pull requests")`},
+    {h:"Default permissions", p:`Under <b>Settings → Actions → General → Workflow permissions</b> (repository, organization or enterprise) choose <i>Read and write permissions</i> or the restricted <i>Read repository contents and packages permissions</i>. Restricted is the safer default; workflows then ask for more with the <code>permissions</code> key. The same page has <i>Allow GitHub Actions to create and approve pull requests</i>.`},
+    {h:"The permissions key", code:`permissions:            # workflow level: applies to every job
+  contents: read
+
+jobs:
+  comment:
+    permissions:        # job level: replaces the workflow-level block for this job
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr comment "$PR" --body "Thanks!"
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          PR: \${{ github.event.pull_request.html_url }}`,
+     after:`<p>Values are <code>read</code>, <code>write</code> or <code>none</code> (<code>id-token</code> only takes <code>write</code> or <code>none</code>). <b>As soon as you list any permission, every permission you don't list becomes <code>none</code>.</b> Shorthands: <code>permissions: read-all</code>, <code>permissions: write-all</code>, and <code>permissions: {}</code> to disable everything.</p>
+<div class="tablewrap"><table class="ref">
+<tr><th>Task</th><th>Permission</th></tr>
+<tr><td>Check out code / read files</td><td><code>contents: read</code></td></tr>
+<tr><td>Push commits, create releases</td><td><code>contents: write</code></td></tr>
+<tr><td>Comment on or label pull requests</td><td><code>pull-requests: write</code></td></tr>
+<tr><td>Create or edit issues</td><td><code>issues: write</code></td></tr>
+<tr><td>Publish to GitHub Packages / GHCR</td><td><code>packages: write</code></td></tr>
+<tr><td>Upload code scanning (SARIF) results</td><td><code>security-events: write</code></td></tr>
+<tr><td>Request an OIDC token</td><td><code>id-token: write</code></td></tr>
+<tr><td>Set commit statuses</td><td><code>statuses: write</code></td></tr>
+</table></div>`}
+  ],
+  tip:`"Least privilege for the workflow token" → set the default to <b>read</b> and grant per job with <code>permissions</code>. "A commit pushed by the workflow doesn't trigger CI" → that's by design for <code>GITHUB_TOKEN</code>; use a <b>GitHub App installation token</b> (or a PAT) if you need it. "Access another repository" → <code>GITHUB_TOKEN</code> can't; use a GitHub App.`,
+  exercises:[
+    {id:"gt1", type:"multi", title:"GITHUB_TOKEN facts",
+     q:`Which statements about <code>GITHUB_TOKEN</code> are true? <i>Select all that apply.</i>`,
+     options:[
+       "A new token is created for each job and expires when the job finishes (or at its maximum lifetime)",
+       "Its access is limited to the repository that contains the workflow",
+       "Once you list any permission under permissions, all unlisted permissions are set to none",
+       "Commits pushed with GITHUB_TOKEN trigger push workflows like any other push",
+       "You must create it as a repository secret before workflows can use it",
+       "It can clone other private repositories in the same organization if the organization allows it"
+     ], answer:[0,1,2],
+     hint:`It's automatic, per job, per repository, and deliberately doesn't start new runs.`,
+     why:`The token is created automatically per job and scoped to the workflow's own repository. Events it causes don't start new workflow runs (to prevent recursion), apart from <code>workflow_dispatch</code> and <code>repository_dispatch</code>. Other repositories need a GitHub App token or a PAT.`},
+    {id:"gt2", type:"text", lang:"yaml", title:"Least-privilege comment job",
+     q:`Write a workflow that comments on pull requests:
+      <ul class="tips">
+        <li>triggered by <code>pull_request</code></li>
+        <li>job <code>comment</code> on <code>ubuntu-latest</code> whose token can <b>read contents</b> and <b>write pull requests</b> and nothing else</li>
+        <li>a step that runs <code>gh pr comment</code> with the environment variable <code>GH_TOKEN</code> set to the workflow token</li>
+      </ul>`,
+     starter:`name: pr-comment
+`,
+     checks:[
+       {l:"Triggered by pull_request", t:a => a.h("on","pull_request") || a.h("on[]","pull_request") || a.h("on.pull_request")},
+       {l:"Job comment runs on ubuntu-latest", t:a => a.h("jobs.comment.runs-on","ubuntu-latest")},
+       {l:"contents: read", t:a => a.h("**permissions.contents","read")},
+       {l:"pull-requests: write", t:a => a.h("**permissions.pull-requests","write")},
+       {l:"No other permissions (and no write-all / read-all)", t:a => !a.h(/^(jobs\.[^.]+\.)?permissions\.(?!contents$|pull-requests$)[^.]+$/) && !a.h(/^(jobs\.[^.]+\.)?permissions$/, /^(read|write)-all$/)},
+       {l:"A step runs gh pr comment", t:a => a.item("jobs.comment.steps",{run:/gh\s+pr\s+comment/})},
+       {l:"GH_TOKEN is the workflow token", t:a => a.h("**env.GH_TOKEN",/\$\{\{\s*(secrets\.GITHUB_TOKEN|github\.token)\s*\}\}/)}
+     ],
+     hint:`Put <code>permissions</code> under the job (or the workflow). Use <code>\${{ secrets.GITHUB_TOKEN }}</code> or <code>\${{ github.token }}</code>.`,
+     solution:`name: pr-comment
+on: pull_request
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - run: gh pr comment "$PR" --body "Thanks for the contribution!"
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          PR: \${{ github.event.pull_request.html_url }}`,
+     why:`Listing exactly <code>contents: read</code> and <code>pull-requests: write</code> sets everything else to <code>none</code>. The GitHub CLI reads its token from <code>GH_TOKEN</code>. Note that for pull requests from forks the token is read-only anyway, so the comment would fail there unless the repo is configured otherwise.`},
+    {id:"gt3", type:"mc", title:"The commit that never triggered CI",
+     q:`A workflow formats code and pushes the result back to the pull request branch using <code>GITHUB_TOKEN</code>. The required CI checks never run for that new commit, so the PR can't be merged. What's the recommended fix?`,
+     options:[
+       "Give the job permissions: write-all",
+       "Push with an installation token from a GitHub App instead of GITHUB_TOKEN",
+       "Re-run the formatting workflow with workflow_run",
+       "Turn on Allow GitHub Actions to create and approve pull requests"
+     ], answer:1,
+     hint:`More permissions won't change the anti-recursion rule. Which other credential acts as its own identity and does trigger workflows?`,
+     why:`Events caused by <code>GITHUB_TOKEN</code> deliberately don't start new workflow runs. A GitHub App installation token (for example created with <code>actions/create-github-app-token</code>) does trigger them, is scoped to chosen repos and permissions, and isn't tied to a person. A PAT would also work but is tied to a user account.`},
+    {id:"gt4", type:"lines", title:"Spot the invalid permissions",
+     q:`Click the <b>three</b> lines that are invalid or wrong.`,
+     code:[
+       "permissions:",
+       "  contents: write-all",
+       "  pull-request: write",
+       "  issues: read",
+       "  id-token: read",
+       "  packages: none",
+       "  statuses: write"
+     ], answer:[1,2,4],
+     hint:`Check each value against read / write / none, each key against the real permission names, and remember which key is special.`,
+     why:`<code>write-all</code> is only valid as a shorthand for the whole block (<code>permissions: write-all</code>), not as a value for one scope. The key is <code>pull-requests</code> (plural). <code>id-token</code> only accepts <code>write</code> or <code>none</code>.`},
+    {id:"gt5", type:"match", title:"Which permission does the job need?",
+     q:`Match each task to the permission the <code>GITHUB_TOKEN</code> needs.`,
+     choices:["contents: write","pull-requests: write","issues: write","packages: write","security-events: write","id-token: write"],
+     rows:[
+       ["Create a GitHub release with gh release create","contents: write"],
+       ["Post a review comment on the pull request","pull-requests: write"],
+       ["Open an issue when a nightly job fails","issues: write"],
+       ["Push a container image to ghcr.io","packages: write"],
+       ["Upload CodeQL SARIF results","security-events: write"],
+       ["Sign in to Azure with azure/login and OIDC","id-token: write"]
+     ],
+     hint:`Releases and tags live with the repository contents. Code scanning results are "security events".`,
+     why:`Releases and pushes need <code>contents: write</code>; PR comments need <code>pull-requests: write</code>; new issues need <code>issues: write</code>; GHCR needs <code>packages: write</code>; SARIF uploads need <code>security-events: write</code>; OIDC needs <code>id-token: write</code>.`},
+    {id:"gt6", type:"mc", title:"Organization-wide default",
+     q:`Your organization has 300 repositories. Security wants every workflow token to be <b>read-only by default</b>, with write access granted only where a workflow explicitly asks for it. What do you do?`,
+     options:[
+       "Add permissions: read-all to every workflow file by hand",
+       "Set the organization's Workflow permissions to Read repository contents and packages permissions; workflows request more with the permissions key",
+       "Disable GitHub Actions for the organization",
+       "Require all workflows to use a PAT instead of GITHUB_TOKEN"
+     ], answer:1,
+     hint:`There's a single setting for the default, and a per-workflow key for exceptions.`,
+     why:`The restricted default at organization (or enterprise) level applies to every repo at once. Individual workflows and jobs then use <code>permissions</code> to ask for exactly what they need. Editing 300 files is error-prone, and PATs would be a step backwards.`}
+  ]
+},
+/* ================================================================ 4 */
+{
+  group:"GitHub",
+  title:"GitHub Apps, PATs & deploy keys",
+  tag:"installation tokens · fine-grained vs classic · SSO · deploy keys",
+  intro:`When automation needs more than <code>GITHUB_TOKEN</code> (other repositories, triggering workflows, long-running integrations), choose between a <b>GitHub App</b>, an <b>OAuth app</b>, a <b>personal access token</b> or a <b>deploy key</b>. GitHub recommends GitHub Apps for integrations and automation.`,
+  sections:[
+    {h:"Comparison", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Credential</th><th>Acts as</th><th>Access</th><th>Notes</th></tr>
+<tr><td><b>GitHub App</b></td><td>Itself (a bot), or a user via user access tokens</td><td>Fine-grained permissions, only on repos where it's installed</td><td>Installation tokens expire after <b>1 hour</b>; not tied to a person; rate limits scale with the installation</td></tr>
+<tr><td><b>OAuth app</b></td><td>The signed-in user</td><td>Broad OAuth scopes, everything the user can reach</td><td>Older model; prefer GitHub Apps</td></tr>
+<tr><td><b>Fine-grained PAT</b></td><td>The user</td><td>One resource owner (user or org), selected repos, granular permissions</td><td>Expiry; org can require approval</td></tr>
+<tr><td><b>Classic PAT</b></td><td>The user</td><td>Scopes such as <code>repo</code>, <code>workflow</code>, <code>read:org</code>, across all repos the user can access</td><td>Org can restrict classic PAT access; needs SSO authorization for SAML orgs</td></tr>
+<tr><td><b>Deploy key</b></td><td>No user</td><td>One SSH key for <b>one</b> repository, read-only unless write is allowed</td><td>Good for a server that only pulls one repo</td></tr>
+</table></div>`},
+    {h:"GitHub App authentication flow", lang:"text", code:`1 App is registered with permissions and a private key
+2 App is installed on an org/user account for all or selected repositories
+3 App signs a JWT with its private key
+4 JWT is exchanged for an installation access token (valid 1 hour)
+5 API calls / git operations use the installation token`,
+     after:`<p>In GitHub Actions, the <code>actions/create-github-app-token</code> action performs steps 3 and 4 from the app ID and private key you store as secrets.</p>`},
+    {h:"PATs and SAML single sign-on", p:`If an organization enforces SAML SSO, a <b>classic PAT</b> or SSH key must be <b>authorized for that organization</b> (Configure SSO on the token) before it can access its resources. Organization owners can also <b>restrict classic PATs</b> and <b>require approval for fine-grained PATs</b>, and can review and revoke the fine-grained tokens that access the org.`}
+  ],
+  tip:`"Must keep working when the employee who set it up leaves", "fine-grained permissions", "short-lived tokens", "higher rate limits" → <b>GitHub App</b>. "A server must pull one repo over SSH, read-only" → <b>deploy key</b>. "403 with a valid classic PAT on an org with SAML" → <b>authorize the PAT for SSO</b>.`,
+  exercises:[
+    {id:"ga1", type:"match", title:"Name the credential",
+     q:`Match each description to the credential type.`,
+     choices:["GitHub App","OAuth app","Fine-grained PAT","Classic PAT","Deploy key"],
+     rows:[
+       ["Installed on selected repositories; mints installation tokens that expire after one hour","GitHub App"],
+       ["Acts on behalf of whoever signs in through the browser, with broad scopes","OAuth app"],
+       ["Belongs to one user, limited to one resource owner and selected repositories with granular permissions","Fine-grained PAT"],
+       ["Scopes like repo and workflow that apply to every repository the user can access","Classic PAT"],
+       ["An SSH public key attached to a single repository, read-only unless write access is allowed","Deploy key"]
+     ],
+     hint:`Who does it act as (app, user, nobody), and how wide is its reach?`,
+     why:`GitHub Apps act as themselves with fine-grained, installation-scoped, short-lived tokens. OAuth apps and PATs act as a user; classic PATs are broad, fine-grained PATs are narrowed to one owner and chosen repos. Deploy keys are per-repository SSH keys with no user behind them.`},
+    {id:"ga2", type:"order", title:"GitHub App token flow",
+     q:`Put the GitHub App authentication steps in order.`,
+     items:[
+       "Register the app with the permissions it needs and generate a private key",
+       "Install the app on the organization for the selected repositories",
+       "Sign a JSON Web Token (JWT) with the app's private key",
+       "Exchange the JWT for an installation access token",
+       "Call the API or push with the installation token until it expires after one hour"
+     ],
+     hint:`Registration and installation happen once; the JWT is the app proving who it is; the installation token is what does the work.`,
+     why:`The private key never leaves your side: it signs a short JWT that identifies the app. GitHub exchanges that for an installation token limited to the installation's repositories and the app's permissions, and that token expires after one hour, so automation requests a new one each run.`},
+    {id:"ga3", type:"mc", title:"Org-wide automation bot",
+     q:`A release bot must open pull requests in 25 repositories of your organization. It must keep working when the engineer who built it leaves, use only the permissions it needs, and avoid long-lived tokens. Which credential should it use?`,
+     options:[
+       "A classic PAT of the engineer with the repo scope",
+       "A fine-grained PAT of a shared 'bot' user account",
+       "A GitHub App installed on those 25 repositories",
+       "A deploy key in each repository"
+     ], answer:2,
+     hint:`Which option isn't tied to any person and only produces short-lived tokens?`,
+     why:`A GitHub App is owned by the organization, has fine-grained permissions, is installed only on chosen repos and issues one-hour installation tokens. PATs are tied to a user (and a shared "bot" account is a licence and secret-management burden). Deploy keys only give Git access to one repo each and can't open pull requests.`},
+    {id:"ga4", type:"multi", title:"Fine-grained vs classic PATs",
+     q:`Which statements are true? <i>Select all that apply.</i>`,
+     options:[
+       "Fine-grained PATs can be limited to specific repositories of one resource owner",
+       "Organization owners can require approval before a fine-grained PAT can access the organization",
+       "Organization owners can restrict access by classic PATs to the organization",
+       "Classic PATs can be limited to a single repository",
+       "Pushing changes to workflow files with a classic PAT needs the workflow scope",
+       "A PAT acts as its own bot identity, separate from the user who created it"
+     ], answer:[0,1,2,4],
+     hint:`Classic tokens use scopes that span every repo the user can reach. Every PAT acts as its owner.`,
+     why:`Fine-grained PATs target one owner and selected repos with granular permissions, and orgs can require approval for them or block classic PATs. Classic PATs can't be restricted to a repository, and need the <code>workflow</code> scope to change files under <code>.github/workflows</code>. Any PAT acts as the user who created it.`},
+    {id:"ga5", type:"mc", title:"403 with a valid token",
+     q:`A developer's classic PAT works for her personal repositories, but returns 403 for repositories in the <code>contoso</code> organization, which enforces <b>SAML single sign-on</b>. Her org membership is fine. What should she do?`,
+     options:[
+       "Regenerate the token with the admin:org scope",
+       "Authorize the PAT for the contoso organization (Configure SSO on the token)",
+       "Ask an owner to make her an outside collaborator",
+       "Switch to a deploy key"
+     ], answer:1,
+     hint:`With SAML SSO, tokens need an extra step per organization.`,
+     why:`In organizations with SAML SSO, classic PATs (and SSH keys) must be explicitly authorized for that organization. More scopes don't help, and outside collaborator status would reduce, not fix, her access.`}
+  ]
+},
+/* ================================================================ 5 */
+{
+  group:"GitHub",
+  title:"GitHub roles & permissions",
+  tag:"repository roles · org roles · teams · base permissions · outside collaborators",
+  intro:`Access to organization repositories is the sum of the organization's <b>base permission</b>, the <b>teams</b> a person belongs to, and any <b>direct</b> repository role. The highest grant wins. Design access around teams, not individuals.`,
+  sections:[
+    {h:"Repository roles (least → most)", lang:"text", code:`Read      view and clone, open issues, comment
+Triage    + manage issues and pull requests (labels, assignees, close/reopen) — no push
+Write     + push to branches, merge pull requests
+Maintain  + manage the repository without sensitive or destructive actions
+            (e.g. topics, some settings) — no access management, no deletion
+Admin     + full control: settings, security, collaborators, deleting the repository`,
+     after:`<p>On GitHub Enterprise Cloud, <b>custom repository roles</b> start from one of Read, Triage, Write or Maintain and add specific extra permissions.</p>`},
+    {h:"Organization-level roles", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Role</th><th>What it's for</th></tr>
+<tr><td><b>Owner</b></td><td>Full administrative access to the organization</td></tr>
+<tr><td><b>Member</b></td><td>Default role; gets the base permission plus team and direct grants</td></tr>
+<tr><td><b>Billing manager</b></td><td>Manage billing settings only</td></tr>
+<tr><td><b>Security manager</b></td><td>Manage security alerts and settings across the organization, read access to all repositories</td></tr>
+<tr><td><b>Moderator</b></td><td>Block/unblock non-members, hide comments, manage interaction limits</td></tr>
+<tr><td><b>Outside collaborator</b></td><td>Not a member; has access only to the repositories they're added to</td></tr>
+</table></div>`},
+    {h:"Teams and base permissions", p:`<b>Base permissions</b> (No permission, Read, Write, Admin) apply to every member on every repository. <b>Teams</b> grant repository roles to groups; a <b>child team inherits</b> the access of its parent team. Teams can be <i>visible</i> or <i>secret</i>; only visible teams can be nested. Outside collaborators can't join teams.`}
+  ],
+  tip:`"Manage issues and PRs but must not push" = <b>Triage</b>. "Manage the repo but not delete it or change security/access" = <b>Maintain</b>. "Contractor needs one repo, shouldn't be an org member" = <b>outside collaborator</b>. "Everyone should be able to read all repos" = <b>base permission: Read</b>. Need a role between the built-in ones = <b>custom repository role</b>.`,
+  exercises:[
+    {id:"gr1", type:"order", title:"Repository roles",
+     q:`Order the built-in repository roles from <b>least</b> to <b>most</b> access.`,
+     items:["Read","Triage","Write","Maintain","Admin"],
+     hint:`Triage sits between reading and pushing; Maintain sits between pushing and full control.`,
+     why:`Read → Triage (manage issues/PRs) → Write (push, merge) → Maintain (manage the repo without destructive or sensitive actions) → Admin (everything, including access and deletion).`},
+    {id:"gr2", type:"match", title:"Right role for the job",
+     q:`Choose the least-privileged built-in repository role for each person.`,
+     choices:["Read","Triage","Write","Maintain","Admin"],
+     rows:[
+       ["Support lead who labels, assigns and closes issues and pull requests but must not push code","Triage"],
+       ["Developer who pushes feature branches and merges approved pull requests","Write"],
+       ["Project manager who manages the repository (e.g. topics, settings) but must not delete it or manage access","Maintain"],
+       ["Auditor who only needs to view and clone the code","Read"],
+       ["Tech lead who manages collaborators and security settings and may delete the repository","Admin"]
+     ],
+     hint:`Look for the deciding verb: label/close, push/merge, manage, view, delete.`,
+     why:`Triage covers issue and PR management without write access, Write adds pushing and merging, Maintain adds repository management without destructive or sensitive actions, and only Admin can manage access and delete the repository.`},
+    {id:"gr3", type:"multi", title:"Outside collaborators",
+     q:`Which statements about outside collaborators are true? <i>Select all that apply.</i>`,
+     options:[
+       "They aren't members of the organization but have access to one or more of its repositories",
+       "They can't be added to teams",
+       "Organization owners can restrict who may invite outside collaborators",
+       "They automatically receive the organization's base permission on every repository",
+       "They see all internal repositories of the organization"
+     ], answer:[0,1,2],
+     hint:`Base permissions and internal repositories are member benefits.`,
+     why:`Outside collaborators are granted access repository by repository. Because they aren't members, they get no base permission, can't be in teams and don't see internal repositories. Owners can limit the ability to invite them (for example to owners only).`},
+    {id:"gr4", type:"mc", title:"Nested teams",
+     q:`The <code>engineering</code> team has Read on 40 repositories. The new <code>frontend</code> team needs the same access plus Write on <code>web-app</code>, with the least ongoing administration. What do you do?`,
+     options:[
+       "Add each frontend member to all 40 repositories individually",
+       "Make frontend a child team of engineering and give frontend Write on web-app",
+       "Set the organization base permission to Write",
+       "Make frontend members organization owners"
+     ], answer:1,
+     hint:`Child teams inherit their parent's repository access.`,
+     why:`A child team inherits the parent team's access, so <code>frontend</code> gets the 40 Read grants automatically, plus its own Write on <code>web-app</code>. Individual grants don't scale, a Write base permission over-grants everyone, and owners get full org control.`},
+    {id:"gr5", type:"match", title:"Organization roles",
+     q:`Match each need to the organization role.`,
+     choices:["Owner","Billing manager","Security manager","Moderator","Member"],
+     rows:[
+       ["Finance needs to manage payment and billing settings, nothing else","Billing manager"],
+       ["AppSec team must see and manage security alerts across every repository","Security manager"],
+       ["Community lead must block abusive non-members and hide comments","Moderator"],
+       ["Platform admin needs full control of the organization","Owner"],
+       ["A developer who works through team grants","Member"]
+     ],
+     hint:`Each specialised role exists so you don't have to hand out Owner.`,
+     why:`Billing managers handle billing only; security managers manage security alerts and settings org-wide with read access to all repos; moderators handle community moderation; owners have full control; members get base permission plus team/direct grants.`}
+  ]
+},
+/* ================================================================ 6 */
+{
+  group:"Azure DevOps",
+  title:"Service connections",
+  tag:"types · pipeline permissions · roles · approvals & checks",
+  intro:`A <b>service connection</b> stores how Azure Pipelines authenticates to an external service: Azure, a container registry, a Kubernetes cluster, GitHub, a package feed. It's a <b>protected resource</b>: you control who can manage it, which pipelines and projects may use it, and which checks must pass before a stage can use it.`,
+  sections:[
+    {h:"Common types", lang:"text", code:`Azure Resource Manager   deploy to Azure (WIF with app registration or managed identity)
+Azure DevOps             call Azure DevOps with Entra WIF instead of PATs
+Docker Registry          Docker Hub, Azure Container Registry, other registries
+Kubernetes               a cluster (kubeconfig, service account, or Azure subscription)
+GitHub                   GitHub repositories (GitHub App, OAuth or PAT)
+NuGet / npm / Maven      authenticated external package feeds
+SSH                      run commands or copy files on a remote host
+Generic                  any server with URL + credentials`},
+    {h:"Who may use it: three layers", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Layer</th><th>Setting</th></tr>
+<tr><td><b>User roles</b></td><td><b>Reader</b> (view), <b>User</b> (use in pipelines), <b>Creator</b> (create connections; project level only), <b>Administrator</b> (use and manage roles). The creator becomes Administrator.</td></tr>
+<tr><td><b>Pipeline permissions</b></td><td><i>Open access</i> (all pipelines) or <i>restricted</i> to specific pipelines. "Grant access permission to all pipelines" is not recommended; authorize pipelines individually.</td></tr>
+<tr><td><b>Project permissions</b></td><td>Share the connection with other projects (organization-level administrators only). Not shared by default.</td></tr>
+</table></div>`},
+    {h:"Approvals and checks", p:`On the connection's <b>Approvals and checks</b> tab you can add checks that run before any stage that uses it:`,
+     lang:"text", code:`Approvals                  named users/groups must approve
+Branch control             only runs from allowed branches, e.g. refs/heads/main
+Business hours             only within a time window
+Required template          the pipeline must extend an approved template
+Invoke Azure Function / REST API, Query Azure Monitor alerts, Exclusive lock`},
+    {h:"Using it in YAML", code:`steps:
+  - task: AzureCLI@2
+    inputs:
+      azureSubscription: sc-prod-wif     # the service connection name
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: az group list -o table`,
+     after:`<p>Connections unused for 100 days may be disabled automatically to reduce standing access; an administrator can enable them again.</p>`}
+  ],
+  tip:`"Only the production pipeline may use this connection" → <b>restrict pipeline permissions</b>. "Only builds of main may deploy" → <b>branch control check</b>. "A person must approve" → <b>approval check</b> on the connection (or the environment). "Use the same connection in another project" → <b>share it via project permissions</b>.`,
+  exercises:[
+    {id:"sc1", type:"match", title:"Pick the service connection type",
+     q:`Match each pipeline need to a service connection type.`,
+     choices:["Azure Resource Manager","Docker Registry","Kubernetes","NuGet","SSH","GitHub"],
+     rows:[
+       ["Deploy a Bicep template to a resource group","Azure Resource Manager"],
+       ["Push images to Docker Hub","Docker Registry"],
+       ["Apply manifests to a cluster with kubectl","Kubernetes"],
+       ["Restore packages from a partner's authenticated external NuGet feed","NuGet"],
+       ["Run a script on a Linux VM in a partner's datacenter","SSH"],
+       ["Build source code stored in a GitHub repository","GitHub"]
+     ],
+     hint:`The type names mostly say what they connect to.`,
+     why:`ARM connections authenticate to Azure; Docker Registry connections log in to registries; Kubernetes connections target clusters; NuGet connections authenticate to external feeds; SSH connections reach remote hosts; GitHub connections let pipelines use GitHub repos.`},
+    {id:"sc2", type:"mc", title:"Only one pipeline may deploy",
+     q:`The service connection <code>sc-prod</code> has <i>Grant access permission to all pipelines</i> turned on. Only the <code>web-release</code> pipeline should be able to use it. What do you change?`,
+     options:[
+       "Remove the Contributors group from the project",
+       "Switch the connection's pipeline permissions to restricted and add only the web-release pipeline",
+       "Give every other pipeline's build service account the Reader role on the connection",
+       "Rename the connection so other pipelines can't find it"
+     ], answer:1,
+     hint:`Look at the connection's Security page, Pipeline permissions section.`,
+     why:`Restricting pipeline permissions and explicitly authorizing <code>web-release</code> means any other pipeline that references <code>sc-prod</code> waits for an authorization it won't get. Open access is convenient but not recommended for production connections.`},
+    {id:"sc3", type:"match", title:"Service connection roles",
+     q:`Match each need to the service connection security role.`,
+     choices:["Reader","User","Creator","Administrator"],
+     rows:[
+       ["Can view service connections, nothing else","Reader"],
+       ["Can use the connection in YAML and classic pipelines","User"],
+       ["Can create new service connections in the project","Creator"],
+       ["Can use the connection and manage roles for other users and groups","Administrator"]
+     ],
+     hint:`One of the roles exists only at project level, because it's about making new connections.`,
+     why:`Reader views, User uses, Creator creates (project level only), Administrator uses and manages security. Whoever creates a connection becomes its Administrator.`},
+    {id:"sc4", type:"text", lang:"yaml", title:"Use a WIF connection in YAML",
+     q:`Write a <code>steps:</code> list with one <code>AzureCLI@2</code> task that uses the service connection <code>sc-prod-wif</code> to run the inline bash script <code>az group list -o table</code>.`,
+     starter:`steps:
+`,
+     checks:[
+       {l:"A task AzureCLI@2", t:a => a.item("**steps",{task:/^AzureCLI@2$/i})},
+       {l:"azureSubscription is sc-prod-wif", t:a => a.item("**steps",{task:/^AzureCLI@2$/i,"inputs.azureSubscription":/^sc-prod-wif$/})},
+       {l:"scriptType bash", t:a => a.item("**steps",{task:/^AzureCLI@2$/i,"inputs.scriptType":/^bash$/i})},
+       {l:"scriptLocation inlineScript", t:a => a.item("**steps",{task:/^AzureCLI@2$/i,"inputs.scriptLocation":/^inlineScript$/i})},
+       {l:"inlineScript runs az group list", t:a => a.item("**steps",{task:/^AzureCLI@2$/i,"inputs.inlineScript":/az\s+group\s+list/})}
+     ],
+     hint:`Task inputs go under <code>inputs:</code>, indented below <code>task:</code>. The service connection input of the Azure CLI task is called <code>azureSubscription</code>.`,
+     solution:`steps:
+  - task: AzureCLI@2
+    inputs:
+      azureSubscription: sc-prod-wif
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: az group list -o table`,
+     why:`<code>azureSubscription</code> takes the service connection's name. With a WIF connection the task gets a federated token at run time, so the YAML looks exactly like it would with a secret-based connection: the secretless part lives entirely in the connection.`},
+    {id:"sc5", type:"multi", title:"Protect the production connection",
+     q:`Which settings protect a production ARM service connection so that only reviewed code from <code>main</code> can deploy, after a person approves? <i>Select all that apply.</i>`,
+     options:[
+       "An Approvals check with the release managers group",
+       "A Branch control check allowing only refs/heads/main",
+       "Restricted pipeline permissions with only the release pipeline authorized",
+       "Grant access permission to all pipelines",
+       "Adding every developer to the connection's Administrator role",
+       "A Required template check so the pipeline must extend the approved deployment template"
+     ], answer:[0,1,2,5],
+     hint:`Keep everything that narrows who/what/when can use the connection. Drop what widens it.`,
+     why:`Approvals add a human gate, branch control limits runs to <code>main</code>, restricted pipeline permissions limit which pipelines can use it, and a required template ensures the deployment follows an approved structure. Open access and broad Administrator membership widen access instead.`}
+  ]
+},
+/* ================================================================ 7 */
+{
+  group:"Azure DevOps",
+  title:"Azure DevOps PATs & policies",
+  tag:"scopes · lifetime · revocation · tenant and org policies",
+  intro:`An Azure DevOps <b>personal access token</b> (PAT) is a password-like token that acts as <b>you</b>. Create it under <b>User settings → Personal access tokens</b>, pick the organization, an expiry date and scopes. Microsoft now recommends <b>Microsoft Entra tokens</b> (and service principals / managed identities) over PATs wherever possible.`,
+  sections:[
+    {h:"Creating a PAT safely", lang:"text", code:`Organization   one specific organization (not "All accessible organizations")
+Expiration     as short as practical; the maximum is one year
+Scopes         Custom defined, e.g. Code (Read), Work Items (Read & write)
+               instead of Full access
+Storage        a secret store (Key Vault, secret variable), never in source code
+Revoke         User settings → Personal access tokens → Revoke, as soon as it's not needed`},
+    {h:"Policies for administrators", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Policy</th><th>Level / who</th><th>Effect</th></tr>
+<tr><td><b>Restrict global personal access token creation</b></td><td>Tenant, Azure DevOps Administrator</td><td>New PATs must target specific organizations</td></tr>
+<tr><td><b>Restrict full-scoped personal access token creation</b></td><td>Tenant, Azure DevOps Administrator</td><td>New PATs must use custom scopes</td></tr>
+<tr><td><b>Enforce maximum personal access token lifespan</b></td><td>Tenant, Azure DevOps Administrator</td><td>Caps new PATs to N days</td></tr>
+<tr><td><b>Automatically revoke leaked personal access tokens</b></td><td>Tenant, Azure DevOps Administrator</td><td>On by default: PATs found in public GitHub repos are revoked</td></tr>
+<tr><td><b>Restrict personal access token (PAT) creation</b></td><td>Organization, Project Collection Administrator</td><td>Only allowlisted users/groups can create PATs (optionally packaging-only PATs for everyone)</td></tr>
+</table></div>
+<p>Tenant policies live under <b>Organization settings → Microsoft Entra</b>; the organization policy under <b>Organization settings → Policies</b>. Each policy has its own allowlist of Entra users or groups. Existing PATs stay valid until they expire.</p>`},
+    {h:"In pipelines, you usually don't need a PAT", p:`A pipeline job already has an access token for its build service identity: map <code>$(System.AccessToken)</code> into a script's environment to call the Azure DevOps REST API or Git. For Azure resources use a service connection, not a PAT.`}
+  ],
+  tip:`PAT questions are about <b>least privilege</b>: one organization, custom scopes, short expiry, stored as a secret, revoked when done. Organization-wide control = the <b>Entra tenant policies</b> (global, full-scoped, max lifespan, leaked-token revocation) and the <b>Restrict PAT creation</b> org policy.`,
+  exercises:[
+    {id:"pat1", type:"multi", title:"A PAT for a reporting script",
+     q:`A script needs to read work items in the <code>contoso</code> organization once a week. Which choices follow best practice for its PAT? <i>Select all that apply.</i>`,
+     options:[
+       "Organization: contoso only",
+       "Scope: Work Items (Read)",
+       "Scope: Full access, to avoid permission errors later",
+       "Expiration: as short as practical, and renew it",
+       "Store the PAT in Azure Key Vault or a secret variable",
+       "Commit the PAT to the script's repository so the team can find it"
+     ], answer:[0,1,3,4],
+     hint:`Narrow organization, narrow scope, short life, secret storage.`,
+     why:`Least privilege means one organization, the read-only work item scope and a short expiry, with the token kept in a secret store. Full access and a PAT committed to source are the two classic mistakes the PAT policies exist to stop.`},
+    {id:"pat2", type:"match", title:"Which policy does that?",
+     q:`Match each effect to the PAT policy.`,
+     choices:["Restrict global personal access token creation","Restrict full-scoped personal access token creation","Enforce maximum personal access token lifespan","Automatically revoke leaked personal access tokens","Restrict personal access token (PAT) creation"],
+     rows:[
+       ["New PATs can't use \"All accessible organizations\"","Restrict global personal access token creation"],
+       ["New PATs must be limited to custom-defined scopes","Restrict full-scoped personal access token creation"],
+       ["New PATs can be valid for at most 30 days","Enforce maximum personal access token lifespan"],
+       ["A PAT pushed to a public GitHub repository stops working","Automatically revoke leaked personal access tokens"],
+       ["Only members of an allowlisted Entra group can create PATs in this organization","Restrict personal access token (PAT) creation"]
+     ],
+     hint:`Four are tenant policies under Microsoft Entra; one is an organization policy that blocks creation outright.`,
+     why:`The tenant policies limit global PATs, full-scoped PATs and lifespan, and revoke leaked PATs (on by default). The organization policy <i>Restrict personal access token (PAT) creation</i> lets Project Collection Administrators limit PAT creation to an allowlist.`},
+    {id:"pat3", type:"fill", title:"Where and how long",
+     q:`Complete the facts.`,
+     tpl:`Users create and revoke PATs under User settings → [[0]].<br>
+The longest expiration you can choose for an Azure DevOps PAT is one [[1]].<br>
+The tenant-level PAT policies are managed by the Azure DevOps [[2]] role, under Organization settings → [[3]].`,
+     blanks:[["Personal access tokens","Personal access token","PATs"],["year","yr"],["Administrator","Admin"],["Microsoft Entra","Entra","Microsoft Entra ID","Entra ID"]],
+     hint:`The tenant policies are configured on the page that shows the organization's Entra connection.`,
+     why:`PATs live under <b>User settings → Personal access tokens</b> and can be valid for up to one year. Tenant policies need the <b>Azure DevOps Administrator</b> role in Entra ID and are on the <b>Microsoft Entra</b> page of Organization settings; the org-level PAT policy is under <b>Policies</b> and needs Project Collection Administrator.`},
+    {id:"pat4", type:"mc", title:"Leaked into a private repo",
+     q:`A developer accidentally committed a full-access PAT to a <b>private</b> Azure Repos repository. The tenant's <i>Automatically revoke leaked personal access tokens</i> policy is on. What should happen next?`,
+     options:[
+       "Nothing: the policy revokes it automatically",
+       "Revoke the PAT now, remove it from the repo, and issue a new scoped, short-lived token if still needed",
+       "Make the repository public so the leak scanner can find and revoke it",
+       "Delete the developer's account"
+     ], answer:1,
+     hint:`Which repositories does automatic leaked-token revocation watch?`,
+     why:`Automatic revocation covers PATs checked into <b>public GitHub</b> repositories. A token in a private Azure Repos repo must be revoked by the owner (or an administrator) right away, removed from the code, and replaced, preferably with a narrower token or no PAT at all.`},
+    {id:"pat5", type:"mc", title:"REST call from a pipeline",
+     q:`A YAML pipeline step must call the Azure DevOps REST API in its own organization to tag the current build. What's the best credential?`,
+     options:[
+       "A full-access PAT of the pipeline author stored in a variable group",
+       "$(System.AccessToken), mapped into the step's environment",
+       "The organization owner's password",
+       "An Azure Resource Manager service connection"
+     ], answer:1,
+     hint:`Every job already gets a token for its build service identity.`,
+     why:`<code>System.AccessToken</code> is the job's own token for the build service identity, scoped by that identity's permissions and short-lived. It avoids personal credentials entirely. ARM service connections authenticate to Azure, not to Azure DevOps.`}
+  ]
+},
+/* ================================================================ 8 */
+{
+  group:"Azure DevOps",
+  title:"Security groups & permissions",
+  tag:"organization · project · object levels · allow, deny, inheritance",
+  intro:`Azure DevOps permissions are granted to <b>security groups</b> at three levels: <b>organization</b> (collection), <b>project</b> and <b>object</b> (repository, branch, pipeline, area path, query folder…). Members inherit their groups' permissions, and objects inherit from their parents.`,
+  sections:[
+    {h:"Default groups", lang:"text", code:`Organization level                        Project level
+  Project Collection Administrators         Project Administrators
+  Project Collection Build Administrators   Build Administrators
+  Project Collection Valid Users            Contributors
+  Project-scoped Users                      Readers
+  Project Collection Build Service Accounts Release Administrators
+  … other service account groups            Project Valid Users
+                                            [Team name] Team  (one per team)`,
+     after:`<p>Most people go into <b>Contributors</b> with <b>Basic</b> access. <b>Valid Users</b> groups fill automatically with everyone added to any group at that level; don't change their default permissions. Groups can contain users, other groups and <b>Microsoft Entra groups</b>; Entra membership changes are picked up within about an hour.</p>`},
+    {h:"Permission states", lang:"text", code:`Allow / Allow (inherited) / Allow (system)     → has the permission
+Deny  / Deny  (inherited) / Deny  (system)     → doesn't have it
+Not set                                        → neither; other assignments decide.
+                                                 Nothing allows it → no permission`},
+    {h:"How they combine", after:`<ul class="tips">
+<li><b>Groups at the same scope:</b> a user gets the union of their groups; a <b>Deny generally wins over an Allow</b> from another group.</li>
+<li><b>Object hierarchy:</b> permissions flow down (e.g. area <code>Web</code> → <code>Web\\Checkout</code>) unless explicitly set on the child. An <b>explicit Allow on the child overrides an inherited Deny</b> from the parent for that identity.</li>
+<li><b>Not set</b> never overrides anything.</li>
+<li>Use <b>Why?</b> next to a permission to trace where it comes from.</li>
+</ul>`},
+    {h:"Limiting visibility", p:`By default, organization members can see other projects' names and users. The preview feature <b>Limit user visibility and collaboration to specific projects</b> confines members of the <b>Project-scoped Users</b> group (for example Stakeholders or Entra guests) to the projects they're explicitly added to, in the web portal.`}
+  ],
+  tip:`Same scope, conflicting groups → <b>Deny wins</b>. Parent Deny vs. explicit child Allow → <b>child Allow wins</b>. "Not set" → no access unless something else allows it. Manage membership with <b>Entra groups</b> inside Azure DevOps groups; don't assign permissions to individuals.`,
+  exercises:[
+    {id:"az1", type:"match", title:"Which default group?",
+     q:`Match each description to the default security group.`,
+     choices:["Project Collection Administrators","Project Administrators","Contributors","Readers","Build Administrators","Project Collection Valid Users"],
+     rows:[
+       ["Manages organization-wide settings, policies, processes and creates projects","Project Collection Administrators"],
+       ["Manages a project's teams, area/iteration paths, repositories and security","Project Administrators"],
+       ["Read and write access to code, work items and pipelines in a project","Contributors"],
+       ["View-only access to project resources","Readers"],
+       ["Manages build pipelines and their resources in a project","Build Administrators"],
+       ["Automatically contains everyone added to any organization-level group","Project Collection Valid Users"]
+     ],
+     hint:`"Project Collection" = organization level. "Valid Users" groups fill themselves.`,
+     why:`Project Collection Administrators own the organization; Project Administrators own one project; Contributors and Readers are the everyday read-write and read-only groups; Build Administrators manage build pipelines; Valid Users groups are populated automatically.`},
+    {id:"az2", type:"mc", title:"Allow in one group, Deny in another",
+     q:`Sam is in <b>Contributors</b>, which has <i>Contribute</i> = Allow on repository <code>payments</code>. He's also in the custom group <b>Contractors</b>, which has <i>Contribute</i> = Deny on the same repository. Can Sam push to <code>payments</code>?`,
+     options:[
+       "Yes, Allow always wins",
+       "No, the Deny from Contractors takes precedence",
+       "Yes, because Contributors is a default group",
+       "It depends on which group he was added to first"
+     ], answer:1,
+     hint:`Two groups, same object, same scope.`,
+     why:`When group assignments at the same scope conflict, Deny generally takes precedence over Allow. To let Sam push, remove him from Contractors or remove the Deny, rather than adding more Allows.`},
+    {id:"az3", type:"mc", title:"Parent Deny, child Allow",
+     q:`On area path <code>Contoso\\Web</code> the group <b>Vendors</b> has <i>Edit work items in this node</i> = Deny. On the child <code>Contoso\\Web\\Checkout</code> the same group has an explicit Allow. Can Vendors members edit work items under <code>Web\\Checkout</code>?`,
+     options:[
+       "No, a Deny anywhere above always wins",
+       "Yes, the explicit Allow on the child overrides the inherited Deny",
+       "Only if they also have Basic + Test Plans access",
+       "No, area path permissions can't be set on child nodes"
+     ], answer:1,
+     hint:`Inheritance flows down the object hierarchy unless the child sets the permission explicitly.`,
+     why:`For the same identity, an explicit assignment on a child node replaces the value inherited from the parent, so <code>Web\\Checkout</code> is Allowed while the rest of <code>Web</code> stays Denied. (A Deny from a <i>different</i> group at the child scope could still win.)`},
+    {id:"az4", type:"lines", title:"Spot the bad advice", prose:true,
+     q:`An admin's permission guidelines. Click the <b>three</b> statements that are wrong or bad practice.`,
+     code:[
+       "Add Microsoft Entra groups to Azure DevOps security groups so membership is managed in one place.",
+       "To hide a project from contractors, deny View project-level information to Project Collection Valid Users.",
+       "Assign permissions to groups, not to individual users.",
+       "Make every developer a Project Administrator so nobody gets blocked.",
+       "Use area path permissions to control who can edit work items under a node.",
+       "Select Why? next to a permission to see where it is inherited from.",
+       "If a group Deny blocks someone, add them to another group with Allow at the same scope to override it."
+     ], answer:[1,3,6],
+     hint:`One change locks out everybody, one ignores least privilege, and one misunderstands how Deny combines.`,
+     why:`Denying a basic permission to a Valid Users group affects every member of the organization. Making everyone Project Administrator throws least privilege away. And at the same scope, a Deny from one group generally beats an Allow from another, so adding an Allow doesn't help.`},
+    {id:"az5", type:"mc", title:"Offboarding and Conditional Access",
+     q:`Contoso wants people who leave the company to lose Azure DevOps access automatically, and wants its Conditional Access policies to apply when users sign in. What should they do?`,
+     options:[
+       "Remove users from Azure DevOps manually during offboarding",
+       "Connect the Azure DevOps organization to the company's Microsoft Entra tenant and manage access with Entra groups",
+       "Require everyone to use personal Microsoft accounts",
+       "Turn on the Restrict global PAT creation policy"
+     ], answer:1,
+     hint:`Where do the user accounts and sign-in policies live?`,
+     why:`An organization backed by Microsoft Entra ID authenticates users against the tenant, so disabling an account there blocks sign-in, Entra groups drive Azure DevOps group membership, and tenant sign-in policies such as Conditional Access apply.`}
+  ]
+},
+/* ================================================================ 9 */
+{
+  group:"Azure DevOps",
+  title:"Access levels, projects & teams",
+  tag:"Stakeholder · Basic · Basic + Test Plans · outside collaborators · areas & iterations",
+  intro:`<b>Access levels</b> decide which features a user can reach (and what you pay); <b>permissions</b> decide what they may do with them. Projects and teams decide how work is organised and isolated.`,
+  sections:[
+    {h:"Access levels", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Level</th><th>Cost</th><th>Gives</th></tr>
+<tr><td><b>Stakeholder</b></td><td>Free, unlimited</td><td>Private projects: view and edit work items, limited boards and backlogs (can't reorder the backlog or assign iterations), dashboards, view builds and releases, act on assigned release approvals. <b>No code access</b>, can't author pipelines, no test plans.</td></tr>
+<tr><td><b>Basic</b></td><td>Paid (the first users are free)</td><td>Boards, Repos, Pipelines, Artifacts, Delivery Plans, test execution</td></tr>
+<tr><td><b>Basic + Test Plans</b></td><td>Paid</td><td>Basic + test case management: test plans, suites, manual test cases</td></tr>
+<tr><td><b>Visual Studio Subscriber</b></td><td>Via subscription</td><td>Features of the subscription (Professional ≈ Basic; Enterprise / Test Professional ≈ Basic + Test Plans)</td></tr>
+</table></div>
+<p>Users with a <b>GitHub Enterprise</b> licence are detected at sign-in and get Basic. <b>Group rules</b> assign access levels (and project memberships) to Microsoft Entra groups automatically.</p>`},
+    {h:"GitHub's counterpart: outside collaborators", p:`A contractor who needs only some GitHub repositories should be an <b>outside collaborator</b>: added per repository with a specific role, not an organization member, no base permission, no teams.`},
+    {h:"One project or many?", lang:"text", code:`Prefer ONE project with several teams when      Create SEPARATE projects when
+  teams work on the same product                  strict isolation is required
+  you want cross-team queries, links, plans       a different process is needed (process is per project)
+  one set of area/iteration paths and policies    administration must be fully separate`},
+    {h:"Teams, area paths and iteration paths", lang:"text", code:`Project settings → Teams → New team
+  • creates a [Team name] Team security group (and optionally an area path)
+  • team administrators manage team settings without being project admins
+Team configuration
+  Areas       which area paths (and sub-paths) feed this team's backlog and board
+  Iterations  which project sprints the team uses + default/backlog iteration
+Project configuration
+  Area paths       product/feature hierarchy, can carry permissions
+  Iteration paths  sprints with start/end dates, defined once per project`}
+  ],
+  tip:`"Free", "view and edit work items", "approve releases", "no code" → <b>Stakeholder</b>. "Create test plans / manual testing" → <b>Basic + Test Plans</b>. "Different sprint cadence" or "own backlog" → another <b>team</b>, not another project. "Must use a different process" or "complete isolation" → another <b>project</b>.`,
+  exercises:[
+    {id:"al1", type:"match", title:"Assign the access level",
+     q:`Choose the cheapest access level that meets each need.`,
+     choices:["Stakeholder","Basic","Basic + Test Plans","Visual Studio Subscriber"],
+     rows:[
+       ["Business owner who edits work items, views dashboards and approves releases, never touches code","Stakeholder"],
+       ["Developer who commits code, runs pipelines and publishes to Artifacts feeds","Basic"],
+       ["QA lead who creates test plans, test suites and manual test cases","Basic + Test Plans"],
+       ["Developer who already has a Visual Studio Enterprise subscription","Visual Studio Subscriber"]
+     ],
+     hint:`Stakeholder is free but has no code access; only one paid level adds test case management.`,
+     why:`Stakeholders get free work item, dashboard and approval access. Basic covers Repos, Pipelines and Artifacts. Test plan authoring needs Basic + Test Plans. Visual Studio subscribers should get the Visual Studio Subscriber level so their subscription benefits apply instead of paying for Basic.`},
+    {id:"al2", type:"multi", title:"What can a Stakeholder do?",
+     q:`In a <b>private</b> project, which actions can a user with <b>Stakeholder</b> access perform? <i>Select all that apply.</i>`,
+     options:[
+       "Create and edit work items",
+       "Approve a release they're assigned as approver for",
+       "View dashboards",
+       "Clone the project's Git repository",
+       "Create and edit build pipelines",
+       "Create test plans and test suites"
+     ], answer:[0,1,2],
+     hint:`Stakeholder is about tracking work and giving feedback, not building or testing.`,
+     why:`Stakeholders can work with work items, view dashboards and act on assigned approvals. They have no access to code, can view but not create or edit pipelines, and test case management requires Basic + Test Plans.`},
+    {id:"al3", type:"multi", title:"New project or new team?",
+     q:`Which situations justify creating a <b>separate project</b> rather than another team in the existing one? <i>Select all that apply.</i>`,
+     options:[
+       "A subsidiary's work must be completely isolated from the rest of the company",
+       "A group must use a different process (e.g. CMMI instead of Agile)",
+       "A new feature team joins the same product",
+       "A team wants its own backlog and board",
+       "A team wants a one-week sprint cadence instead of two weeks"
+     ], answer:[0,1],
+     hint:`Teams already get their own backlog, board and iteration selection. What can't differ within one project?`,
+     why:`Isolation and a different process are project-level concerns. A feature team, its own backlog/board and its own sprint cadence are all handled by teams, which select their own area paths and iterations within one project.`},
+    {id:"al4", type:"fill", title:"Teams, areas and iterations",
+     q:`Complete the statements.`,
+     tpl:`Creating a team also creates a security group named after the [[0]].<br>
+A team's backlog shows work items whose [[1]] path is assigned to that team.<br>
+Sprints are defined once per project as [[2]] paths and then selected by each team.<br>
+A team [[3]] can change team settings without being a Project Administrator.`,
+     blanks:[["team","team name"],["area"],["iteration"],["administrator","admin"]],
+     hint:`Areas answer "what/who", iterations answer "when".`,
+     why:`Each team gets a <i>[Team name] Team</i> group. Area paths decide which work items belong to a team's backlog and board; iteration paths (sprints) are defined at project level and chosen per team. Team administrators manage team settings such as areas, iterations and board configuration.`},
+    {id:"al5", type:"mc", title:"Vendor works only on mobile",
+     q:`An external vendor's group may <b>view</b> all work items in project <code>Contoso</code> but <b>edit</b> only those under <code>Contoso\\Mobile</code>. How do you set this up?`,
+     options:[
+       "Create a separate project for the vendor",
+       "Deny Edit work items in this node for the vendor group on the root area path, and explicitly Allow it on Contoso\\Mobile",
+       "Give the vendor Stakeholder access and nothing else",
+       "Make the vendor group Readers and add them to the Mobile team"
+     ], answer:1,
+     hint:`Area paths are objects that carry work item permissions, and children can override their parent.`,
+     why:`Area path permissions (<i>View work items in this node</i>, <i>Edit work items in this node</i>) are inherited down the tree. Denying edit at the root and explicitly allowing it on <code>Contoso\\Mobile</code> limits editing to that subtree while viewing stays allowed everywhere.`}
+  ]
+},
+/* ================================================================ 10 */
+{
+  group:"Review",
+  title:"Mixed scenarios",
+  tag:"exam-style scenarios across the whole theme",
+  intro:`Exam questions mix identities, tokens and permissions. Find the constraint words first: <i>no secrets</i>, <i>least privilege</i>, <i>free</i>, <i>survives the employee leaving</i>, <i>only main</i>, <i>minimal administrative effort</i>.`,
+  sections:[
+    {h:"Quick decision table", lang:"text", code:`Need                                             Answer
+App on Azure calls another Azure service         Managed identity (system-assigned if 1:1)
+Identity shared by many resources / pre-created  User-assigned managed identity
+CI outside Azure, no stored secret               Workload identity federation (OIDC)
+GitHub Actions OIDC                              permissions: id-token: write + azure/login
+Workflow token least privilege                   Read-only default + permissions per job
+Cross-repo automation, not tied to a person      GitHub App installation token
+Server pulls one repo over SSH                   Deploy key (read-only)
+Only one pipeline may use a connection           Restricted pipeline permissions
+Only main may deploy                             Branch control check
+Org-wide PAT hygiene                             Entra tenant PAT policies
+Free access to work items and approvals          Stakeholder
+Contractor on one GitHub repo                    Outside collaborator`}
+  ],
+  tip:`When two answers both "work", the exam wants the one that is <b>secretless</b>, <b>least-privileged</b> and <b>built in</b>, with the least ongoing administration.`,
+  exercises:[
+    {id:"rv1", type:"mc", title:"Function app reads secrets",
+     q:`An Azure Functions app must read secrets from one Key Vault (RBAC permission model). No credentials may be stored in app settings and the identity is not needed by anything else. What do you configure?`,
+     options:[
+       "An app registration with a client secret stored in an app setting",
+       "The app's system-assigned managed identity with the Key Vault Secrets User role on that vault",
+       "A user-assigned managed identity with Owner on the subscription",
+       "A Key Vault access policy for the developer who deployed the app"
+     ], answer:1,
+     hint:`One app, no stored credentials, least privilege.`,
+     why:`A system-assigned identity fits a 1:1 relationship and disappears with the app. <i>Key Vault Secrets User</i> on that vault allows reading secret values and nothing more. Owner on the subscription is far too broad, and a client secret is exactly what you're told to avoid.`},
+    {id:"rv2", type:"mc", title:"Only main deploys to production",
+     q:`In Azure Pipelines, runs from feature branches have used the production ARM service connection. You must ensure that <b>only runs from main</b> can use it, without changing every pipeline. What do you add?`,
+     options:[
+       "A branch policy requiring two reviewers on main",
+       "A Branch control check on the service connection allowing only refs/heads/main",
+       "A condition in each pipeline's deployment stage",
+       "A new service connection for each branch"
+     ], answer:1,
+     hint:`Put the control on the protected resource, not in each pipeline.`,
+     why:`Checks on the service connection apply to every pipeline that uses it, and branch control rejects runs from other branches. Branch policies protect merging into main but don't stop a feature-branch run from using the connection, and per-pipeline conditions can be edited away.`},
+    {id:"rv3", type:"mc", title:"Cross-repository workflow",
+     q:`A workflow in <code>contoso/sdk</code> must open a pull request in <code>contoso/docs</code> after each release. Which credential should it use?`,
+     options:[
+       "GITHUB_TOKEN with permissions: contents: write and pull-requests: write",
+       "An installation token from a GitHub App installed on both repositories",
+       "A deploy key on contoso/docs",
+       "The release manager's classic PAT with the repo scope"
+     ], answer:1,
+     hint:`<code>GITHUB_TOKEN</code> can't leave its own repository, whatever permissions you give it.`,
+     why:`<code>GITHUB_TOKEN</code> is scoped to <code>contoso/sdk</code>. A GitHub App installed on both repos gives a short-lived token with just the needed permissions and isn't tied to a person. A deploy key only gives Git access (it can't open pull requests), and a classic PAT is broad and personal.`},
+    {id:"rv4", type:"multi", title:"Secretless and least privilege in Azure Pipelines",
+     q:`You're designing the production deployment for an Azure Pipelines YAML pipeline that deploys to <code>rg-prod</code>. Which choices are both secretless and least-privileged? <i>Select all that apply.</i>`,
+     options:[
+       "An Azure Resource Manager service connection using workload identity federation",
+       "The connection's identity has Contributor on rg-prod only",
+       "Pipeline permissions on the connection restricted to the release pipeline",
+       "A service principal client secret stored in a variable group",
+       "Grant access permission to all pipelines",
+       "An Approvals check on the connection for the release managers"
+     ], answer:[0,1,2,5],
+     hint:`Drop the option that stores a secret and the one that opens the connection to everything.`,
+     why:`WIF removes the secret; a resource-group scoped role limits what the identity can do; restricted pipeline permissions and an approval limit who and what can use it. A stored client secret and open access to all pipelines work against the requirement.`},
+    {id:"rv5", type:"match", title:"Who gets what access?",
+     q:`Match each person to the right access.`,
+     choices:["Stakeholder (Azure DevOps)","Basic + Test Plans (Azure DevOps)","Outside collaborator (GitHub)","Triage role (GitHub)","Security manager (GitHub)"],
+     rows:[
+       ["A marketing manager who reviews and comments on work items, free of charge","Stakeholder (Azure DevOps)"],
+       ["A tester who designs manual test plans and suites","Basic + Test Plans (Azure DevOps)"],
+       ["A freelance designer who needs one GitHub repository and must not become an org member","Outside collaborator (GitHub)"],
+       ["A community helper who labels and closes issues but must not push","Triage role (GitHub)"],
+       ["An AppSec engineer who manages security alerts across all repositories","Security manager (GitHub)"]
+     ],
+     hint:`Two are Azure DevOps access levels, three are GitHub roles or membership types.`,
+     why:`Stakeholder is free work-item access; test plan authoring needs Basic + Test Plans; outside collaborators get per-repo access without membership; Triage manages issues and PRs without push; the security manager role covers org-wide security alerts.`},
+    {id:"rv6", type:"mc", title:"The expired secret",
+     q:`Every year a production GitHub Actions deployment breaks because the service principal's client secret (stored in <code>AZURE_CREDENTIALS</code>) expires. You want to stop this permanently with the least ongoing effort. What do you do?`,
+     options:[
+       "Create the next secret with a 10-year expiry",
+       "Add a federated credential for the repository/environment, switch azure/login to client-id, tenant-id and subscription-id, and add id-token: write",
+       "Store the secret in Key Vault and fetch it at run time with the same secret",
+       "Use a personal access token instead of the service principal"
+     ], answer:1,
+     hint:`The problem isn't where the secret is stored, it's that there is a secret at all.`,
+     why:`Switching to OIDC removes the secret entirely: the federated credential trusts the workflow's token, so nothing expires or needs rotation. Longer expiry only delays the problem and increases risk; fetching from Key Vault still needs a credential to reach Key Vault; a GitHub PAT can't sign in to Azure.`}
+  ]
+}
+];
+
+/* ===================================================================
+   MINI YAML PARSER (same as the other Practice Labs)
+   Turns YAML into a flat list of { path, value } entries, e.g.
+     body[0].type = textarea
+   =================================================================== */
+const toStr = t => t.reduce((s, x) => x[0] === "[" ? s + x : (s ? s + "." + x : x), "");
+
+function cleanVal(v){
+  v = (v || "").trim();
+  if (v[0] === "'"){ const m = v.match(/^'((?:[^']|'')*)'/); if (m) return m[1].replace(/''/g, "'"); }
+  if (v[0] === '"'){ const m = v.match(/^"((?:[^"\\]|\\.)*)"/); if (m) return m[1]; }
+  const ci = v.search(/(^|\s)#/);
+  return (ci >= 0 ? v.slice(0, ci) : v).trim();
+}
+
+function splitFlow(inner){
+  const out = []; let cur = "", depth = 0, q = null;
+  for (const ch of inner){
+    if (q){ cur += ch; if (ch === q) q = null; continue; }
+    if (ch === "'" || ch === '"'){ q = ch; cur += ch; continue; }
+    if ("[{(".includes(ch)) depth++;
+    if ("]})".includes(ch)) depth--;
+    if (ch === "," && depth === 0){ out.push(cur); cur = ""; continue; }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur);
+  return out.map(s => s.trim()).filter(Boolean);
+}
+
+function parseYaml(text){
+  const lines = text.replace(/\r/g, "").split("\n");
+  const entries = [], errors = [];
+  const root = {col:-1, gt:[], it:[], kids:null};
+  const stack = [root], counters = new Map();
+  const top = () => stack[stack.length - 1];
+  const add = (gt, it, value, line) => entries.push({gt, it, gen:toStr(gt), idx:toStr(it), value, line});
+  let flagged = -1;
+  const sibling = (parent, col, ln, kind) => {
+    if (parent.kind && parent.kind !== kind && flagged !== ln){
+      flagged = ln;
+      errors.push(`Line ${ln}: this ${kind === "list" ? "list item" : "key"} sits at the same level as ${kind === "list" ? "keys" : "\"- \" list items"} under the same parent. Check the indentation.`);
+    }
+    parent.kind = parent.kind || kind;
+    if (parent.kids === null) parent.kids = col;
+    else if (parent.kids !== col && flagged !== ln)
+      errors.push(`Line ${ln}: indented ${col} spaces, but its siblings use ${parent.kids}. Items at the same level must line up exactly.`);
+  };
+  let lastScalar = null;
+
+  for (let i = 0; i < lines.length; i++){
+    const raw = lines[i], ln = i + 1;
+    if (!raw.trim() || /^\s*#/.test(raw)) continue;
+    if (/^ *\t/.test(raw)){ errors.push(`Line ${ln}: a tab is used for indentation. YAML only allows spaces.`); continue; }
+    const lineCol = raw.match(/^ */)[0].length;
+    let col = lineCol, rest = raw.slice(col).replace(/\s+$/, "");
+    if (lastScalar && col > lastScalar.col && (flagged = ln))
+      errors.push(`Line ${ln}: indented under "${lastScalar.key}" (line ${lastScalar.ln}), but that key already has a value on its own line.`);
+    lastScalar = null;
+
+    let dashNode = null;
+    while (/^-(\s|$)/.test(rest)){
+      while (stack.length > 1 && (top().col > col || (top().dash && top().col === col))) stack.pop();
+      const parent = top();
+      sibling(parent, col, ln, "list");
+      const n = counters.get(parent) ?? 0; counters.set(parent, n + 1);
+      dashNode = {col, gt:[...parent.gt, "[]"], it:[...parent.it, `[${n}]`], kids:null, dash:true};
+      stack.push(dashNode);
+      const m = rest.match(/^-\s*/)[0].length;
+      col += m; rest = rest.slice(m);
+    }
+    if (!rest) continue;
+
+    const km = /^['"]/.test(rest) ? null : rest.match(/^(.+?)\s*:(?:\s+(.*))?$/);
+    if (!km){
+      if (dashNode) add(dashNode.gt, dashNode.it, cleanVal(rest), ln);
+      else errors.push(`Line ${ln}: "${rest.slice(0, 40)}" is not a "key: value" pair or a "- item". Check for a missing colon or a missing space after it.`);
+      continue;
+    }
+
+    const key = cleanVal(km[1]) || km[1];
+    while (stack.length > 1 && top().col >= col) stack.pop();
+    const parent = top();
+    sibling(parent, col, ln, "map");
+    const gt = [...parent.gt, key], it = [...parent.it, key];
+    const rawVal = (km[2] || "").trim();
+
+    if (/^[|>][-+]?\d*\s*(#.*)?$/.test(rawVal)){
+      const body = []; let j = i + 1;
+      for (; j < lines.length; j++){
+        const l = lines[j];
+        if (!l.trim()){ body.push(""); continue; }
+        if (l.match(/^ */)[0].length > lineCol) body.push(l); else break;
+      }
+      while (body.length && !body[body.length - 1].trim()) body.pop();
+      const ind = body.filter(x => x.trim()).map(x => x.match(/^ */)[0].length);
+      const min = ind.length ? Math.min(...ind) : 0;
+      if (!body.length) errors.push(`Line ${ln}: "${key}: ${rawVal}" starts a multi-line block, but no indented lines follow.`);
+      add(gt, it, body.map(x => x.slice(min)).join("\n"), ln);
+      i = j - 1;
+      continue;
+    }
+
+    const quoted = /^['"]/.test(rawVal);
+    const v = cleanVal(rawVal);
+    if (v === "" && !quoted){
+      stack.push({col, gt, it, kids:null});
+      add(gt, it, "", ln);
+    } else if (!quoted && /^\[.*\]$/.test(v)){
+      add(gt, it, "", ln);
+      splitFlow(v.slice(1, -1)).forEach((x, k) => add([...gt, "[]"], [...it, `[${k}]`], cleanVal(x), ln));
+      lastScalar = {col, key, ln};
+    } else if (!quoted && /^\{.*\}$/.test(v)){
+      add(gt, it, "", ln);
+      splitFlow(v.slice(1, -1)).forEach(pair => {
+        const pm = pair.match(/^(.+?)\s*:\s*(.*)$/);
+        if (pm) add([...gt, cleanVal(pm[1])], [...it, cleanVal(pm[1])], cleanVal(pm[2]), ln);
+      });
+      lastScalar = {col, key, ln};
+    } else {
+      add(gt, it, v, ln);
+      lastScalar = {col, key, ln};
+    }
+  }
+  return {entries, errors};
+}
+
+function globRe(p){
+  if (p instanceof RegExp) return p;
+  return new RegExp("^" + p.split(/(\*\*|\*|\[\]\?)/).map(s =>
+    s === "**" ? ".*" :
+    s === "*" ? "[^.\\[\\]]*" :
+    s === "[]?" ? "(\\[\\])?" :
+    s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("") + "$", "i");
+}
+const valMatch = (v, w) => w === undefined ? true : w instanceof RegExp ? w.test(v) : String(v).toLowerCase() === String(w).toLowerCase();
+
+function makeApi(entries, src){
+  const find = (p, w) => { const re = globRe(p); return entries.filter(e => re.test(e.gen) && valMatch(e.value, w)); };
+  return {
+    src,
+    h: (p, w) => find(p, w).length > 0,
+    count: (p, w) => find(p, w).length,
+    first: (p, w) => Math.min(Infinity, ...find(p, w).map(e => e.line)),
+    item(listPath, conds){
+      const re = globRe(listPath + "[]"), groups = new Map();
+      for (const e of entries){
+        for (let n = 1; n <= e.gt.length; n++){
+          if (e.gt[n - 1] !== "[]" || !re.test(toStr(e.gt.slice(0, n)))) continue;
+          const k = toStr(e.it.slice(0, n));
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push({rel:toStr(e.gt.slice(n)), value:e.value});
+        }
+      }
+      return [...groups.values()].some(list =>
+        Object.entries(conds).every(([rp, w]) => { const r = globRe(rp); return list.some(x => r.test(x.rel) && valMatch(x.value, w)); }));
+    }
+  };
+}
+
+/* ===================================================================
+   CHECKING (pure functions, no DOM: also used by the self-test)
+   =================================================================== */
+const norm = s => String(s).trim().replace(/\s+/g, " ").toLowerCase();
+const sameSet = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+
+// Returns {ok, results:[{l, ok, sub?}], marks}  (marks drive per-item coloring)
+function grade(ex, ans){
+  switch (ex.type){
+    case "mc": {
+      const ok = ans === ex.answer;
+      return {ok, results:[{l: ans === null || ans === undefined ? "Pick an answer first." : ok ? "Correct!" : "Not quite. Read the hint and try again.", ok}]};
+    }
+    case "multi": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = [];
+      if (ok) r.push({l:"Correct! You found exactly the right options.", ok:true});
+      else {
+        r.push({l: missing ? `${missing} correct option${missing > 1 ? "s" : ""} not selected` : "All correct options selected", ok: !missing});
+        r.push({l: extra ? `${extra} selected option${extra > 1 ? "s are" : " is"} wrong` : "No wrong options selected", ok: !extra});
+      }
+      return {ok, results:r};
+    }
+    case "order": {
+      const seq = ans || [];
+      const marks = seq.map((it, pos) => it === pos);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.items.length;
+      return {ok, marks, results:[{l: ok ? "Correct order!" : `${right}/${ex.items.length} items are in the right position.`, ok}]};
+    }
+    case "match": {
+      const sel = ans || [];
+      const marks = ex.rows.map((r, i) => sel[i] === r[1]);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.rows.length;
+      return {ok, marks, results:[{l: ok ? "All matches correct!" : `${right}/${ex.rows.length} matches correct.`, ok}]};
+    }
+    case "fill": {
+      const vals = ans || [];
+      const marks = ex.blanks.map((acc, i) => acc.some(a => norm(a) === norm(vals[i] || "")));
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.blanks.length;
+      return {ok, marks, results:[{l: ok ? "All blanks correct!" : `${right}/${ex.blanks.length} blanks correct.`, ok}]};
+    }
+    case "lines": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = ok ? [{l:"Correct! You spotted exactly the right lines.", ok:true}] : [
+        {l: missing ? `${missing} line${missing > 1 ? "s" : ""} still to find` : "You found every faulty line", ok: !missing},
+        {l: extra ? `${extra} selected line${extra > 1 ? "s are" : " is"} actually fine` : "No correct lines selected by mistake", ok: !extra}];
+      return {ok, results:r};
+    }
+    case "text": {
+      const text = String(ans || "").replace(/\r/g, "");
+      const results = [];
+      let api;
+      if (ex.lang === "yaml"){
+        const p = parseYaml(text);
+        results.push({l:"Valid YAML structure: spaces only, aligned siblings, key: value pairs", ok: p.errors.length === 0 && p.entries.length > 0, sub:p.errors});
+        api = makeApi(p.entries, text.replace(/^\s*#.*$/gm, ""));
+      } else {
+        const lines = text.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+        api = {src:text, lines};
+      }
+      for (const c of ex.checks){
+        let ok = false;
+        try { ok = !!c.t(api); } catch (e) { ok = false; }
+        results.push({l:c.l, ok});
+      }
+      return {ok: results.every(r => r.ok), results};
+    }
+  }
+  return {ok:false, results:[]};
+}
+
+// The model answer for each exercise, in the same shape grade() expects.
+function modelAnswer(ex){
+  switch (ex.type){
+    case "mc": return ex.answer;
+    case "multi": case "lines": return ex.answer.slice();
+    case "order": return ex.items.map((_, i) => i);
+    case "match": return ex.rows.map(r => r[1]);
+    case "fill": return ex.blanks.map(b => b[0]);
+    case "text": return ex.solution;
+  }
+}
+
+// Deterministic shuffle so the starting order is stable between visits.
+function scramble(id, n){
+  let seed = 0; for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (a.every((v, i) => v === i)) a.reverse();
+  return a;
+}
+
+const ALL_EX = MODULES.flatMap(m => m.exercises);
+
+/* ===================================================================
+   HIGHLIGHTER (tiny, dependency-free)
+   =================================================================== */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function commentAt(v){
+  let q = null;
+  for (let i = 0; i < v.length; i++){
+    const ch = v[i];
+    if (q){ if (ch === q) q = null; continue; }
+    if ((ch === "'" || ch === '"') && (i === 0 || /\s/.test(v[i - 1]))){ q = ch; continue; }
+    if (ch === "#" && (i === 0 || /\s/.test(v[i - 1]))) return i;
+  }
+  return -1;
+}
+function hlValue(v){
+  const ci = commentAt(v);
+  const body = ci >= 0 ? v.slice(0, ci) : v, comment = ci >= 0 ? v.slice(ci) : "";
+  const t = body.trim();
+  let out;
+  if (/^(['"]).*\1$/.test(t)) out = `<span class="ts">${esc(body)}</span>`;
+  else if (/^[|>][-+]?\d*$/.test(t)) out = `<span class="tk">${esc(body)}</span>`;
+  else if (/^(true|false|none|null|~|-?\d+(\.\d+)?)$/i.test(t)) out = `<span class="tn">${esc(body)}</span>`;
+  else out = esc(body);
+  return out + (comment ? `<span class="tc">${esc(comment)}</span>` : "");
+}
+function hlYaml(code){
+  let blockCol = -1;
+  return code.split("\n").map(line => {
+    const ind = line.match(/^ */)[0].length;
+    if (blockCol >= 0){
+      if (!line.trim() || ind > blockCol) return esc(line);
+      blockCol = -1;
+    }
+    const [, sp, dash, rest] = line.match(/^(\s*)((?:-\s+|-$)*)(.*)$/);
+    if (rest.startsWith("#")) return esc(sp + dash) + `<span class="tc">${esc(rest)}</span>`;
+    let out = esc(sp) + (dash ? `<span class="tdash">${esc(dash)}</span>` : "");
+    const km = /^['"]/.test(rest) ? null : rest.match(/^(.+?)(\s*:)(\s+.*)?$/);
+    if (km){
+      out += `<span class="tk">${esc(km[1])}</span>${esc(km[2])}`;
+      if (km[3]){
+        const lead = km[3].match(/^\s*/)[0], val = km[3].slice(lead.length);
+        out += lead + hlValue(val);
+        if (/^[|>][-+]?\d*\s*(#.*)?$/.test(val.trim())) blockCol = ind;
+      }
+    } else out += hlValue(rest);
+    return out;
+  }).join("\n");
+}
+function hlSh(code){
+  return code.split("\n").map(line => {
+    const m = line.match(/^(\s*)(#.*)$/);
+    if (m) return esc(m[1]) + `<span class="tc">${esc(m[2])}</span>`;
+    const ci = line.search(/\s#\s/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, c = ci >= 0 ? line.slice(ci) : "";
+    return esc(body).replace(/^(\s*)(git|gh|az)\b/, '$1<span class="tk">$2</span>').replace(/(\s)(--?[\w-]+)/g, '$1<span class="tt">$2</span>')
+      + (c ? `<span class="tc">${esc(c)}</span>` : "");
+  }).join("\n");
+}
+function hlText(code){
+  // highlight trailing comments in plain text blocks
+  return code.split("\n").map(line => {
+    const ci = line.search(/\s{2,}(?=\S)/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, rest = ci >= 0 ? line.slice(ci) : "";
+    // two-column blocks: label in key colour, description plain; "# …" stays a comment
+    if (/^\s*#/.test(line)) return `<span class="tc">${esc(line)}</span>`;
+    return rest ? `<span class="tk">${esc(body)}</span>${esc(rest)}` : esc(body);
+  }).join("\n");
+}
+function highlight(code, lang){
+  if (lang === "text") return hlText(code);
+  if (lang === "sh") return hlSh(code);
+  return hlYaml(code);
+}
+function codeBlock(code, lang){
+  return `<div class="codewrap"><pre><code>${highlight(code, lang || "yaml")}</code></pre><button class="copy">Copy</button></div>`;
+}
+
+/* ===================================================================
+   UI
+   =================================================================== */
+const KIND = {mc:"Single choice", multi:"Select all that apply", order:"Put in order", match:"Match", fill:"Fill in the blanks", lines:"Spot the error", text:"Write it"};
+
+function startApp(){
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem("az400:lab:identity-access:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v){ try { localStorage.setItem("az400:lab:identity-access:" + k, JSON.stringify(v)); } catch {} }
+  };
+  let done = store.get("done", []).filter(id => ALL_EX.some(e => e.id === id));
+  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const $ = s => document.querySelector(s);
+  const state = {};   // exercise id → current answer
+  const modDone = m => m.exercises.filter(e => done.includes(e.id)).length;
+
+  function renderNav(){
+    let html = "", lastGroup = "";
+    MODULES.forEach((m, i) => {
+      if (m.group !== lastGroup){ html += `<div class="group">${m.group}</div>`; lastGroup = m.group; }
+      const n = modDone(m), all = n === m.exercises.length;
+      const cls = [i === current ? "active" : "", all ? "done" : ""].join(" ");
+      html += `<button class="${cls}" data-i="${i}"><span class="num">${all ? "✓" : i + 1}</span>${m.title}<span class="cnt">${n}/${m.exercises.length}</span></button>`;
+    });
+    $("#nav").innerHTML = html;
+    $("#bar").style.width = (done.length / ALL_EX.length * 100) + "%";
+    $("#ptext").textContent = `${done.length} of ${ALL_EX.length} exercises completed`;
+  }
+
+  /* ---------- per-type input rendering ---------- */
+  function bodyHtml(ex){
+    const sid = ex.id;
+    switch (ex.type){
+      case "mc": case "multi":
+        return `<div class="opts">${ex.options.map((o, i) =>
+          `<label class="opt" data-i="${i}"><input type="${ex.type === "mc" ? "radio" : "checkbox"}" name="${sid}" value="${i}"><span>${o}</span></label>`).join("")}</div>`;
+      case "order":
+        return `<ol class="order" id="ol-${sid}"></ol>`;
+      case "match":
+        return `<table class="match">${ex.rows.map((r, i) =>
+          `<tr data-i="${i}"><td>${r[0]}</td><td><select aria-label="Answer ${i + 1}"><option value="">— choose —</option>${ex.choices.map(c => `<option>${esc(c)}</option>`).join("")}</select></td></tr>`).join("")}</table>`;
+      case "fill": {
+        let k = 0;
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => {
+          const w = Math.max(6, ...ex.blanks[+n].map(b => b.length)) + 2;
+          k++; return `<input data-b="${n}" size="${w}" aria-label="Blank ${+n + 1}" autocomplete="off" spellcheck="false">`;
+        });
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines":
+        return `<div class="lines${ex.prose ? " prose" : ""}">${ex.code.map((l, i) =>
+          `<div class="ln" data-i="${i}" role="button" tabindex="0"><span class="no">${i + 1}</span><span>${esc(l) || " "}</span></div>`).join("")}</div>`;
+      case "text":
+        return `<textarea class="${ex.lang === "yaml" ? "" : "short"}" spellcheck="false" aria-label="Answer editor"></textarea>
+          <p class="edhelp">${ex.lang === "yaml" ? "Tab / Shift+Tab indent by 2 spaces · Enter keeps the indentation · " : ""}Ctrl+Enter checks your answer · your draft is saved automatically</p>`;
+    }
+  }
+
+  function solutionHtml(ex){
+    switch (ex.type){
+      case "mc": return `<p><b>Answer:</b> ${ex.options[ex.answer]}</p>`;
+      case "multi": return `<ul class="tips">${ex.answer.map(i => `<li>${ex.options[i]}</li>`).join("")}</ul>`;
+      case "order": return `<ol class="tips">${ex.items.map(t => `<li>${t}</li>`).join("")}</ol>`;
+      case "match": return `<div class="tablewrap"><table class="ref">${ex.rows.map(r => `<tr><td>${r[0]}</td><td><b>${esc(r[1])}</b></td></tr>`).join("")}</table></div>`;
+      case "fill": {
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => `<b><u>${esc(ex.blanks[+n][0])}</u></b>`);
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines": return `<p>Faulty line${ex.answer.length > 1 ? "s" : ""}: ${ex.answer.map(i => `<b>${i + 1}</b>`).join(", ")}</p>`;
+      case "text": return codeBlock(ex.solution, ex.lang === "yaml" ? "yaml" : "text");
+    }
+  }
+
+  function wireExercise(ex, root){
+    const id = ex.id;
+    const q = s => root.querySelector(s);
+    const draftKey = "draft:" + id;
+
+    if (ex.type === "mc"){
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => { state[id] = +inp.value; clearMarks(); });
+      state[id] = null;
+    }
+    if (ex.type === "multi"){
+      state[id] = [];
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => {
+        state[id] = [...root.querySelectorAll("input:checked")].map(x => +x.value); clearMarks();
+      });
+    }
+    if (ex.type === "order"){
+      state[id] = scramble(id, ex.items.length);
+      const ol = q(".order");
+      let dragFrom = null;
+      const draw = (marks) => {
+        ol.innerHTML = state[id].map((it, pos) =>
+          `<li draggable="true" data-pos="${pos}" class="${marks ? (marks[pos] ? "right" : "wrong") : ""}"><span class="pos">${pos + 1}</span><span class="txt">${ex.items[it]}</span>
+            <span class="mv"><button class="btn small" data-mv="-1" ${pos === 0 ? "disabled" : ""} aria-label="Move up">↑</button><button class="btn small" data-mv="1" ${pos === ex.items.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button></span></li>`).join("");
+      };
+      const move = (from, to) => {
+        const a = state[id]; const [x] = a.splice(from, 1); a.splice(to, 0, x); draw();
+      };
+      ol.onclick = e => {
+        const b = e.target.closest("button[data-mv]"); if (!b) return;
+        const pos = +b.closest("li").dataset.pos, to = pos + +b.dataset.mv;
+        if (to >= 0 && to < ex.items.length) move(pos, to);
+      };
+      ol.addEventListener("dragstart", e => { const li = e.target.closest("li"); if (li){ dragFrom = +li.dataset.pos; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", ""); } catch {} } });
+      ol.addEventListener("dragover", e => { if (dragFrom !== null) e.preventDefault(); });
+      ol.addEventListener("drop", e => { e.preventDefault(); const li = e.target.closest("li"); if (li && dragFrom !== null) move(dragFrom, +li.dataset.pos); dragFrom = null; });
+      ol.addEventListener("dragend", () => { dragFrom = null; });
+      root._draw = draw;
+      draw();
+    }
+    if (ex.type === "match"){
+      state[id] = ex.rows.map(() => "");
+      root.querySelectorAll("select").forEach((s, i) => s.onchange = () => { state[id][i] = s.value; s.closest("tr").className = ""; });
+    }
+    if (ex.type === "fill"){
+      state[id] = ex.blanks.map(() => "");
+      root.querySelectorAll(".fill input").forEach(inp => {
+        inp.oninput = () => { state[id][+inp.dataset.b] = inp.value; inp.className = ""; };
+        inp.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); check(); } };
+      });
+    }
+    if (ex.type === "lines"){
+      state[id] = [];
+      const toggle = el => {
+        const i = +el.dataset.i, a = state[id];
+        if (a.includes(i)) a.splice(a.indexOf(i), 1); else a.push(i);
+        root.querySelectorAll(".ln").forEach(l => l.className = "ln" + (a.includes(+l.dataset.i) ? " sel" : ""));
+      };
+      root.querySelectorAll(".ln").forEach(el => {
+        el.onclick = () => toggle(el);
+        el.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(el); } };
+      });
+    }
+    if (ex.type === "text"){
+      const ed = q("textarea");
+      const saved = store.get(draftKey, null);
+      ed.value = saved !== null ? saved : ex.starter;
+      state[id] = ed.value;
+      const save = () => { state[id] = ed.value; store.set(draftKey, ed.value); };
+      const insert = t => {
+        ed.focus();
+        if (!document.execCommand || !document.execCommand("insertText", false, t)){
+          const s = ed.selectionStart, en = ed.selectionEnd;
+          ed.value = ed.value.slice(0, s) + t + ed.value.slice(en);
+          ed.selectionStart = ed.selectionEnd = s + t.length;
+          save();
+        }
+      };
+      ed.addEventListener("input", save);
+      ed.addEventListener("keydown", e => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(); return; }
+        if (ex.lang !== "yaml") return;
+        if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); insert("  "); return; }
+        if (e.key === "Tab" && e.shiftKey){
+          e.preventDefault();
+          const s = ed.selectionStart, ls = ed.value.lastIndexOf("\n", s - 1) + 1;
+          const n = ed.value.slice(ls, ls + 2).match(/^ {0,2}/)[0].length;
+          if (n){ ed.value = ed.value.slice(0, ls) + ed.value.slice(ls + n); ed.selectionStart = ed.selectionEnd = Math.max(ls, s - n); save(); }
+          return;
+        }
+        if (e.key === "Enter" && !e.shiftKey && !e.altKey){
+          const before = ed.value.slice(0, ed.selectionStart);
+          const line = before.slice(before.lastIndexOf("\n") + 1);
+          let ind = line.match(/^ */)[0].length;
+          const dm = line.slice(ind).match(/^(-\s+)+/);
+          if (dm && /:/.test(line)) ind += dm[0].length;
+          if (!/^\s*#/.test(line) && /(:|:\s*[|>][-+]?)\s*$/.test(line)) ind += 2;
+          e.preventDefault();
+          insert("\n" + " ".repeat(ind));
+        }
+      });
+    }
+
+    function clearMarks(){
+      root.querySelectorAll(".opt").forEach(o => o.classList.remove("right", "wrong"));
+    }
+
+    function check(){
+      const g = grade(ex, state[id]);
+      // per-item coloring
+      if (ex.type === "mc" || ex.type === "multi"){
+        clearMarks();
+        const sel = ex.type === "mc" ? (state[id] === null ? [] : [state[id]]) : state[id];
+        sel.forEach(i => root.querySelector(`.opt[data-i="${i}"]`).classList.add(
+          (ex.type === "mc" ? i === ex.answer : ex.answer.includes(i)) ? "right" : "wrong"));
+      }
+      if (ex.type === "order") root._draw(g.marks);
+      if (ex.type === "match") root.querySelectorAll(".match tr").forEach((tr, i) => tr.className = g.marks[i] ? "right" : "wrong");
+      if (ex.type === "fill") root.querySelectorAll(".fill input").forEach(inp => inp.className = g.marks[+inp.dataset.b] ? "right" : "wrong");
+      if (ex.type === "lines") root.querySelectorAll(".ln").forEach(l => {
+        const i = +l.dataset.i, sel = state[id].includes(i);
+        l.className = "ln" + (sel ? (ex.answer.includes(i) ? " right" : " wrong") : "");
+      });
+      q(".results").innerHTML = g.results.map(r =>
+        `<li class="${r.ok ? "pass" : "fail"}">${r.ok ? "✔" : "✘"} ${esc(r.l)}${(r.sub || []).map(s => `<span class="sub">↳ ${esc(s)}</span>`).join("")}</li>`).join("") +
+        (ex.type === "text" ? `<li class="${g.ok ? "pass" : "fail"}"><b>${g.results.filter(r => r.ok).length}/${g.results.length} checks passed${g.ok ? ". Nice work! 🎉" : ""}</b></li>` : "");
+      if (g.ok){
+        q(".why").style.display = "block";
+        if (!done.includes(id)){ done.push(id); store.set("done", done); renderNav(); }
+        root.classList.add("solved");
+      }
+    }
+
+    q(".checkBtn").onclick = check;
+    q(".hintBtn").onclick = () => { const h = q(".hint"); h.style.display = h.style.display === "block" ? "none" : "block"; };
+    q(".solBtn").onclick = e => {
+      const s = q(".solution"), show = s.style.display !== "block";
+      s.style.display = show ? "block" : "none";
+      q(".why").style.display = show || root.classList.contains("solved") ? "block" : "none";
+      e.target.textContent = show ? "Hide solution" : "Show solution";
+    };
+    q(".resetBtn").onclick = () => {
+      if (ex.type === "text") store.set(draftKey, null);
+      const fresh = document.createElement("section");
+      root.replaceWith(fresh);
+      buildExercise(ex, fresh);
+    };
+  }
+
+  function buildExercise(ex, el){
+    const n = ALL_EX.indexOf(ex) + 1;
+    el.className = "exercise" + (done.includes(ex.id) ? " solved" : "");
+    el.id = "ex-" + ex.id;
+    el.innerHTML = `
+      <h3>🧪 ${n}. ${ex.title} <span class="kind">${KIND[ex.type]}</span> <span class="badge">Completed</span></h3>
+      <div>${ex.q}</div>
+      ${bodyHtml(ex)}
+      <div class="btns">
+        <button class="btn primary checkBtn">Check my answer</button>
+        <button class="btn hintBtn">Hint</button>
+        <button class="btn solBtn">Show solution</button>
+        <button class="btn resetBtn">Reset</button>
+      </div>
+      <div class="hint">💡 ${ex.hint}</div>
+      <ul class="results"></ul>
+      <div class="solution"><p class="solhead">Model answer</p>${solutionHtml(ex)}</div>
+      <div class="why"><b>Why:</b> ${ex.why}</div>`;
+    wireExercise(ex, el);
+  }
+
+  function renderModule(){
+    const m = MODULES[current];
+    const sections = m.sections.map(s => `
+        <h3>${s.h}</h3>
+        ${s.p ? `<p>${s.p}</p>` : ""}
+        ${s.file ? `<div class="file">${s.file}</div>` : ""}
+        ${s.code ? codeBlock(s.code, s.lang) : ""}
+        ${s.after || ""}`).join("");
+
+    $("#content").innerHTML = `
+      <span class="tag">Module ${current + 1} of ${MODULES.length} · ${m.tag}</span>
+      <h2>${m.title}</h2>
+      <p class="lead">${m.intro}</p>
+      ${sections}
+      ${m.tip ? `<div class="note exam">🎯 <b>AZ-400 exam tip:</b> ${m.tip}</div>` : ""}
+      <h3 style="margin-top:36px">Exercises (${m.exercises.length})</h3>
+      <div id="exlist"></div>
+      <div class="navfoot">
+        <button class="btn" id="prevBtn" ${current === 0 ? "disabled" : ""}>← Previous</button>
+        <button class="btn" id="nextBtn" ${current === MODULES.length - 1 ? "disabled" : ""}>Next →</button>
+      </div>`;
+    const list = $("#exlist");
+    m.exercises.forEach(ex => { const el = document.createElement("section"); list.appendChild(el); buildExercise(ex, el); });
+    $("#prevBtn").onclick = () => go(current - 1);
+    $("#nextBtn").onclick = () => go(current + 1);
+    renderNav();
+    window.scrollTo(0, 0);
+  }
+
+  function go(i){
+    if (i < 0 || i >= MODULES.length) return;
+    current = i; store.set("current", i);
+    if (side.classList.contains("open")) showMenu(false);
+    renderModule();
+  }
+
+  $("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+  const side = $("#side"), menu = $("#menuBtn");
+  function showMenu(open) {
+    side.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", String(open));
+    if (open) $("#hideMenu").focus();
+    else menu.focus({preventScroll: true});
+  }
+  menu.onclick = () => showMenu(true);
+  $("#hideMenu").onclick = () => showMenu(false);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && side.classList.contains("open")) showMenu(false);
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.classList.contains("copy")) return;
+    const text = e.target.previousElementSibling.innerText;
+    navigator.clipboard?.writeText(text).then(() => { e.target.textContent = "Copied!"; setTimeout(() => e.target.textContent = "Copy", 1200); });
+  });
+  $("#themeBtn").onclick = () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark"; store.set("theme", root.dataset.theme);
+  };
+  $("#resetAllBtn").onclick = () => {
+    if (!confirm("Reset all progress and saved drafts for this lab?")) return;
+    done = []; store.set("done", done);
+    ALL_EX.filter(e => e.type === "text").forEach(e => store.set("draft:" + e.id, null));
+    renderModule();
+  };
+  const t = store.get("theme", null); if (t) document.documentElement.dataset.theme = t;
+
+  renderModule();
+}
+
+if (typeof document !== "undefined" && document.getElementById("content")) startApp();
+</script>
+</body>
+</html>

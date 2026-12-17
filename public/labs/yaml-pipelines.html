@@ -1,0 +1,3058 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YAML Pipelines Practice Lab</title>
+<style>
+:root{
+  --bg:#f6f8fc; --panel:#ffffff; --text:#15213a; --muted:#5d6678; --line:#e1e5ec;
+  --accent:#365df4; --accent-soft:#edf1ff; --ok:#127a3c; --ok-soft:#e5f5eb; --bad:#b42318; --bad-soft:#fdecea;
+  --warn:#a35200; --warn-soft:#fdf1e3;
+  --code-bg:#0f1720; --code-text:#d6dde8;
+  --k:#7cc4ff; --s:#f2b880; --c:#7d8a9c; --d:#d7a6ff; --n:#9fe3a8; --t:#6fd6c9;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+    --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+    --warn:#f0b450; --warn-soft:#2b2112;
+    --code-bg:#0a0d12;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+  --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+  --warn:#f0b450; --warn-soft:#2b2112;
+  --code-bg:#0a0d12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code,pre,textarea{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:18px;margin:0 8px 4px}
+aside .sub{color:var(--muted);font-size:13px;margin:0 8px 14px}
+.progress{height:6px;background:var(--line);border-radius:4px;margin:0 8px 6px;overflow:hidden}
+.progress>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+.ptext{font-size:12px;color:var(--muted);margin:0 8px 14px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--text);
+  padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button:hover{background:var(--accent-soft)}
+nav button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav .num{flex:0 0 24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+nav button.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+nav .cnt{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400}
+nav .group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+.sidefoot{margin:18px 8px 0;display:grid;gap:10px;justify-items:start}
+.sidefoot a{font-size:13px;color:var(--accent)}
+.theme{font-size:13px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;cursor:pointer}
+main{padding:32px 40px 80px;max-width:980px;width:100%}
+.tag{display:inline-block;font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:20px;margin-bottom:8px}
+h2{font-size:28px;margin:0 0 8px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:8px 0}
+.lead{color:var(--muted);font-size:17px}
+:not(pre)>code{background:var(--accent-soft);padding:1px 6px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+.codewrap{position:relative;margin:12px 0}
+pre{background:var(--code-bg);color:var(--code-text);padding:16px 18px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.55;margin:0}
+.file{font-size:12px;color:var(--muted);margin:12px 0 -6px;font-family:Consolas,monospace}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;background:#ffffff1a;color:#cfd8e3;border:0;border-radius:6px;padding:4px 9px;cursor:pointer}
+.copy:hover{background:#ffffff33}
+.tk{color:var(--k)} .ts{color:var(--s)} .tc{color:var(--c);font-style:italic} .td{color:var(--d)} .tn{color:var(--n)} .tt{color:var(--t)}
+.tdash{color:var(--c)}
+ul.tips,ol.tips{padding-left:20px} .tips li{margin:4px 0}
+table.ref{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+table.ref th,table.ref td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.ref th{background:var(--accent-soft);font-weight:600}
+.tablewrap{overflow-x:auto}
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15px}
+.note.exam{border-left-color:var(--warn);background:var(--warn-soft)}
+.exercise{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.exercise h3{margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exercise h3 .kind{font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 10px}
+.exercise h3 .badge{font-size:12px;background:var(--ok);color:#fff;border-radius:20px;padding:2px 10px;display:none}
+.exercise.solved h3 .badge{display:inline-block}
+.exercise.solved{border-color:var(--ok)}
+textarea{width:100%;min-height:220px;background:var(--code-bg);color:var(--code-text);border:1px solid var(--line);border-radius:10px;
+  padding:14px;font-size:14px;line-height:1.55;resize:vertical;tab-size:2;outline:none;white-space:pre;overflow:auto}
+textarea.short{min-height:120px;white-space:pre-wrap}
+textarea:focus{border-color:var(--accent)}
+.edhelp{font-size:12px;color:var(--muted);margin:4px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.small{padding:2px 9px;font-size:13px}
+.results{list-style:none;padding:0;margin:10px 0}
+.results li{padding:6px 12px;border-radius:7px;margin:4px 0;font-size:14px}
+.results li.pass{background:var(--ok-soft);color:var(--ok)}
+.results li.fail{background:var(--bad-soft);color:var(--bad)}
+.results li .sub{display:block;font-size:13px;margin:2px 0 0 18px;opacity:.9}
+.hint{display:none;background:var(--accent-soft);padding:10px 14px;border-radius:8px;font-size:15px;margin:8px 0}
+.why{display:none;border-left:3px solid var(--ok);background:var(--ok-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:15px}
+.solution{display:none;margin:10px 0}
+.solution .solhead{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+/* choice */
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin-top:5px;flex:0 0 auto}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* order */
+.order{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.order li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.order li .pos{flex:0 0 24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:600}
+.order li .txt{flex:1}
+.order li .mv{display:flex;gap:4px}
+.order li.right{border-color:var(--ok);background:var(--ok-soft)}
+.order li.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* match */
+.match{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.match td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+.match td:first-child{width:58%}
+.match select{width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px}
+.match tr.right td{background:var(--ok-soft)}
+.match tr.wrong td{background:var(--bad-soft)}
+/* fill */
+.fill{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0;line-height:2.3}
+.fill.mono{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre-wrap;line-height:2.2}
+.fill input{font:inherit;font-size:14px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);min-width:90px}
+.fill input.right{border-color:var(--ok);background:var(--ok-soft)}
+.fill input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* lines */
+.lines{background:var(--code-bg);border-radius:10px;padding:8px 0;margin:12px 0;overflow:auto}
+.lines .ln{display:flex;gap:12px;padding:2px 14px;cursor:pointer;color:var(--code-text);font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre;border-left:3px solid transparent}
+.lines .ln:hover{background:#ffffff12}
+.lines .ln .no{color:var(--c);user-select:none;min-width:20px;text-align:right}
+.lines .ln.sel{background:#f2b88026;border-left-color:var(--s)}
+.lines .ln.right{background:#4cc27a2e;border-left-color:var(--n)}
+.lines .ln.wrong{background:#ff7b7230;border-left-color:#ff7b72}
+.lines.prose .ln{font-family:inherit;white-space:normal}
+.navfoot{display:flex;justify-content:space-between;margin-top:30px}
+.menu{display:none}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;inset:0 30% 0 0;z-index:5;transform:translateX(-105%);transition:transform .2s;height:100vh}
+  aside.open{transform:none;box-shadow:0 0 40px #0006}
+  main{padding:16px 16px 60px}
+  .menu{display:inline-block;margin-bottom:12px}
+  h2{font-size:23px}
+  .match td{display:block;width:100% !important;border:0;padding:4px 6px}
+  .match tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}
+}
+
+.lab-links{display:flex;align-items:center;justify-content:space-between;margin:0 8px 12px}
+.lab-links a{color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}
+.lab-links a:hover{text-decoration:underline}
+h2{line-height:1.28;letter-spacing:-.025em}
+main{min-width:0;overflow-wrap:anywhere}
+main input,main select{max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:820px){
+  aside:not(.open){visibility:hidden}
+  aside{width:min(330px,90%);height:100dvh}
+  .lab-links .menu{margin:0}
+  nav button,.btn,.theme{min-height:40px}
+  .btn.small{min-height:32px}
+  input,select,textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="lab-links">
+      <a href="../#/labs" target="_top">← All labs</a>
+      <button class="btn menu" id="hideMenu">Close</button>
+    </div>
+    <h1>YAML Pipelines Lab</h1>
+    <p class="sub">AZ-400 · 3.4 Pipeline authoring in YAML</p>
+    <div class="progress"><div id="bar"></div></div>
+    <p class="ptext" id="ptext"></p>
+    <nav id="nav"></nav>
+    <div class="sidefoot">
+      <button class="theme" id="themeBtn">Toggle theme</button>
+      <button class="theme" id="resetAllBtn">Reset progress</button>
+      <a href="../#/labs/azure-pipelines" target="_top">Open the Azure Pipelines Practice Lab</a>
+      <a href="../#/labs/flow-of-work" target="_top">Open the Flow of Work Practice Lab</a>
+    </div>
+  </aside>
+  <main>
+    <button class="btn menu" id="menuBtn" aria-controls="side" aria-expanded="false">☰ Modules</button>
+    <div id="content"></div>
+  </main>
+</div>
+
+<script>
+/* ===================================================================
+   MODULE DATA
+   Exercise types (all share: id, title, q, hint, why):
+     mc     options[], answer: index
+     multi  options[], answer: [indexes]           (select all that apply)
+     order  items[] in the CORRECT order (shown shuffled)
+     match  rows: [[left html, correct choice]], choices[]
+     fill   tpl with [[0]], [[1]]… blanks, blanks: [[accepted…]]  (first = shown in solution)
+     lines  code: [lines], answer: [line indexes]  (click the faulty lines)
+     text   lang: "yaml" | "text", starter, checks: [{l, t: api => bool}], solution
+            yaml → api is the YAML query api (h, item, count, first, src)
+   =================================================================== */
+
+/* ---- small helpers used by the checks ---- */
+// normalise an expression: drop whitespace, lower case (expression strings must be single-quoted)
+const NX = s => String(s || "").replace(/\s+/g, "").toLowerCase();
+// main branch condition, in any of the usual equivalent spellings
+const MAIN_RE = /eq\(variables\['build\.sourcebranch'\],'refs\/heads\/main'\)|eq\('refs\/heads\/main',variables\['build\.sourcebranch'\]\)/;
+const isMainCond = v => MAIN_RE.test(NX(v));
+const hasSucc = v => /succeeded\(\)/.test(NX(v)) && /^and\(/.test(NX(v));
+// "trigger includes branch b" in short or full form
+const trig = (a, b) => a.h("trigger[]", b) || a.h("trigger.branches.include[]", b);
+// a value that is $(name)
+const macro = n => new RegExp("^\\$\\(\\s*" + n.replace(/\./g, "\\.") + "\\s*\\)$", "i");
+// ${{ parameters.x }} anywhere
+const tplP = n => new RegExp("\\$\\{\\{\\s*parameters\\.?\\[?'?" + n + "'?\\]?\\s*\\}\\}", "i");
+
+const MODULES = [
+/* ================================================================ 1 */
+{
+  group:"Azure Pipelines YAML",
+  title:"Pipeline anatomy",
+  tag:"stages · jobs · steps · tasks · pools · scripts",
+  intro:`A YAML pipeline is a tree: a <b>pipeline</b> has <b>stages</b>, a stage has <b>jobs</b>, a job runs <b>steps</b> on one agent from a <b>pool</b>. Knowing exactly which keyword lives at which level is what most exam "what is wrong with this YAML" questions test.`,
+  sections:[
+    {h:"The hierarchy", lang:"text", code:`pipeline
+├─ trigger / pr / schedules / resources / variables / parameters
+└─ stages:                 run one after another by default
+   └─ - stage: Build
+        jobs:              run in parallel by default (if agents are free)
+        └─ - job: Compile        a normal job
+           - deployment: Web     a deployment job (targets an environment)
+             pool:               which agents (job, stage or pipeline level)
+             steps:              run in sequence on ONE agent, sharing its workspace
+             ├─ - script / bash / pwsh / powershell   inline scripts
+             ├─ - task: Name@major                     a packaged task
+             ├─ - checkout / download / publish        shortcuts
+             └─ - template: file.yml                   insert a step template`,
+     p:`If the pipeline has only one stage you can start at <code>jobs:</code>; with one job you can start at <code>steps:</code>. Azure Pipelines wraps them in an implicit stage and job. You can't mix levels: a stage can't hold <code>steps:</code> directly.`},
+    {h:"A two-stage pipeline", file:"azure-pipelines.yml", code:`trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest            # Microsoft-hosted agent, used by every job below
+
+stages:
+  - stage: Build
+    jobs:
+      - job: Compile
+        steps:
+          - task: DotNetCoreCLI@2   # always Name@majorVersion
+            inputs:
+              command: build
+              projects: '**/*.csproj'
+          - script: echo "Built $(Build.BuildNumber)"
+            displayName: Show build number
+
+  - stage: Test
+    jobs:
+      - job: UnitTests
+        pool:
+          name: LinuxSelfHosted     # self-hosted pool, overrides the default
+          demands:
+            - Agent.OS -equals Linux
+        steps:
+          - task: DotNetCoreCLI@2
+            inputs:
+              command: test`},
+    {h:"Step properties you'll meet everywhere", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Property</th><th>Meaning</th></tr>
+<tr><td><code>displayName</code></td><td>Label in the run log</td></tr>
+<tr><td><code>name</code></td><td>Reference name of the step (needed for output variables)</td></tr>
+<tr><td><code>condition</code></td><td>When the step runs; default <code>succeeded()</code></td></tr>
+<tr><td><code>continueOnError</code></td><td><code>true</code> = a failure makes the job "succeeded with issues" instead of failed</td></tr>
+<tr><td><code>timeoutInMinutes</code></td><td>Cancel the step after this time</td></tr>
+<tr><td><code>env</code></td><td>Environment variables for this step (the only way to pass secrets to scripts)</td></tr>
+<tr><td><code>enabled</code></td><td><code>false</code> skips the step</td></tr>
+</table></div>`}
+  ],
+  tip:`Tasks are referenced as <code>Name@major</code> (<code>AzureCLI@2</code>, <code>DotNetCoreCLI@2</code>). Without the <code>@</code> version, the pipeline doesn't compile. Steps in a job share one agent and its file system; <b>jobs</b> can run on different agents, so files move between jobs only through <b>artifacts</b> (or caches).`,
+  exercises:[
+    {id:"an1", type:"text", lang:"yaml", title:"Write a two-stage pipeline",
+     q:`Write <code>azure-pipelines.yml</code>:
+      <ul class="tips">
+        <li>CI trigger on <code>main</code>; default pool Microsoft-hosted <code>ubuntu-latest</code></li>
+        <li>stage <code>Build</code> with job <code>Compile</code>: a <code>DotNetCoreCLI@2</code> task with <code>command: build</code>, then a script step with a <code>displayName</code></li>
+        <li>stage <code>Test</code> (after Build) with job <code>UnitTests</code>: a <code>DotNetCoreCLI@2</code> task with <code>command: test</code></li>
+      </ul>`,
+     starter:`# azure-pipelines.yml
+`,
+     checks:[
+       {l:"CI trigger includes main", t:a => trig(a, "main")},
+       {l:"A pool with vmImage ubuntu-latest", t:a => a.h("**pool.vmImage", "ubuntu-latest")},
+       {l:"Stages Build and Test, Build first", t:a => a.item("stages", {stage:"Build"}) && a.item("stages", {stage:"Test"}) && a.first("stages[].stage", "Build") < a.first("stages[].stage", "Test")},
+       {l:"Build contains job Compile, Test contains job UnitTests", t:a => a.item("stages", {stage:"Build", "jobs[].job":"Compile"}) && a.item("stages", {stage:"Test", "jobs[].job":"UnitTests"})},
+       {l:"Compile runs DotNetCoreCLI@2 with command: build", t:a => a.item("stages[].jobs", {job:"Compile", "steps[].task":/^DotNetCoreCLI@2$/}) && a.item("stages[].jobs[].steps", {task:/^DotNetCoreCLI@2$/, "inputs.command":"build"})},
+       {l:"UnitTests runs DotNetCoreCLI@2 with command: test", t:a => a.item("stages[].jobs", {job:"UnitTests", "steps[].task":/^DotNetCoreCLI@2$/, "steps[].inputs.command":"test"})},
+       {l:"Compile has a script step with a displayName", t:a => a.item("stages[].jobs", {job:"Compile", "steps[].script":/\S/, "steps[].displayName":/\S/})},
+       {l:"No steps: directly under a stage", t:a => !a.h("stages[].steps**")}
+     ],
+     hint:`Each stage item: <code>- stage: Name</code> then <code>jobs:</code> lined up with <code>stage</code>. Each job item: <code>- job: Name</code> then <code>steps:</code>. Tasks need the version suffix <code>@2</code>.`,
+     solution:`trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Build
+    jobs:
+      - job: Compile
+        steps:
+          - task: DotNetCoreCLI@2
+            inputs:
+              command: build
+              projects: '**/*.csproj'
+          - script: echo "Build $(Build.BuildNumber) done"
+            displayName: Report build
+
+  - stage: Test
+    jobs:
+      - job: UnitTests
+        steps:
+          - task: DotNetCoreCLI@2
+            inputs:
+              command: test
+              projects: '**/*Tests.csproj'`,
+     why:`Stages without <code>dependsOn</code> run in the order they are written, so Test waits for Build. The pipeline-level <code>pool</code> is the default for every job; a job or stage can override it.`},
+    {id:"an2", type:"lines", title:"Spot the structural errors",
+     q:`This pipeline fails to compile. Click the <b>two</b> faulty lines.`,
+     code:[
+       "trigger:",
+       "  - main",
+       "pool:",
+       "  vmImage: ubuntu-latest",
+       "stages:",
+       "  - stage: Build",
+       "    steps:",
+       "      - script: dotnet build",
+       "  - stage: Test",
+       "    jobs:",
+       "      - job: UnitTests",
+       "        steps:",
+       "          - task: DotNetCoreCLI",
+       "            inputs:",
+       "              command: test"
+     ], answer:[6,12],
+     hint:`One line skips a level of the hierarchy; one line references a task in an incomplete way.`,
+     why:`A stage contains <code>jobs:</code>, never <code>steps:</code> directly (only a pipeline with a single implicit stage and job can start at <code>steps:</code>). And a task must name its major version: <code>DotNetCoreCLI@2</code>.`},
+    {id:"an3", type:"match", title:"Which step keyword?",
+     q:`Match each need to the step keyword you'd use.`,
+     choices:["script","pwsh","task","checkout","publish","download","template"],
+     rows:[
+       ["Run <code>npm ci</code> with the default shell of the agent (cmd.exe on Windows, Bash on Linux/macOS)","script"],
+       ["Run a PowerShell Core script that behaves the same on Windows, Linux and macOS","pwsh"],
+       ["Run <code>AzureWebApp@1</code> to deploy a web app","task"],
+       ["Clone a second repository declared under <code>resources.repositories</code>","checkout"],
+       ["Upload the build output as a pipeline artifact","publish"],
+       ["Fetch a pipeline artifact produced by an earlier stage","download"],
+       ["Insert the shared steps from <code>steps/build.yml</code>","template"]
+     ],
+     hint:`<code>bash</code> and <code>pwsh</code> pin the shell; <code>script</code> uses the platform default. <code>publish</code>/<code>download</code> are shortcuts for the pipeline-artifact tasks.`,
+     why:`<code>script</code> runs in cmd.exe on Windows and Bash elsewhere; <code>pwsh</code> is cross-platform PowerShell (<code>powershell</code> is Windows PowerShell). <code>checkout</code>, <code>publish</code> and <code>download</code> are shortcuts; <code>template</code> inserts a step template at compile time.`},
+    {id:"an4", type:"mc", title:"Passing files between jobs",
+     q:`Job <code>Build</code> writes a zip to <code>$(Build.ArtifactStagingDirectory)</code>. Job <code>Deploy</code> in the same stage has <code>dependsOn: Build</code> and needs that zip. What's the correct approach?`,
+     options:[
+       "Nothing: jobs in the same stage share one workspace, so the file is already there",
+       "Publish the folder as a pipeline artifact in Build and download it in Deploy",
+       "Reference $(Build.ArtifactStagingDirectory) from Deploy: the variable points to the same folder",
+       "Move both jobs into one stage-level steps: block"
+     ], answer:1,
+     hint:`Each job can get a different agent machine.`,
+     why:`Every job gets its own agent (and a fresh one on Microsoft-hosted pools), so nothing on disk survives between jobs. Pipeline artifacts (<code>publish</code> / <code>download</code>) are the supported way to hand files from one job or stage to another.`}
+  ]
+},
+/* ================================================================ 2 */
+{
+  group:"Azure Pipelines YAML",
+  title:"Trigger rules",
+  tag:"CI · PR · schedules · pipeline & resource triggers",
+  intro:`Triggers decide <b>when</b> a pipeline runs: a push (<b>CI</b>), a pull request (<b>PR</b>), a clock (<b>schedules</b>), or another pipeline or resource finishing (<b>resource triggers</b>). Filters narrow them down by branch, path or tag.`,
+  sections:[
+    {h:"CI trigger", code:`trigger:                      # no trigger key at all = CI on every branch
+  batch: true                 # while a run is in progress, collect new pushes into ONE next run
+  branches:
+    include:
+      - main
+      - releases/*
+    exclude:
+      - releases/old*
+  paths:
+    include:
+      - src
+    exclude:
+      - src/docs/*
+  tags:
+    include:
+      - v*
+
+# trigger: none               # disable CI (manual, scheduled, resource triggers still work)`,
+     p:`Exclude wins over include.`},
+    {h:"PR trigger", code:`pr:                           # GitHub and Bitbucket Cloud repos only
+  autoCancel: true            # a new push to the PR cancels the running validation
+  drafts: false               # don't validate draft PRs (GitHub)
+  branches:
+    include:
+      - main                  # TARGET branch of the PR
+  paths:
+    exclude:
+      - docs/*`,
+     p:`For <b>Azure Repos Git</b> the <code>pr:</code> key is ignored. PR validation is configured as a <b>branch policy → Build validation</b> on the target branch.`},
+    {h:"Scheduled trigger", code:`schedules:
+  - cron: '0 3 * * 1-5'        # min hour day-of-month month day-of-week, in UTC
+    displayName: Weekday nightly
+    branches:
+      include:
+        - main
+    always: false              # default: skip if nothing changed since the last successful scheduled run`,
+     p:`Scheduled runs defined in the pipeline settings UI take precedence over YAML <code>schedules</code>. Remove the UI schedules to let YAML ones apply.`},
+    {h:"Pipeline-completion and other resource triggers", code:`resources:
+  pipelines:
+    - pipeline: app            # alias you use in this pipeline
+      source: Contoso-CI       # name of the upstream pipeline definition
+      project: Shared          # only when it lives in another project
+      trigger:                 # or: trigger: true (any branch)
+        branches:
+          include:
+            - main
+        stages:                # optional: fire when these stages complete
+          - Build
+  repositories:
+    - repository: config
+      type: git                # repository resource triggers: Azure Repos Git only
+      name: Contoso/app-config
+      trigger:
+        - main`,
+     p:`A run started by a resource has <code>Build.Reason = ResourceTrigger</code>. Artifacts of the triggering run are downloaded with <code>- download: app</code> and land in <code>$(Pipeline.Workspace)/app/&lt;artifact&gt;</code>.`}
+  ],
+  tip:`Classic traps: Azure Repos PR builds come from <b>branch policies</b>, not <code>pr:</code>. Cron is <b>UTC</b>. <code>always: true</code> runs even with no changes. <code>batch: true</code> doesn't cancel runs; it queues the pushes into one follow-up run. Pipeline-completion triggers live under <code>resources.pipelines[].trigger</code>.`,
+  exercises:[
+    {id:"tr1", type:"text", lang:"yaml", title:"Filtered and batched CI trigger",
+     q:`Write the <code>trigger</code> block (and <code>pr</code>) so that:
+      <ul class="tips">
+        <li>pushes to <code>main</code> and any <code>release/*</code> branch run the pipeline, but <b>not</b> <code>release/legacy</code></li>
+        <li>pushes arriving during a running build are combined into one run</li>
+        <li>commits that touch only the <code>docs</code> folder don't start a run</li>
+        <li>pushing a tag that starts with <code>v</code> also starts a run</li>
+        <li>the repo is on GitHub, and PR validation must be off for this pipeline</li>
+      </ul>`,
+     starter:`# azure-pipelines.yml (triggers only)
+`,
+     checks:[
+       {l:"batch: true", t:a => a.h("trigger.batch", "true")},
+       {l:"branches.include has main and release/*", t:a => a.h("trigger.branches.include[]", "main") && a.h("trigger.branches.include[]", "release/*")},
+       {l:"branches.exclude has release/legacy", t:a => a.h("trigger.branches.exclude[]", "release/legacy")},
+       {l:"paths.exclude has the docs folder", t:a => a.h("trigger.paths.exclude[]", /^\/?docs(\/\*{0,2})?$/)},
+       {l:"tags.include has v*", t:a => a.h("trigger.tags.include[]", "v*")},
+       {l:"pr: none", t:a => a.h("pr", "none")}
+     ],
+     hint:`Use the full form: <code>trigger:</code> with <code>batch</code>, <code>branches</code>, <code>paths</code> and <code>tags</code> as siblings, each with <code>include</code>/<code>exclude</code> lists. <code>pr</code> is a separate top-level key.`,
+     solution:`trigger:
+  batch: true
+  branches:
+    include:
+      - main
+      - release/*
+    exclude:
+      - release/legacy
+  paths:
+    exclude:
+      - docs
+  tags:
+    include:
+      - v*
+
+pr: none`,
+     why:`<code>batch: true</code> makes the system wait until the current run finishes and then start one run with all new changes, which saves agents on busy branches. Exclude filters win over include, so <code>release/legacy</code> never builds. A path-only change under <code>docs</code> is filtered out.`},
+    {id:"tr2", type:"text", lang:"yaml", title:"Trigger on another pipeline",
+     q:`A deployment pipeline must start automatically when the build pipeline <code>Contoso-CI</code> completes a run on <code>main</code>. Write it:
+      <ul class="tips">
+        <li>no CI trigger and no PR trigger for the deployment pipeline itself</li>
+        <li>a pipeline resource with alias <code>build</code>, source <code>Contoso-CI</code>, triggered for branch <code>main</code></li>
+        <li>pool <code>ubuntu-latest</code>; steps: download artifact <code>drop</code> from that resource with the <code>download</code> shortcut, then a script that lists <code>$(Pipeline.Workspace)/build/drop</code></li>
+      </ul>`,
+     starter:`# deploy-pipeline.yml
+`,
+     checks:[
+       {l:"trigger: none and pr: none", t:a => a.h("trigger", "none") && a.h("pr", "none")},
+       {l:"resources.pipelines item with pipeline: build and source: Contoso-CI", t:a => a.item("resources.pipelines", {pipeline:"build", source:"Contoso-CI"})},
+       {l:"…triggered for branch main", t:a => a.item("resources.pipelines", {pipeline:"build", "trigger.branches.include[]":"main"}) || a.item("resources.pipelines", {pipeline:"build", "trigger.branches[]":"main"})},
+       {l:"A download step for resource build, artifact drop", t:a => a.item("**steps", {download:"build", artifact:"drop"})},
+       {l:"A script lists $(Pipeline.Workspace)/build/drop", t:a => a.h("**steps[].*", /\$\(Pipeline\.Workspace\)\/build\/drop/i)}
+     ],
+     hint:`<code>resources:</code> → <code>pipelines:</code> → <code>- pipeline: build</code>, with <code>source</code> and <code>trigger.branches.include</code> lined up under it. The download step is <code>- download: build</code> plus <code>artifact: drop</code>.`,
+     solution:`trigger: none
+pr: none
+
+resources:
+  pipelines:
+    - pipeline: build
+      source: Contoso-CI
+      trigger:
+        branches:
+          include:
+            - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - download: build
+    artifact: drop
+  - script: ls -R $(Pipeline.Workspace)/build/drop`,
+     why:`A pipeline-completion trigger is declared on the <b>downstream</b> pipeline as a pipeline resource. Turning off its own CI trigger stops it from also running on every push to its repo. Artifacts of a pipeline resource land in <code>$(Pipeline.Workspace)/&lt;alias&gt;/&lt;artifact&gt;</code>.`},
+    {id:"tr3", type:"mc", title:"Why doesn't my PR build start?",
+     q:`Your code is in <b>Azure Repos Git</b>. You add this to <code>azure-pipelines.yml</code> on <code>main</code>, open a pull request into <code>main</code>, and nothing runs.<br><code>pr:<br>&nbsp;&nbsp;branches:<br>&nbsp;&nbsp;&nbsp;&nbsp;include: [ main ]</code><br>What should you do?`,
+     options:[
+       "Change the trigger to pr: true",
+       "Add a Build validation branch policy on main that runs this pipeline",
+       "Add autoCancel: false to the pr block",
+       "Move the pr block into the trigger block"
+     ], answer:1,
+     hint:`The <code>pr:</code> keyword is supported for GitHub and Bitbucket Cloud.`,
+     why:`For Azure Repos Git, YAML <code>pr:</code> triggers are ignored. PR validation is configured with a <b>branch policy</b> on the target branch (Build validation), which can also make the build a required check before completing the PR.`},
+    {id:"tr4", type:"text", lang:"yaml", title:"Two schedules",
+     q:`Write a pipeline that runs <b>only</b> on schedules:
+      <ul class="tips">
+        <li>no CI trigger, no PR trigger</li>
+        <li>schedule 1: Monday to Friday at <b>22:00 UTC</b> on <code>main</code>, displayName <code>Weekday nightly</code>, <b>only if</b> there are changes</li>
+        <li>schedule 2: Sunday at <b>02:00 UTC</b> on <code>main</code> and <code>releases/*</code>, displayName <code>Weekly full build</code>, <b>even if</b> nothing changed</li>
+      </ul>`,
+     starter:`# nightly.yml
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - script: ./build.sh --full
+`,
+     checks:[
+       {l:"trigger: none and pr: none", t:a => a.h("trigger", "none") && a.h("pr", "none")},
+       {l:"Weekday schedule: cron 0 22 * * 1-5", t:a => a.item("schedules", {cron:/^0\s+22\s+\*\s+\*\s+(1-5|mon-fri)$/i})},
+       {l:"…on main, displayName Weekday nightly", t:a => a.item("schedules", {cron:/\s22\s/, displayName:"Weekday nightly", "branches.include[]":"main"})},
+       {l:"…without always: true", t:a => !a.item("schedules", {cron:/\s22\s/, always:"true"})},
+       {l:"Sunday schedule: cron 0 2 * * 0", t:a => a.item("schedules", {cron:/^0\s+2\s+\*\s+\*\s+(0|sun)$/i})},
+       {l:"…on main and releases/*, displayName Weekly full build", t:a => a.item("schedules", {cron:/^0\s+2\s/, displayName:"Weekly full build", "branches.include[]":"main"}) && a.item("schedules", {cron:/^0\s+2\s/, "branches.include[]":"releases/*"})},
+       {l:"…with always: true", t:a => a.item("schedules", {cron:/^0\s+2\s/, always:"true"})}
+     ],
+     hint:`<code>schedules</code> is a list; each item starts with <code>- cron: '…'</code> (quote it). Cron fields: minute, hour, day of month, month, day of week (0 = Sunday).`,
+     solution:`trigger: none
+pr: none
+
+schedules:
+  - cron: '0 22 * * 1-5'
+    displayName: Weekday nightly
+    branches:
+      include:
+        - main
+  - cron: '0 2 * * 0'
+    displayName: Weekly full build
+    branches:
+      include:
+        - main
+        - releases/*
+    always: true
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - script: ./build.sh --full`,
+     why:`<code>always</code> defaults to <code>false</code>: a scheduled run is skipped when the branch hasn't changed since the last successful scheduled run. Times are UTC, so adjust for your time zone. <code>trigger: none</code> doesn't affect schedules.`},
+    {id:"tr6", type:"multi", title:"Trigger facts",
+     q:`Select <b>all</b> true statements about Azure Pipelines YAML triggers.`,
+     options:[
+       "If a YAML pipeline has no trigger key, pushes to every branch start a CI run",
+       "Cron schedules are evaluated in the time zone of the Azure DevOps organization",
+       "Schedules defined in the pipeline settings UI take precedence over YAML schedules",
+       "With batch: true, every push still gets its own run, but older runs are canceled",
+       "Repository resource triggers work for GitHub repositories declared under resources.repositories",
+       "trigger: none disables CI, but the pipeline can still run manually, on a schedule or from a pipeline resource trigger"
+     ], answer:[0,2,5],
+     hint:`Two statements are about defaults, one is about where the clock lives, one is about repo types.`,
+     why:`No <code>trigger</code> key = CI for all branches. Cron is UTC. UI schedules override YAML schedules. <code>batch</code> bundles queued pushes into a single run after the current one; it doesn't cancel anything. Repository resource triggers are supported for Azure Repos Git only. <code>trigger: none</code> only turns off the CI trigger.`}
+  ]
+},
+/* ================================================================ 3 */
+{
+  group:"Azure Pipelines YAML",
+  title:"Execution order & parallelism",
+  tag:"dependsOn · conditions · matrix · parallel",
+  intro:`Stages run <b>sequentially</b> by default; jobs inside a stage run in <b>parallel</b> by default (limited by free agents and purchased parallel jobs). <code>dependsOn</code> builds a graph, <code>condition</code> decides whether a node runs, and <code>strategy</code> fans one job out into many.`,
+  sections:[
+    {h:"Fan-out / fan-in", lang:"text", code:`        ┌── TestLinux ──┐
+Build ──┤               ├── Deploy
+        └── TestWindows ┘`, p:`Stages with <code>dependsOn: Build</code> start together once Build succeeds. A stage with <code>dependsOn: [TestLinux, TestWindows]</code> waits for both. Use <code>dependsOn: []</code> to make a stage start immediately (no dependency at all).`},
+    {h:"Conditions", code:`- stage: Deploy
+  dependsOn:
+    - TestLinux
+    - TestWindows
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+
+- job: Cleanup
+  dependsOn: Tests
+  condition: always()                   # even if Tests failed or the run was canceled
+
+- job: Report
+  dependsOn: Tests
+  condition: eq(dependencies.Tests.result, 'Failed')`,
+     after:`<div class="tablewrap"><table class="ref">
+<tr><th>Function</th><th>Runs when the dependencies…</th></tr>
+<tr><td><code>succeeded()</code> (default)</td><td>all succeeded (or succeeded with issues) and the run isn't canceled</td></tr>
+<tr><td><code>succeededOrFailed()</code></td><td>finished, whatever the result, unless the run was canceled</td></tr>
+<tr><td><code>always()</code></td><td>finished, even if the run was canceled</td></tr>
+<tr><td><code>failed()</code></td><td>at least one failed</td></tr>
+<tr><td><code>canceled()</code></td><td>the run was canceled</td></tr>
+</table></div>
+<p>A custom <code>condition</code> <b>replaces</b> the default <code>succeeded()</code>. Write <code>and(succeeded(), …)</code> if you still want "only after success". <code>dependencies.X.result</code> is one of <code>Succeeded</code>, <code>SucceededWithIssues</code>, <code>Failed</code>, <code>Canceled</code>, <code>Skipped</code>.</p>`},
+    {h:"Matrix and parallel slicing", code:`- job: Test
+  strategy:
+    matrix:                       # one job copy per leg, variables set per leg
+      linux:
+        imageName: ubuntu-latest
+      windows:
+        imageName: windows-latest
+    maxParallel: 2
+  pool:
+    vmImage: $(imageName)         # matrix variables are runtime variables: use $( )
+
+- job: SlicedTests
+  strategy:
+    parallel: 4                   # 4 identical copies
+  steps:
+    - script: ./run-tests.sh --slice $(System.JobPositionInPhase) --of $(System.TotalJobsInPhase)`}
+  ],
+  tip:`Exam favourites: stages are sequential unless <code>dependsOn</code> says otherwise; jobs are parallel unless <code>dependsOn</code> says otherwise; a custom condition drops the implicit <code>succeeded()</code>; <code>always()</code> includes canceled runs but <code>succeededOrFailed()</code> doesn't. How many jobs truly run at once is capped by the organization's parallel jobs.`,
+  exercises:[
+    {id:"eo1", type:"text", lang:"yaml", title:"Fan-out, fan-in, deploy only from main",
+     q:`Write the <code>stages</code> so that:
+      <ul class="tips">
+        <li><code>Build</code> runs first</li>
+        <li><code>TestLinux</code> and <code>TestWindows</code> both start when Build succeeds (in parallel)</li>
+        <li><code>Deploy</code> waits for <b>both</b> test stages, and runs only if they succeeded <b>and</b> the run is for branch <code>main</code></li>
+        <li>every stage needs at least one job (a script step is enough)</li>
+      </ul>`,
+     starter:`pool:
+  vmImage: ubuntu-latest
+
+stages:
+`,
+     checks:[
+       {l:"Stages Build, TestLinux, TestWindows, Deploy exist, each with a job", t:a => ["Build","TestLinux","TestWindows","Deploy"].every(s => a.item("stages", {stage:s, "jobs[].*":/\S/}))},
+       {l:"TestLinux depends on Build", t:a => a.item("stages", {stage:"TestLinux", "dependsOn[]?":"Build"})},
+       {l:"TestWindows depends on Build (not on TestLinux)", t:a => a.item("stages", {stage:"TestWindows", "dependsOn[]?":"Build"}) && !a.item("stages", {stage:"TestWindows", "dependsOn[]?":"TestLinux"})},
+       {l:"Deploy depends on TestLinux and TestWindows", t:a => a.item("stages", {stage:"Deploy", "dependsOn[]":"TestLinux"}) && a.item("stages", {stage:"Deploy", "dependsOn[]":"TestWindows"})},
+       {l:"Deploy condition keeps succeeded() inside and(…)", t:a => a.item("stages", {stage:"Deploy", condition:/./}) && a.item("stages", {stage:"Deploy", condition:hasSucc})},
+       {l:"…and checks Build.SourceBranch == refs/heads/main", t:a => a.item("stages", {stage:"Deploy", condition:isMainCond})}
+     ],
+     hint:`Without <code>dependsOn</code>, TestWindows would wait for TestLinux (the stage above it). Give both test stages <code>dependsOn: Build</code>. Deploy gets a list: <code>dependsOn: [TestLinux, TestWindows]</code>.`,
+     solution:`pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Build
+    jobs:
+      - job: Build
+        steps:
+          - script: echo build
+
+  - stage: TestLinux
+    dependsOn: Build
+    jobs:
+      - job: Test
+        steps:
+          - script: echo linux tests
+
+  - stage: TestWindows
+    dependsOn: Build
+    jobs:
+      - job: Test
+        pool:
+          vmImage: windows-latest
+        steps:
+          - script: echo windows tests
+
+  - stage: Deploy
+    dependsOn:
+      - TestLinux
+      - TestWindows
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: Deploy
+        steps:
+          - script: echo deploy`,
+     why:`The implicit "depends on the previous stage" rule would serialize the two test stages; explicit <code>dependsOn: Build</code> fans them out. Because Deploy has a custom condition, <code>succeeded()</code> must be written explicitly, or Deploy would run on main even after a failed test stage.`},
+    {id:"eo2", type:"match", title:"When does each stage start?",
+     q:`Given this stage list (jobs omitted), when does each stage start?<br><code>- stage: A</code><br><code>- stage: B</code> with <code>dependsOn: []</code><br><code>- stage: C</code> with <code>dependsOn: [A, B]</code><br><code>- stage: D</code> (no dependsOn)<br><code>- stage: E</code> with <code>dependsOn: A</code>`,
+     choices:["Immediately","After A succeeds","After A and B succeed","After C succeeds","After D succeeds"],
+     rows:[["A","Immediately"],["B","Immediately"],["C","After A and B succeed"],["D","After C succeeds"],["E","After A succeeds"]],
+     hint:`A stage with no <code>dependsOn</code> depends on the stage written just above it. An empty list means no dependency.`,
+     why:`A is first, B opts out with <code>dependsOn: []</code>, so both start at once. C waits for both. D has no <code>dependsOn</code>, so it implicitly depends on the previous stage in the file, C. E depends only on A, so it runs in parallel with C as soon as A is done.`},
+    {id:"eo3", type:"text", lang:"yaml", title:"Matrix across operating systems",
+     q:`Write a single job <code>Test</code> (under <code>jobs:</code>) that runs <code>dotnet test</code> on <code>ubuntu-latest</code>, <code>windows-latest</code> and <code>macOS-latest</code> using a <b>matrix</b> with a variable <code>imageName</code>. At most <b>2</b> legs may run at the same time.`,
+     starter:`jobs:
+`,
+     checks:[
+       {l:"Job Test with strategy.matrix", t:a => a.item("jobs", {job:"Test", "strategy.matrix.*.*":/\S/})},
+       {l:"Matrix legs set imageName to ubuntu-latest, windows-latest and macOS-latest", t:a => ["ubuntu-latest","windows-latest","macOS-latest"].every(i => a.h("jobs[].strategy.matrix.*.imageName", i))},
+       {l:"maxParallel: 2", t:a => a.h("jobs[].strategy.maxParallel", "2")},
+       {l:"pool.vmImage uses the runtime macro $(imageName)", t:a => a.h("jobs[].pool.vmImage", macro("imageName"))},
+       {l:"A dotnet test step", t:a => a.h("jobs[].steps[].*", /dotnet\s+test/)}
+     ],
+     hint:`<code>strategy:</code> → <code>matrix:</code> → one key per leg (any name) → <code>imageName: …</code>. <code>maxParallel</code> sits next to <code>matrix</code>. Matrix variables exist at runtime, so the template syntax <code>\${{ }}</code> can't see them.`,
+     solution:`jobs:
+  - job: Test
+    strategy:
+      matrix:
+        linux:
+          imageName: ubuntu-latest
+        windows:
+          imageName: windows-latest
+        mac:
+          imageName: macOS-latest
+      maxParallel: 2
+    pool:
+      vmImage: $(imageName)
+    steps:
+      - script: dotnet test`,
+     why:`Each matrix leg becomes its own job copy with its own variables, and the legs run in parallel up to <code>maxParallel</code> (and the organization's parallel-job limit). <code>$(imageName)</code> is resolved per leg at runtime.`},
+    {id:"eo5", type:"mc", title:"The missing succeeded()",
+     q:`Stage <code>Build</code> <b>failed</b>. The next stage is:<br><code>- stage: Notify<br>&nbsp;&nbsp;dependsOn: Build<br>&nbsp;&nbsp;condition: eq(variables['Build.Reason'], 'Manual')</code><br>The run was started manually. What happens to Notify?`,
+     options:[
+       "It's skipped, because its dependency failed",
+       "It runs, because the custom condition replaces the default succeeded() check",
+       "It fails immediately with a 'dependency failed' error",
+       "It waits for someone to retry Build"
+     ], answer:1,
+     hint:`What does a stage check when it has no <code>condition</code>, and what changes when you add one?`,
+     why:`With no condition, a stage uses <code>succeeded()</code>. A custom condition <b>replaces</b> that default, so only <code>Build.Reason == Manual</code> is evaluated, which is true. Use <code>and(succeeded(), eq(variables['Build.Reason'], 'Manual'))</code> to keep the success requirement.`},
+    {id:"eo6", type:"fill", title:"Pick the condition function", mono:true,
+     q:`Fill in the conditions.`,
+     tpl:`# Cleanup must run even if someone cancels the run
+condition: [[0]]
+
+# Publish test results whether tests passed or failed, but not when canceled
+condition: [[1]]
+
+# Open a bug only when something before it failed
+condition: [[2]]
+
+# Run after success AND only when variable deploy is 'true'
+condition: and([[3]], eq(variables['deploy'], 'true'))
+
+# Job condition: run when job Build ended with warnings
+condition: eq(dependencies.Build.[[4]], 'SucceededWithIssues')`,
+     blanks:[["always()"],["succeededOrFailed()"],["failed()"],["succeeded()"],["result"]],
+     hint:`Five functions: <code>succeeded</code>, <code>succeededOrFailed</code>, <code>always</code>, <code>failed</code>, <code>canceled</code>. The dependency object has a property that holds its outcome.`,
+     why:`<code>always()</code> is the only one that also runs after cancellation. <code>succeededOrFailed()</code> runs for success and failure but not cancellation. <code>failed()</code> runs if a dependency failed. <code>dependencies.&lt;job&gt;.result</code> holds Succeeded, SucceededWithIssues, Failed, Canceled or Skipped.`}
+  ]
+},
+/* ================================================================ 4 */
+{
+  group:"Azure Pipelines YAML",
+  title:"Variables, parameters & expressions",
+  tag:"scopes · groups · secrets · $( ) · \${{ }} · $[ ]",
+  intro:`Variables hold strings that can change per run; <b>runtime parameters</b> are typed inputs fixed when the run starts. Which syntax you use decides <b>when</b> the value is resolved: at compile time (<code>\${{ }}</code>), just before a task runs (<code>$( )</code>), or at runtime when a job or stage starts (<code>$[ ]</code>).`,
+  sections:[
+    {h:"Defining variables", code:`variables:                       # mapping form (no groups possible)
+  buildConfiguration: Release
+
+# list form: required as soon as you use a group or a template
+variables:
+  - group: shared-config         # variable group from Library
+  - template: vars/common.yml    # variable template
+  - name: buildConfiguration
+    value: Release
+  - name: major
+    value: 1
+  - name: minor
+    value: $[counter(variables['major'], 0)]   # runtime expression, auto-increments
+    readonly: true`,
+     p:`Scopes: pipeline (root), stage and job. When the same name is set in several places, precedence is (highest first): <b>job YAML → stage YAML → pipeline YAML → queue time → pipeline settings UI</b>.`},
+    {h:"Three syntaxes", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Syntax</th><th>Processed</th><th>Where it can appear</th><th>If not found</th></tr>
+<tr><td>Macro <code>$(var)</code></td><td>at runtime, before a task executes</td><td>values (right side)</td><td>stays as the literal text <code>$(var)</code></td></tr>
+<tr><td>Template expression <code>\${{ variables.var }}</code></td><td>at compile time</td><td>keys or values</td><td>empty string</td></tr>
+<tr><td>Runtime expression <code>$[ variables.var ]</code></td><td>at runtime (job/stage start)</td><td>the <b>whole</b> right side of a value</td><td>empty string</td></tr>
+</table></div>`},
+    {h:"Secrets", code:`variables:
+  - group: kv-prod-secrets        # variable group linked to Azure Key Vault
+
+steps:
+  - script: ./deploy.sh
+    env:
+      API_KEY: $(ApiKey)          # secrets are NOT mapped to env vars automatically`,
+     p:`Secrets are set in the UI, in variable groups or in Key Vault, never as plain text in YAML. They're masked as <code>***</code> in logs, aren't passed to builds of forked PRs by default, and must be mapped into scripts with <code>env:</code>.`},
+    {h:"Runtime parameters", code:`parameters:
+  - name: environment
+    displayName: Target environment
+    type: string                  # string, number, boolean, object, step, stepList,
+    default: dev                  # job, jobList, deployment, deploymentList, stage, stageList
+    values: [dev, test, prod]     # shown as a drop-down when you run the pipeline
+
+steps:
+  - script: echo Deploying to \${{ parameters.environment }}
+  - \${{ if eq(parameters.environment, 'prod') }}:
+    - script: ./smoke-test.sh`,
+     p:`Parameters exist only at compile time, so you read them with <code>\${{ parameters.x }}</code>. Unlike variables, they're typed and can't be changed by a script during the run.`},
+    {h:"Predefined variables worth memorising", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Variable</th><th>Example value</th></tr>
+<tr><td><code>Build.SourceBranch</code></td><td><code>refs/heads/main</code>, <code>refs/pull/12/merge</code>, <code>refs/tags/v1.2</code></td></tr>
+<tr><td><code>Build.SourceBranchName</code></td><td><code>main</code> (last path segment only)</td></tr>
+<tr><td><code>Build.Reason</code></td><td><code>Manual</code>, <code>IndividualCI</code>, <code>BatchedCI</code>, <code>Schedule</code>, <code>PullRequest</code>, <code>ResourceTrigger</code>…</td></tr>
+<tr><td><code>System.PullRequest.TargetBranch</code></td><td>target branch of the PR being validated</td></tr>
+<tr><td><code>Build.ArtifactStagingDirectory</code></td><td>local folder for files to publish (same as <code>Build.StagingDirectory</code>)</td></tr>
+<tr><td><code>Pipeline.Workspace</code></td><td>root folder of the job (artifacts download here)</td></tr>
+<tr><td><code>Build.SourcesDirectory</code></td><td>where <code>checkout</code> puts the source</td></tr>
+</table></div>`}
+  ],
+  tip:`Use <code>$( )</code> for task inputs and scripts, <code>\${{ }}</code> for parameters, template logic and anything that changes the <b>shape</b> of the pipeline, and <code>$[ ]</code> for values computed at runtime (output variables from dependencies, <code>counter()</code>). A variable group forces the <b>list</b> form of <code>variables</code>.`,
+  exercises:[
+    {id:"va1", type:"text", lang:"yaml", title:"Groups, variables and a secret",
+     q:`Write the <code>variables</code> block and one step:
+      <ul class="tips">
+        <li>use the variable group <code>shared-config</code></li>
+        <li>define <code>buildConfiguration</code> = <code>Release</code></li>
+        <li>a script step runs <code>./deploy.sh --config</code> followed by the buildConfiguration value</li>
+        <li>the step passes the secret variable <code>ApiKey</code> (from the group) to the script as environment variable <code>API_KEY</code></li>
+      </ul>`,
+     starter:`pool:
+  vmImage: ubuntu-latest
+
+`,
+     checks:[
+       {l:"variables is a list with - group: shared-config", t:a => a.item("variables", {group:"shared-config"})},
+       {l:"…and an item name: buildConfiguration, value: Release", t:a => a.item("variables", {name:"buildConfiguration", value:"Release"})},
+       {l:"Script uses $(buildConfiguration) after --config", t:a => a.h("steps[].*", /\.\/deploy\.sh\s+--config\s+\$\(buildConfiguration\)/)},
+       {l:"env: API_KEY: $(ApiKey)", t:a => a.h("steps[].env.API_KEY", macro("ApiKey"))}
+     ],
+     hint:`Once there's a group, every entry is a list item: <code>- group: …</code> and <code>- name: …</code> / <code>value: …</code>. <code>env:</code> lines up with <code>script:</code>.`,
+     solution:`pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: shared-config
+  - name: buildConfiguration
+    value: Release
+
+steps:
+  - script: ./deploy.sh --config $(buildConfiguration)
+    env:
+      API_KEY: $(ApiKey)`,
+     why:`The mapping form can't reference a group: <code>group: shared-config</code> there would just create a variable called "group". Secrets from a group aren't exported as environment variables, so <code>env:</code> maps them explicitly into the step that needs them.`},
+    {id:"va2", type:"match", title:"Which syntax?",
+     q:`Match each description to the expression syntax.`,
+     choices:["Macro $( )","Template expression ${{ }}","Runtime expression $[ ]"],
+     rows:[
+       ["Evaluated at compile time; can be a YAML key, like an <code>if</code> or <code>each</code> directive","Template expression ${{ }}"],
+       ["If the variable doesn't exist, the text is left as-is","Macro $( )"],
+       ["Maps an output variable from another job: <code>dependencies.A.outputs['s.v']</code>","Runtime expression $[ ]"],
+       ["The usual way to pass <code>Build.ArtifactStagingDirectory</code> into a task input","Macro $( )"],
+       ["Reads <code>parameters.environment</code> to decide which stages exist","Template expression ${{ }}"],
+       ["Variable value <code>counter(variables['major'], 0)</code>","Runtime expression $[ ]"]
+     ],
+     hint:`Compile time = before any agent runs. Runtime expressions must be the whole value.`,
+     why:`<code>\${{ }}</code> is expanded when the YAML is compiled, so it can shape the pipeline and read parameters. <code>$( )</code> is replaced just before each task runs and is left untouched if unknown. <code>$[ ]</code> is evaluated at runtime and is required for <code>dependencies</code>/<code>stageDependencies</code> mappings and <code>counter()</code>.`},
+    {id:"va3", type:"text", lang:"yaml", title:"Runtime parameters",
+     q:`Write a pipeline with two runtime parameters:
+      <ul class="tips">
+        <li><code>environment</code>: type string, default <code>dev</code>, allowed values <code>dev</code>, <code>test</code>, <code>prod</code></li>
+        <li><code>runTests</code>: type boolean, default <code>true</code></li>
+      </ul>
+      Steps: a script that echoes the chosen environment using the parameter, then a <code>dotnet test</code> script that is only <b>inserted</b> into the pipeline when <code>runTests</code> is true (use a template <code>if</code>).`,
+     starter:`trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+`,
+     checks:[
+       {l:"Parameter environment: string, default dev", t:a => a.item("parameters", {name:"environment", type:"string", default:"dev"})},
+       {l:"…values dev, test, prod", t:a => ["dev","test","prod"].every(v => a.item("parameters", {name:"environment", "values[]":v}))},
+       {l:"Parameter runTests: boolean, default true", t:a => a.item("parameters", {name:"runTests", type:"boolean", default:"true"})},
+       {l:"A step echoes \${{ parameters.environment }}", t:a => a.h("steps[].*", tplP("environment"))},
+       {l:"A template if on parameters.runTests", t:a => /-\s*\$\{\{\s*if\s+(eq\(\s*parameters\.runTests\s*,\s*true\s*\)|parameters\.runTests)\s*\}\}\s*:/i.test(a.src)},
+       {l:"dotnet test sits inside the if (not as a plain step)", t:a => a.h("steps[]**[].script", /dotnet\s+test/) && !a.h("steps[].script", /dotnet\s+test/)}
+     ],
+     hint:`<code>parameters</code> is a list of <code>- name:</code> items. The conditional insertion is a list item whose key is <code>\${{ if eq(parameters.runTests, true) }}:</code>, with the steps to insert nested under it.`,
+     solution:`parameters:
+  - name: environment
+    displayName: Target environment
+    type: string
+    default: dev
+    values:
+      - dev
+      - test
+      - prod
+  - name: runTests
+    displayName: Run tests
+    type: boolean
+    default: true
+
+trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - script: echo Deploying to \${{ parameters.environment }}
+  - \${{ if eq(parameters.runTests, true) }}:
+      - script: dotnet test`,
+     why:`Because parameters are resolved at compile time, the <code>if</code> removes the test step from the plan entirely when <code>runTests</code> is false. It doesn't appear as "skipped". A runtime <code>condition:</code> would leave the step in the run and skip it instead.`},
+    {id:"va5", type:"multi", title:"Secrets and precedence",
+     q:`Select <b>all</b> true statements.`,
+     options:[
+       "Secret variables aren't exported as environment variables automatically; map them with env:",
+       "Secret values are masked in pipeline logs",
+       "A variable group can be linked to an Azure Key Vault so its variables come from vault secrets",
+       "You mark a YAML variable as secret by adding secret: true under it",
+       "If variable a is set at job level in YAML and also in the pipeline settings UI, the UI value wins",
+       "By default, secrets aren't made available to builds of pull requests from forks"
+     ], answer:[0,1,2,5],
+     hint:`Precedence goes from most specific (job YAML) to least specific (settings UI).`,
+     why:`Secrets need explicit <code>env:</code> mapping, are masked, and can come from Key Vault through a linked variable group. There's no <code>secret: true</code> in YAML: secrets are set in the UI, a group or a vault. Job-level YAML has the highest precedence; UI values have the lowest. Fork PR builds don't get secrets unless you explicitly allow it.`},
+    {id:"va6", type:"fill", title:"Predefined variables",
+     q:`Fill in the value or variable name.`,
+     tpl:`Push to main → Build.SourceBranch = [[0]]<br>
+Push to main → Build.SourceBranchName = [[1]]<br>
+PR validation run → Build.Reason = [[2]]<br>
+Run started by cron → Build.Reason = [[3]]<br>
+Run started by an upstream pipeline completing → Build.Reason = [[4]]<br>
+Folder meant for files you are about to publish: $([[5]])`,
+     blanks:[["refs/heads/main"],["main"],["PullRequest"],["Schedule"],["ResourceTrigger"],["Build.ArtifactStagingDirectory","Build.StagingDirectory"]],
+     hint:`SourceBranch is the full Git ref; SourceBranchName is the last segment.`,
+     why:`<code>Build.SourceBranch</code> is the full ref (<code>refs/heads/main</code>), which is what branch conditions compare against. <code>Build.Reason</code> tells you what started the run; pipeline and repository resource triggers report <code>ResourceTrigger</code>. Files to publish go in <code>Build.ArtifactStagingDirectory</code>.`}
+  ]
+},
+
+/* ================================================================ 5 */
+{
+  group:"Azure Pipelines YAML",
+  title:"Output variables",
+  tag:"isOutput · dependencies · stageDependencies",
+  intro:`A variable set by a script normally lives only in its own job. To hand a value to <b>another job or stage</b>, mark it as an <b>output variable</b>, give the step a <code>name</code>, declare the dependency, and map it with a runtime expression.`,
+  sections:[
+    {h:"Set it", code:`- bash: echo "##vso[task.setvariable variable=semver;isOutput=true]1.4.2"
+  name: setVer                    # the step's reference name is part of the address`,
+     p:`Quote the logging command in YAML: an unquoted <code> #</code> starts a comment.`},
+    {h:"Read it", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Where you read it</th><th>Syntax</th></tr>
+<tr><td>Same job, later step</td><td><code>$(setVer.semver)</code></td></tr>
+<tr><td>Another job, same stage (job needs <code>dependsOn</code>)</td><td><code>$[ dependencies.JobA.outputs['setVer.semver'] ]</code></td></tr>
+<tr><td>Job in another stage (stage needs <code>dependsOn</code>)</td><td><code>$[ stageDependencies.StageA.JobA.outputs['setVer.semver'] ]</code></td></tr>
+<tr><td>Stage <b>condition</b> of a later stage</td><td><code>dependencies.StageA.outputs['JobA.setVer.semver']</code></td></tr>
+<tr><td>From a <code>runOnce</code> deployment job</td><td>prefix with the job name: <code>outputs['DeployJob.setVer.semver']</code></td></tr>
+</table></div>`},
+    {h:"Across stages", code:`stages:
+  - stage: Build
+    jobs:
+      - job: Version
+        steps:
+          - bash: echo "##vso[task.setvariable variable=semver;isOutput=true]1.4.2"
+            name: setVer
+
+  - stage: Deploy
+    dependsOn: Build
+    condition: and(succeeded(), ne(dependencies.Build.outputs['Version.setVer.semver'], ''))
+    jobs:
+      - job: Release
+        variables:
+          semver: $[ stageDependencies.Build.Version.outputs['setVer.semver'] ]
+        steps:
+          - script: echo Releasing $(semver)`}
+  ],
+  tip:`Three things must line up: <code>isOutput=true</code>, the step <code>name</code>, and a <code>dependsOn</code> to the producer. Same stage = <code>dependencies.Job</code>; other stage = <code>stageDependencies.Stage.Job</code> in job variables, but <code>dependencies.Stage.outputs['Job.step.var']</code> in a <b>stage condition</b>.`,
+  exercises:[
+    {id:"ov1", type:"text", lang:"yaml", title:"Skip the build when nothing changed",
+     q:`Write two jobs:
+      <ul class="tips">
+        <li><code>Detect</code>: a step named <code>check</code> that sets output variable <code>changed</code> to <code>true</code> with the logging command</li>
+        <li><code>Build</code>: depends on Detect and runs only when <code>changed</code> is <code>'true'</code>; it also maps the value into a job variable <code>srcChanged</code> and echoes <code>$(srcChanged)</code></li>
+      </ul>`,
+     starter:`pool:
+  vmImage: ubuntu-latest
+
+jobs:
+`,
+     checks:[
+       {l:"Job Detect has a step named check", t:a => a.item("jobs", {job:"Detect", "steps[].name":"check"})},
+       {l:"check sets changed with isOutput=true", t:a => a.item("jobs[].steps", {name:"check", "*":/##vso\[task\.setvariable\s+variable=changed;\s*isOutput=true\]/i})},
+       {l:"Job Build depends on Detect", t:a => a.item("jobs", {job:"Build", "dependsOn[]?":"Detect"})},
+       {l:"Build condition reads dependencies.Detect.outputs['check.changed'] == 'true'", t:a => a.item("jobs", {job:"Build", condition:v => /eq\(dependencies\.detect\.outputs\['check\.changed'\],'true'\)/.test(NX(v))})},
+       {l:"Build maps srcChanged with $[ dependencies… ]", t:a => {
+          const re = v => /^\$\[dependencies\.detect\.outputs\['check\.changed'\]\]$/.test(NX(v));
+          return a.item("jobs", {job:"Build", "variables.srcChanged":re}) || a.item("jobs[].variables", {name:"srcChanged", value:re});
+        }},
+       {l:"Build echoes $(srcChanged)", t:a => a.item("jobs", {job:"Build", "steps[].*":/\$\(srcChanged\)/})}
+     ],
+     hint:`Logging command: <code>"##vso[task.setvariable variable=changed;isOutput=true]true"</code> (quoted). In the other job, the address is <code>dependencies.Detect.outputs['check.changed']</code>: job, then step name, then variable.`,
+     solution:`pool:
+  vmImage: ubuntu-latest
+
+jobs:
+  - job: Detect
+    steps:
+      - bash: echo "##vso[task.setvariable variable=changed;isOutput=true]true"
+        name: check
+
+  - job: Build
+    dependsOn: Detect
+    condition: eq(dependencies.Detect.outputs['check.changed'], 'true')
+    variables:
+      srcChanged: $[ dependencies.Detect.outputs['check.changed'] ]
+    steps:
+      - script: echo "Source changed = $(srcChanged)"`,
+     why:`Conditions read dependency outputs directly; job <code>variables</code> need the runtime expression <code>$[ ]</code> to map them. Here the custom condition replaces <code>succeeded()</code>; add <code>and(succeeded(), …)</code> if Detect could fail but still set the variable.`},
+    {id:"ov2", type:"fill", title:"Address an output across stages", mono:true,
+     q:`Complete the YAML so stage Deploy can use the version from stage Build.`,
+     tpl:`- stage: Build
+  jobs:
+    - job: Version
+      steps:
+        - bash: echo "##vso[task.setvariable variable=semver;[[0]]]1.4.2"
+          name: [[1]]
+
+- stage: Deploy
+  dependsOn: Build
+  condition: and(succeeded(), ne([[2]].Build.outputs['[[3]]'], ''))
+  jobs:
+    - job: Release
+      variables:
+        semver: $[ [[4]].Build.Version.outputs['setVer.semver'] ]`,
+     blanks:[["isOutput=true"],["setVer"],["dependencies","stageDependencies"],["Version.setVer.semver"],["stageDependencies"]],
+     hint:`The job-level mapping already shows you the step name. A stage condition uses a different root object (and a longer key) than job variables.`,
+     why:`Job variables in another stage use <code>stageDependencies.Stage.Job.outputs['step.var']</code>. A <b>stage condition</b> is evaluated at stage level, where you use <code>dependencies.Stage.outputs['Job.step.var']</code>.`},
+    {id:"ov3", type:"lines", title:"Why is $(tag) empty?",
+     q:`The Deploy stage pushes an image tagged with an empty value. Click the <b>two</b> lines that cause it.`,
+     code:[
+       "stages:",
+       "  - stage: Build",
+       "    jobs:",
+       "      - job: Version",
+       "        steps:",
+       "          - bash: echo \"##vso[task.setvariable variable=tag]v1.2\"",
+       "            name: setTag",
+       "  - stage: Deploy",
+       "    dependsOn: Build",
+       "    jobs:",
+       "      - job: Push",
+       "        variables:",
+       "          tag: $[ dependencies.Build.Version.outputs['setTag.tag'] ]",
+       "        steps:",
+       "          - script: docker push contoso/app:$(tag)"
+     ], answer:[5,12],
+     hint:`Check how the variable is published, and which root object is used to reach another stage from a job.`,
+     why:`Without <code>isOutput=true</code> the variable stays inside the Version job. And a job in another stage reads it with <code>stageDependencies.Build.Version.outputs['setTag.tag']</code>; <code>dependencies</code> only reaches jobs of the same stage. Runtime expressions that don't resolve become an empty string.`},
+    {id:"ov4", type:"mc", title:"Output from a deployment job",
+     q:`In stage Prod, the deployment job <code>DeployWeb</code> (strategy <code>runOnce</code>) has a step named <code>smoke</code> that sets output variable <code>status</code>. Job <code>Notify</code> in the same stage has <code>dependsOn: DeployWeb</code>. Which mapping is correct?`,
+     options:[
+       "$[ dependencies.DeployWeb.outputs['smoke.status'] ]",
+       "$[ dependencies.DeployWeb.outputs['DeployWeb.smoke.status'] ]",
+       "$[ stageDependencies.Prod.DeployWeb.outputs['smoke.status'] ]",
+       "$(DeployWeb.smoke.status)"
+     ], answer:1,
+     hint:`Deployment jobs add one more segment to the key.`,
+     why:`For <code>runOnce</code> deployment jobs the output key is prefixed with the job name: <code>outputs['DeployWeb.smoke.status']</code>. (For rolling and canary strategies, the prefix is the lifecycle hook and resource name instead.) Same stage, so <code>dependencies</code>, not <code>stageDependencies</code>.`}
+  ]
+},
+/* ================================================================ 6 */
+{
+  group:"Reuse & governance",
+  title:"YAML templates",
+  tag:"step · job · stage · variable · extends · @repo",
+  intro:`Templates let you write a piece of pipeline once and reuse it. An <b>includes</b> template is inserted where you reference it (steps, jobs, stages or variables). An <b>extends</b> template wraps the whole pipeline, so the template author controls what the pipeline may do. Templates are expanded at <b>compile time</b>, so they work with <code>\${{ }}</code> expressions and typed parameters.`,
+  sections:[
+    {h:"A step template and its use", file:"templates/dotnet-build.yml", code:`parameters:
+  - name: buildConfiguration
+    type: string
+    default: Release
+
+steps:
+  - task: DotNetCoreCLI@2
+    inputs:
+      command: build
+      arguments: --configuration \${{ parameters.buildConfiguration }}`},
+    {h:"Including templates", file:"azure-pipelines.yml", code:`steps:
+  - template: templates/dotnet-build.yml
+    parameters:
+      buildConfiguration: Debug
+
+# job and stage templates are referenced the same way under jobs: / stages:
+jobs:
+  - template: templates/test-job.yml
+    parameters:
+      os: windows-latest
+
+variables:
+  - template: vars/common.yml        # a variable template: its file has a variables: block`},
+    {h:"Templates from another repository", code:`resources:
+  repositories:
+    - repository: templates          # alias
+      type: git                      # Azure Repos; use type: github + endpoint for GitHub
+      name: Platform/pipeline-templates
+      ref: refs/tags/v2.0            # pin a tag or branch
+
+steps:
+  - template: steps/dotnet-build.yml@templates   # path@alias`},
+    {h:"extends: the pipeline must fit the template", code:`# azure-pipelines.yml
+extends:
+  template: secure-pipeline.yml@templates
+  parameters:
+    buildSteps:
+      - script: dotnet build
+
+# secure-pipeline.yml (owned by the platform team)
+parameters:
+  - name: buildSteps
+    type: stepList
+    default: []
+stages:
+  - stage: Build
+    jobs:
+      - job: Build
+        steps:
+          - script: ./credential-scan.sh          # always injected
+          - \${{ each step in parameters.buildSteps }}:
+            - \${{ step }}`,
+     p:`A pipeline that uses <code>extends</code> can't also define its own <code>stages</code>, <code>jobs</code> or <code>steps</code> at the root. Combine it with a <b>Required template</b> check on an environment or service connection to <b>enforce</b> that pipelines extend the approved template.`}
+  ],
+  tip:`<code>\${{ parameters.x }}</code> inside templates, never <code>$(parameters.x)</code>. Step lists are passed with type <code>stepList</code>. Use <code>@alias</code> plus <code>resources.repositories</code> for central templates, and pin a <code>ref</code>. Governance questions ("make sure every pipeline runs the scanner") point to <b>extends + required template check</b>.`,
+  exercises:[
+    {id:"tp1", type:"text", lang:"yaml", title:"Write a step template",
+     q:`Write <code>templates/dotnet-build.yml</code>, a <b>step template</b> with:
+      <ul class="tips">
+        <li>parameter <code>buildConfiguration</code> (string, default <code>Release</code>)</li>
+        <li>parameter <code>projects</code> (string, default <code>'**/*.csproj'</code>)</li>
+        <li>a <code>DotNetCoreCLI@2</code> step with <code>command: restore</code> and a second with <code>command: build</code>, both using the <code>projects</code> parameter</li>
+        <li>the build step passes <code>--configuration</code> and the parameter in <code>arguments</code></li>
+      </ul>`,
+     starter:`# templates/dotnet-build.yml
+`,
+     checks:[
+       {l:"Parameter buildConfiguration: string, default Release", t:a => a.item("parameters", {name:"buildConfiguration", type:"string", default:"Release"})},
+       {l:"Parameter projects: string, default **/*.csproj", t:a => a.item("parameters", {name:"projects", type:"string", default:"**/*.csproj"})},
+       {l:"DotNetCoreCLI@2 restore step", t:a => a.item("steps", {task:/^DotNetCoreCLI@2$/, "inputs.command":"restore"})},
+       {l:"DotNetCoreCLI@2 build step with --configuration \${{ parameters.buildConfiguration }}", t:a => a.item("steps", {task:/^DotNetCoreCLI@2$/, "inputs.command":"build", "inputs.arguments":new RegExp("--configuration\\s+" + tplP("buildConfiguration").source, "i")})},
+       {l:"Both steps use \${{ parameters.projects }}", t:a => a.count("steps[].inputs.projects", tplP("projects")) >= 2},
+       {l:"No $(parameters.…) macros", t:a => !/\$\(\s*parameters/i.test(a.src)},
+       {l:"Only parameters and steps (no trigger, pool, jobs)", t:a => !a.h("trigger**") && !a.h("pool**") && !a.h("jobs**") && !a.h("stages**")}
+     ],
+     hint:`A step template file has two top-level keys: <code>parameters:</code> and <code>steps:</code>. Quote <code>'**/*.csproj'</code>, because a value starting with <code>*</code> means something else in YAML.`,
+     solution:`parameters:
+  - name: buildConfiguration
+    type: string
+    default: Release
+  - name: projects
+    type: string
+    default: '**/*.csproj'
+
+steps:
+  - task: DotNetCoreCLI@2
+    displayName: Restore
+    inputs:
+      command: restore
+      projects: \${{ parameters.projects }}
+  - task: DotNetCoreCLI@2
+    displayName: Build
+    inputs:
+      command: build
+      projects: \${{ parameters.projects }}
+      arguments: --configuration \${{ parameters.buildConfiguration }}`,
+     why:`Parameters are substituted when the template is expanded at compile time, which needs <code>\${{ }}</code>. <code>$(parameters.x)</code> would look for a <i>variable</i> named <code>parameters.x</code> at runtime and stay literal. A step template can't own pools or triggers: those belong to the pipeline that includes it.`},
+    {id:"tp2", type:"text", lang:"yaml", title:"Use a template from another repo",
+     q:`The template above lives at <code>steps/dotnet-build.yml</code> in the Azure Repos repo <code>pipeline-templates</code> of project <code>Platform</code>. Write <code>azure-pipelines.yml</code>:
+      <ul class="tips">
+        <li>repository resource alias <code>templates</code>, pinned to tag <code>v2.0</code></li>
+        <li>CI trigger on <code>main</code>, pool <code>ubuntu-latest</code></li>
+        <li>one step: the template, with <code>buildConfiguration: Debug</code></li>
+      </ul>`,
+     starter:`# azure-pipelines.yml
+`,
+     checks:[
+       {l:"Repository resource templates, type git, name Platform/pipeline-templates", t:a => a.item("resources.repositories", {repository:"templates", type:"git", name:"Platform/pipeline-templates"})},
+       {l:"…ref pins tag v2.0", t:a => a.item("resources.repositories", {repository:"templates", ref:"refs/tags/v2.0"})},
+       {l:"CI trigger on main and ubuntu-latest pool", t:a => trig(a, "main") && a.h("pool.vmImage", "ubuntu-latest")},
+       {l:"Step - template: steps/dotnet-build.yml@templates", t:a => a.h("steps[].template", /^\/?steps\/dotnet-build\.yml@templates$/)},
+       {l:"…with parameters.buildConfiguration: Debug", t:a => a.item("steps", {template:/@templates$/, "parameters.buildConfiguration":"Debug"})}
+     ],
+     hint:`Tags are referenced as <code>refs/tags/&lt;name&gt;</code>. The template path is relative to the root of the template repo, followed by <code>@alias</code>.`,
+     solution:`resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: Platform/pipeline-templates
+      ref: refs/tags/v2.0
+
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - template: steps/dotnet-build.yml@templates
+    parameters:
+      buildConfiguration: Debug`,
+     why:`Pinning <code>ref</code> to a tag makes builds reproducible: a change to the template repo's main branch can't silently change every consuming pipeline. Without <code>ref</code>, the default branch of the template repo is used.`},
+    {id:"tp3", type:"text", lang:"yaml", title:"Extend a secure template",
+     q:`Your platform team publishes <code>secure-pipeline.yml</code> in the same <code>Platform/pipeline-templates</code> repo. It takes a <code>stepList</code> parameter <code>buildSteps</code>. Write a pipeline that:
+      <ul class="tips">
+        <li>triggers on <code>main</code></li>
+        <li>declares the repo resource <code>templates</code></li>
+        <li><b>extends</b> <code>secure-pipeline.yml@templates</code>, passing two build steps: <code>dotnet build</code> and <code>dotnet test</code> scripts</li>
+      </ul>`,
+     starter:`# azure-pipelines.yml
+`,
+     checks:[
+       {l:"Repository resource templates (git, Platform/pipeline-templates)", t:a => a.item("resources.repositories", {repository:"templates", type:"git", name:"Platform/pipeline-templates"})},
+       {l:"extends.template: secure-pipeline.yml@templates", t:a => a.h("extends.template", /^\/?secure-pipeline\.yml@templates$/)},
+       {l:"extends.parameters.buildSteps has a dotnet build script", t:a => a.h("extends.parameters.buildSteps[].script", /dotnet\s+build/)},
+       {l:"…and a dotnet test script", t:a => a.h("extends.parameters.buildSteps[].script", /dotnet\s+test/)},
+       {l:"No root-level stages, jobs or steps", t:a => !a.h("stages**") && !a.h("jobs**") && !a.h("steps**")}
+     ],
+     hint:`<code>extends:</code> has two children: <code>template:</code> and <code>parameters:</code>. The step list goes under <code>parameters.buildSteps</code> as normal <code>- script:</code> items.`,
+     solution:`trigger:
+  - main
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: Platform/pipeline-templates
+
+extends:
+  template: secure-pipeline.yml@templates
+  parameters:
+    buildSteps:
+      - script: dotnet build --configuration Release
+      - script: dotnet test`,
+     why:`With <code>extends</code>, the template defines the whole pipeline structure and decides where (and whether) your steps go, which is why the root can't hold its own stages, jobs or steps. Together with a <b>Required template</b> check, it's the standard way to enforce security steps.`},
+    {id:"tp5", type:"lines", title:"Spot the template bugs",
+     q:`This template doesn't behave as intended. Click the <b>two</b> faulty lines.`,
+     code:[
+       "# templates/deploy.yml",
+       "parameters:",
+       "  - name: environment",
+       "    type: string",
+       "  - name: preSteps",
+       "    type: steps",
+       "    default: []",
+       "",
+       "steps:",
+       "  - ${{ each step in parameters.preSteps }}:",
+       "    - ${{ step }}",
+       "  - script: ./deploy.sh --env $(parameters.environment)",
+       "    displayName: Deploy to ${{ parameters.environment }}"
+     ], answer:[5,11],
+     hint:`One type name doesn't exist. One reference uses the wrong syntax for a parameter.`,
+     why:`A list of steps is <code>type: stepList</code> (<code>step</code> is a single step; <code>steps</code> isn't a valid type). Parameters are read with <code>\${{ parameters.environment }}</code>; <code>$(parameters.environment)</code> is a runtime macro for a variable that doesn't exist, so the script would receive the literal text.`},
+    {id:"tp6", type:"text", lang:"yaml", title:"Generate one stage per environment",
+     q:`Write a pipeline with an <code>object</code> parameter <code>environments</code> (default list <code>dev</code>, <code>test</code>, <code>prod</code>). Use a template <code>each</code> loop under <code>stages:</code> to generate a stage <code>Deploy_&lt;env&gt;</code> for every entry, each with a job that echoes the environment name.`,
+     starter:`pool:
+  vmImage: ubuntu-latest
+
+`,
+     checks:[
+       {l:"Parameter environments of type object", t:a => a.item("parameters", {name:"environments", type:"object"})},
+       {l:"…default contains dev, test, prod", t:a => ["dev","test","prod"].every(v => a.item("parameters", {name:"environments", "default[]":v}))},
+       {l:"stages contains \${{ each <var> in parameters.environments }}:", t:a => /stages:\s*\n\s*-\s*\$\{\{\s*each\s+\w+\s+in\s+parameters\.environments\s*\}\}\s*:/i.test(a.src)},
+       {l:"The generated stage is named Deploy_\${{ <var> }}", t:a => {
+          const m = a.src.match(/\$\{\{\s*each\s+(\w+)\s+in\s+parameters\.environments/i);
+          return !!m && a.h("stages[]**[].stage", new RegExp("^Deploy_\\$\\{\\{\\s*" + m[1] + "\\s*\\}\\}$"));
+        }},
+       {l:"Each generated stage has a job with a step", t:a => a.h("stages[]**[].jobs[].steps[].*", /\S/)}
+     ],
+     hint:`The loop is a list item whose key is <code>\${{ each env in parameters.environments }}:</code>; the stage to repeat is nested under it as <code>- stage: Deploy_\${{ env }}</code>.`,
+     solution:`parameters:
+  - name: environments
+    type: object
+    default:
+      - dev
+      - test
+      - prod
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - \${{ each env in parameters.environments }}:
+      - stage: Deploy_\${{ env }}
+        jobs:
+          - job: Deploy
+            steps:
+              - script: echo Deploying to \${{ env }}`,
+     why:`<code>each</code> is expanded at compile time, so the run shows three real stages. Stage names may only contain letters, numbers and underscores, which is why the loop builds <code>Deploy_dev</code> rather than <code>Deploy-dev</code>.`}
+  ]
+},
+/* ================================================================ 7 */
+{
+  group:"Reuse & governance",
+  title:"Task groups & library",
+  tag:"task groups · variable groups · secure files",
+  intro:`Before YAML templates, classic pipelines reused logic with <b>task groups</b>. The <b>Library</b> (variable groups and secure files) is shared by classic and YAML pipelines alike. The exam still asks which reuse mechanism fits which pipeline type.`,
+  sections:[
+    {h:"Task groups (classic only)", p:`A task group packages a sequence of tasks from a classic build or release pipeline into one reusable task. Variables used in the task inputs (like <code>$(appName)</code>) become the task group's <b>parameters</b>. Task groups are versioned: you can save a <b>draft</b>, publish it as a <b>preview</b>, and publish new major versions, so consumers can stay on an older version. They can be exported and imported as JSON. <b>Task groups aren't supported in YAML pipelines</b>: use step templates instead.`},
+    {h:"Library", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Element</th><th>What it is</th><th>Used by</th></tr>
+<tr><td>Variable group</td><td>Named set of variables, optionally linked to Azure Key Vault secrets; can have approvals and checks and pipeline permissions</td><td>Classic and YAML</td></tr>
+<tr><td>Secure file</td><td>Certificates, provisioning profiles, keystores; downloaded with <code>DownloadSecureFile@1</code></td><td>Classic and YAML</td></tr>
+<tr><td>Task group</td><td>Reusable sequence of tasks</td><td>Classic only</td></tr>
+<tr><td>Step / job / stage / variable template</td><td>Reusable YAML</td><td>YAML only</td></tr>
+<tr><td>Deployment group</td><td>Set of target machines with agents</td><td>Classic release (YAML uses environments with VM resources)</td></tr>
+</table></div>`},
+    {h:"Secure file in YAML", code:`steps:
+  - task: DownloadSecureFile@1
+    name: signingCert                # reference name
+    inputs:
+      secureFile: codesign.pfx
+  - script: ./sign.sh "$(signingCert.secureFilePath)"   # temp path, deleted after the job`}
+  ],
+  tip:`"Reuse a set of tasks across <b>classic</b> pipelines" → task group. "…across <b>YAML</b> pipelines" → template. "Share values across both" → variable group. Moving a task group to YAML means rewriting it as a step template.`,
+  exercises:[
+    {id:"tg1", type:"mc", title:"Migrating a task group",
+     q:`Your team is moving classic build pipelines to YAML. Several of them use the task group <code>Build-and-Sign</code>, which takes the parameters <code>$(projectPath)</code> and <code>$(certName)</code>. What's the YAML equivalent?`,
+     options:[
+       "Reference the task group from YAML with - taskGroup: Build-and-Sign",
+       "A step template with parameters projectPath and certName, included with - template:",
+       "A variable group named Build-and-Sign",
+       "A deployment group that runs the tasks"
+     ], answer:1,
+     hint:`Task groups don't exist in YAML. What YAML construct inserts a reusable list of steps with typed inputs?`,
+     why:`YAML pipelines don't support task groups. A <b>step template</b> with <code>parameters</code> plays the same role and is versioned through Git (branches or tags) instead of task-group versions.`},
+    {id:"tg3", type:"match", title:"Classic, YAML or both?",
+     q:`Where can each reusable element be used?`,
+     choices:["Classic only","YAML only","Classic and YAML"],
+     rows:[
+       ["Task group","Classic only"],
+       ["Step template","YAML only"],
+       ["Variable group linked to Key Vault","Classic and YAML"],
+       ["Secure file","Classic and YAML"],
+       ["Variable template (<code>- template: vars.yml</code>)","YAML only"],
+       ["Deployment group","Classic only"]
+     ],
+     hint:`Anything stored as YAML is YAML-only; anything in the Library is shared.`,
+     why:`Library items (variable groups, secure files) work in both. Templates are YAML. Task groups and deployment groups are classic features; in YAML, VMs are targeted through environment VM resources.`},
+    {id:"tg4", type:"text", lang:"yaml", title:"Key Vault group and a secure file",
+     q:`Write the YAML for a signing job:
+      <ul class="tips">
+        <li>use the variable group <code>kv-signing</code> (linked to Key Vault, it contains the secret <code>CertPassword</code>)</li>
+        <li>download the secure file <code>codesign.pfx</code> with a step named <code>cert</code></li>
+        <li>run <code>./sign.sh</code> with the downloaded file's path as argument, passing <code>CertPassword</code> as environment variable <code>CERT_PASSWORD</code></li>
+      </ul>`,
+     starter:`pool:
+  vmImage: windows-latest
+
+`,
+     checks:[
+       {l:"variables list contains - group: kv-signing", t:a => a.item("variables", {group:"kv-signing"})},
+       {l:"DownloadSecureFile@1 named cert with secureFile codesign.pfx", t:a => a.item("steps", {task:/^DownloadSecureFile@1$/, name:"cert", "inputs.secureFile":"codesign.pfx"})},
+       {l:"sign.sh receives $(cert.secureFilePath)", t:a => a.h("steps[].*", /\.\/sign\.sh\s+["']?\$\(cert\.secureFilePath\)/)},
+       {l:"env: CERT_PASSWORD: $(CertPassword)", t:a => a.h("steps[].env.CERT_PASSWORD", macro("CertPassword"))},
+       {l:"Download step comes before the signing step", t:a => a.first("steps[].task", /DownloadSecureFile/) < a.first("steps[].*", /sign\.sh/)}
+     ],
+     hint:`The download task exposes the local path as the output variable <code>secureFilePath</code>, addressed through the step's <code>name</code>.`,
+     solution:`pool:
+  vmImage: windows-latest
+
+variables:
+  - group: kv-signing
+
+steps:
+  - task: DownloadSecureFile@1
+    name: cert
+    inputs:
+      secureFile: codesign.pfx
+  - script: ./sign.sh "$(cert.secureFilePath)"
+    env:
+      CERT_PASSWORD: $(CertPassword)`,
+     why:`Key Vault-backed group variables are secrets, so they need <code>env:</code> mapping. The secure file is downloaded to a temporary location for the job and referenced through <code>$(cert.secureFilePath)</code>. Both the group and the secure file need pipeline permission (and may have checks) the first time a pipeline uses them.`}
+  ]
+},
+/* ================================================================ 8 */
+{
+  group:"Reuse & governance",
+  title:"Resources, checkout, caching & artifacts",
+  tag:"repositories · pipelines · containers · packages · Cache@2",
+  intro:`<code>resources:</code> declares everything outside the pipeline's own repo that it consumes: other <b>repositories</b>, other <b>pipelines</b>, <b>containers</b>, <b>packages</b> and <b>webhooks</b>. Resources can carry triggers, and they can be protected by approvals and checks.`,
+  sections:[
+    {h:"Multiple repositories", code:`resources:
+  repositories:
+    - repository: tools              # alias
+      type: git                      # Azure Repos Git in this organization
+      name: Contoso/build-tools       # project/repo
+      ref: refs/heads/main
+    - repository: contracts
+      type: github
+      name: contoso/api-contracts    # owner/repo
+      endpoint: github-contoso       # GitHub service connection (required for type: github)
+
+steps:
+  - checkout: self                   # this pipeline's repo
+  - checkout: tools
+  - checkout: contracts
+    fetchDepth: 1
+  # inline form for Azure Repos, without a resource: - checkout: git://Contoso/build-tools@refs/heads/main`,
+     p:`With one <code>checkout</code>, code goes straight into <code>$(Build.SourcesDirectory)</code>. With <b>several</b>, each repo goes into a subfolder named after the repo: <code>$(Build.SourcesDirectory)/build-tools</code>. <code>checkout: none</code> skips cloning. New pipelines use a shallow fetch (depth 1) by default.`},
+    {h:"Containers", code:`resources:
+  containers:
+    - container: sdk
+      image: mcr.microsoft.com/dotnet/sdk:8.0
+    - container: cache
+      image: redis:7
+
+jobs:
+  - job: IntegrationTests
+    pool:
+      vmImage: ubuntu-latest
+    container: sdk                   # the steps run INSIDE this container
+    services:
+      redis: cache                   # sidecar reachable by the host name "redis"
+    steps:
+      - script: dotnet test`},
+    {h:"Pipeline caching", code:`variables:
+  npm_config_cache: $(Pipeline.Workspace)/.npm
+
+steps:
+  - task: Cache@2
+    inputs:
+      key: 'npm | "$(Agent.OS)" | package-lock.json'   # file paths are hashed
+      restoreKeys: |
+        npm | "$(Agent.OS)"
+      path: $(npm_config_cache)
+  - script: npm ci`,
+     p:`A cache is restored when the key matches, and saved at the end of the job on a miss. <code>restoreKeys</code> are prefix fallbacks. Caches are immutable once saved.`},
+    {h:"Pipeline artifacts", code:`- publish: $(Build.ArtifactStagingDirectory)   # = PublishPipelineArtifact@1
+  artifact: webapp
+
+- download: current                             # = DownloadPipelineArtifact@2
+  artifact: webapp                              # lands in $(Pipeline.Workspace)/webapp`,
+     p:`Artifacts are the <b>output</b> of a run, kept with it and downloadable later. Caches are a <b>speed-up</b> only: a build must still work when the cache is missing.`}
+  ],
+  tip:`Repository resources of <code>type: github</code> need an <code>endpoint</code>. Use <b>artifacts</b> for files the next stage needs, <b>caching</b> for dependencies you could re-download. Package resources are for GitHub Packages (npm, NuGet), and <code>webhooks</code> resources trigger pipelines from external events.`,
+  exercises:[
+    {id:"rs1", type:"text", lang:"yaml", title:"Check out three repositories",
+     q:`Write a pipeline that checks out:
+      <ul class="tips">
+        <li>its own repo</li>
+        <li>Azure Repos repo <code>build-tools</code> in project <code>Contoso</code> (alias <code>tools</code>, branch <code>main</code>)</li>
+        <li>GitHub repo <code>contoso/api-contracts</code> (alias <code>contracts</code>) through the service connection <code>github-contoso</code>, with a fetch depth of 1</li>
+      </ul>
+      Then run <code>ls $(Build.SourcesDirectory)</code>.`,
+     starter:`pool:
+  vmImage: ubuntu-latest
+
+`,
+     checks:[
+       {l:"Resource tools: type git, name Contoso/build-tools", t:a => a.item("resources.repositories", {repository:"tools", type:"git", name:"Contoso/build-tools"})},
+       {l:"…ref main", t:a => a.item("resources.repositories", {repository:"tools", ref:/^(refs\/heads\/)?main$/})},
+       {l:"Resource contracts: type github, name contoso/api-contracts, endpoint github-contoso", t:a => a.item("resources.repositories", {repository:"contracts", type:"github", name:"contoso/api-contracts", endpoint:"github-contoso"})},
+       {l:"checkout: self, tools and contracts", t:a => ["self","tools","contracts"].every(r => a.h("steps[].checkout", r))},
+       {l:"contracts checkout has fetchDepth: 1", t:a => a.item("steps", {checkout:"contracts", fetchDepth:"1"})},
+       {l:"A step lists $(Build.SourcesDirectory)", t:a => a.h("steps[].*", /ls\s+\$\(Build\.SourcesDirectory\)/i)}
+     ],
+     hint:`Each repo is a list item under <code>resources.repositories</code>. Azure Repos uses <code>type: git</code> and <code>Project/Repo</code>; GitHub uses <code>type: github</code>, <code>owner/repo</code> and an <code>endpoint</code>.`,
+     solution:`resources:
+  repositories:
+    - repository: tools
+      type: git
+      name: Contoso/build-tools
+      ref: refs/heads/main
+    - repository: contracts
+      type: github
+      name: contoso/api-contracts
+      endpoint: github-contoso
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+  - checkout: tools
+  - checkout: contracts
+    fetchDepth: 1
+  - script: ls $(Build.SourcesDirectory)`,
+     why:`The listing shows one folder per repo (your repo's name, <code>build-tools</code>, <code>api-contracts</code>), because multiple checkouts go to subfolders named after the repository. Scripts that assumed the code sits directly in the sources directory must change paths when you add a second checkout.`},
+    {id:"rs3", type:"text", lang:"yaml", title:"Cache npm packages",
+     q:`Speed up <code>npm ci</code> with <code>Cache@2</code>:
+      <ul class="tips">
+        <li>variable <code>npm_config_cache</code> = <code>$(Pipeline.Workspace)/.npm</code></li>
+        <li>key built from the text <code>npm</code>, the agent OS and <code>package-lock.json</code>, with a fallback <code>restoreKeys</code> of <code>npm</code> plus the OS</li>
+        <li>path = the npm cache variable; then run <code>npm ci</code></li>
+      </ul>`,
+     starter:`pool:
+  vmImage: ubuntu-latest
+
+`,
+     checks:[
+       {l:"Variable npm_config_cache = $(Pipeline.Workspace)/.npm", t:a => a.h("variables.npm_config_cache", /^\$\(Pipeline\.Workspace\)\/\.npm$/i) || a.item("variables", {name:"npm_config_cache", value:/^\$\(Pipeline\.Workspace\)\/\.npm$/i})},
+       {l:"Cache@2 key contains npm, $(Agent.OS) and package-lock.json separated by |", t:a => a.item("steps", {task:/^Cache@2$/, "inputs.key":/^npm\s*\|\s*"?\$\(Agent\.OS\)"?\s*\|\s*(\*\*\/)?package-lock\.json$/i})},
+       {l:"…restoreKeys falls back to npm | $(Agent.OS)", t:a => a.item("steps", {task:/^Cache@2$/, "inputs.restoreKeys":/^npm\s*\|\s*"?\$\(Agent\.OS\)"?\s*$/im})},
+       {l:"…path: $(npm_config_cache)", t:a => a.item("steps", {task:/^Cache@2$/, "inputs.path":macro("npm_config_cache")})},
+       {l:"npm ci runs after the cache step", t:a => a.first("steps[].task", /^Cache@2$/) < a.first("steps[].*", /npm\s+ci/)}
+     ],
+     hint:`Key segments are separated by <code>|</code>. Quote the whole key in single quotes so the inner <code>"$(Agent.OS)"</code> survives. <code>restoreKeys: |</code> takes one fallback per line.`,
+     solution:`pool:
+  vmImage: ubuntu-latest
+
+variables:
+  npm_config_cache: $(Pipeline.Workspace)/.npm
+
+steps:
+  - task: Cache@2
+    displayName: Cache npm
+    inputs:
+      key: 'npm | "$(Agent.OS)" | package-lock.json'
+      restoreKeys: |
+        npm | "$(Agent.OS)"
+      path: $(npm_config_cache)
+  - script: npm ci`,
+     why:`A file path in the key (<code>package-lock.json</code>) is replaced by a hash of its content, so the cache changes exactly when dependencies change. <code>restoreKeys</code> restore the newest cache with that prefix on a miss, which still saves most of the download.`},
+    {id:"rs4", type:"text", lang:"yaml", title:"Publish and download an artifact",
+     q:`Write two stages:
+      <ul class="tips">
+        <li><code>Build</code> (job <code>Build</code>): <code>dotnet publish -c Release -o $(Build.ArtifactStagingDirectory)</code>, then publish that folder as pipeline artifact <code>webapp</code></li>
+        <li><code>Deploy</code> (depends on Build, job <code>Deploy</code>): download artifact <code>webapp</code> from the <b>current</b> run, then list <code>$(Pipeline.Workspace)/webapp</code></li>
+      </ul>`,
+     starter:`pool:
+  vmImage: ubuntu-latest
+
+stages:
+`,
+     checks:[
+       {l:"Build runs dotnet publish into $(Build.ArtifactStagingDirectory)", t:a => a.item("stages", {stage:"Build", "jobs[].steps[].*":/dotnet\s+publish[\s\S]*\$\(Build\.ArtifactStagingDirectory\)/i})},
+       {l:"Build publishes artifact webapp", t:a =>
+          a.item("stages", {stage:"Build", "jobs[].steps[].publish":/^\$\(Build\.ArtifactStagingDirectory\)$/i, "jobs[].steps[].artifact":"webapp"}) ||
+          a.item("stages[].jobs[].steps", {task:/^PublishPipelineArtifact@1$/, "inputs.targetPath":/ArtifactStagingDirectory/i, "inputs.artifact*":"webapp"})},
+       {l:"Deploy depends on Build", t:a => a.item("stages", {stage:"Deploy", "dependsOn[]?":"Build"})},
+       {l:"Deploy downloads webapp from the current run", t:a =>
+          a.item("stages", {stage:"Deploy", "jobs[].steps[].download":"current", "jobs[].steps[].artifact":"webapp"}) ||
+          a.item("stages[].jobs[].steps", {task:/^DownloadPipelineArtifact@2$/, "inputs.artifact*":"webapp"})},
+       {l:"Deploy lists $(Pipeline.Workspace)/webapp", t:a => a.item("stages", {stage:"Deploy", "jobs[].steps[].*":/\$\(Pipeline\.Workspace\)\/webapp/i})}
+     ],
+     hint:`Shortcuts: <code>- publish: &lt;folder&gt;</code> + <code>artifact: webapp</code>, and <code>- download: current</code> + <code>artifact: webapp</code>.`,
+     solution:`pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Build
+    jobs:
+      - job: Build
+        steps:
+          - script: dotnet publish -c Release -o $(Build.ArtifactStagingDirectory)
+          - publish: $(Build.ArtifactStagingDirectory)
+            artifact: webapp
+
+  - stage: Deploy
+    dependsOn: Build
+    jobs:
+      - job: Deploy
+        steps:
+          - download: current
+            artifact: webapp
+          - script: ls -R $(Pipeline.Workspace)/webapp`,
+     why:`<code>download: current</code> fetches artifacts from this run into <code>$(Pipeline.Workspace)/&lt;artifact&gt;</code>. In a <b>deployment</b> job you wouldn't even need the download step: the deploy hook downloads the current run's artifacts automatically.`},
+    {id:"rs5", type:"text", lang:"yaml", title:"Container job with a service container",
+     q:`Declare two container resources: <code>sdk</code> (<code>mcr.microsoft.com/dotnet/sdk:8.0</code>) and <code>cache</code> (<code>redis:7</code>). Write a job <code>IntegrationTests</code> on <code>ubuntu-latest</code> whose steps run inside <code>sdk</code>, with <code>cache</code> available as a service named <code>redis</code>. The step runs <code>dotnet test</code>.`,
+     starter:``,
+     checks:[
+       {l:"Container resource sdk with the .NET SDK image", t:a => a.item("resources.containers", {container:"sdk", image:"mcr.microsoft.com/dotnet/sdk:8.0"})},
+       {l:"Container resource cache with redis:7", t:a => a.item("resources.containers", {container:"cache", image:"redis:7"})},
+       {l:"Job IntegrationTests on ubuntu-latest with container: sdk", t:a => a.item("jobs", {job:"IntegrationTests", "pool.vmImage":"ubuntu-latest", container:"sdk"})},
+       {l:"services: redis: cache", t:a => a.item("jobs", {job:"IntegrationTests", "services.redis":"cache"})},
+       {l:"A dotnet test step", t:a => a.h("jobs[].steps[].*", /dotnet\s+test/)}
+     ],
+     hint:`<code>container:</code> on the job picks the container the steps run in; <code>services:</code> maps a host name to a container resource alias.`,
+     solution:`resources:
+  containers:
+    - container: sdk
+      image: mcr.microsoft.com/dotnet/sdk:8.0
+    - container: cache
+      image: redis:7
+
+jobs:
+  - job: IntegrationTests
+    pool:
+      vmImage: ubuntu-latest
+    container: sdk
+    services:
+      redis: cache
+    steps:
+      - script: dotnet test`,
+     why:`A container job gives you a pinned toolchain without maintaining agents; service containers start next to it for the duration of the job and are reachable by their service name. Container jobs run on Linux and Windows agents (not macOS).`},
+    {id:"rs6", type:"match", title:"Which resource type?",
+     q:`Match each need to the <code>resources:</code> type.`,
+     choices:["repositories","pipelines","containers","packages","webhooks"],
+     rows:[
+       ["Use YAML templates kept in a central Git repo","repositories"],
+       ["Start a deployment when the CI pipeline finishes, and consume its artifacts","pipelines"],
+       ["Run a job inside a specific image from Azure Container Registry","containers"],
+       ["Trigger when a new version of an npm package is published to GitHub Packages","packages"],
+       ["Trigger the pipeline when an external service posts an event","webhooks"],
+       ["Check out a second Azure Repos repo in the same job","repositories"]
+     ],
+     hint:`Five resource types; one is used twice.`,
+     why:`<code>repositories</code> serve both multi-repo checkout and template references. <code>pipelines</code> consume another pipeline's runs and artifacts (with completion triggers). <code>containers</code> provide images for container jobs and service containers. <code>packages</code> covers GitHub Packages (npm/NuGet). <code>webhooks</code> react to external events through an incoming webhook service connection.`}
+  ]
+},
+
+/* ================================================================ 9 */
+{
+  group:"Reuse & governance",
+  title:"Environments, approvals & checks",
+  tag:"deployment jobs · environments · checks · lockBehavior",
+  intro:`An <b>environment</b> is a named deployment target (with optional Kubernetes or VM resources) that keeps a deployment history. A <b>deployment job</b> targets it. <b>Approvals and checks</b> are attached to the environment (or another protected resource) by its owners in the web UI, not in YAML, so a pipeline author can't remove them.`,
+  sections:[
+    {h:"A deployment job", code:`stages:
+  - stage: Production
+    dependsOn: Staging
+    lockBehavior: sequential          # only matters if the environment has an Exclusive lock check
+    jobs:
+      - deployment: DeployWeb         # "deployment", not "job"
+        pool:
+          vmImage: ubuntu-latest
+        environment: production       # created automatically on first use if it doesn't exist
+        strategy:
+          runOnce:                    # also: rolling, canary
+            deploy:
+              steps:
+                - script: echo Deploying $(Pipeline.Workspace)/webapp`,
+     p:`Deployment jobs <b>don't check out source</b> automatically (add <code>- checkout: self</code> if you need it), but the <code>deploy</code> hook <b>downloads the current run's artifacts</b> automatically. <code>runOnce</code> hooks: <code>preDeploy</code>, <code>deploy</code>, <code>routeTraffic</code>, <code>postRouteTraffic</code>, and <code>on: failure / success</code>.`},
+    {h:"Checks on protected resources", after:`<p>Checks can be added to environments, service connections, agent pools, variable groups, secure files and repositories. Before a stage starts, every check on every resource the stage uses must pass.</p>
+<div class="tablewrap"><table class="ref">
+<tr><th>Check</th><th>What it does</th></tr>
+<tr><td>Approvals</td><td>Named users or groups must approve (one member of a group is enough); optional instructions, timeout, "approvers can't approve their own runs", deferred approval</td></tr>
+<tr><td>Branch control</td><td>Only runs from allowed branches (fully qualified, e.g. <code>refs/heads/main</code>), optionally only protected branches</td></tr>
+<tr><td>Business hours</td><td>The stage may only start inside a time window</td></tr>
+<tr><td>Exclusive lock</td><td>Only one run at a time uses the resource; <code>lockBehavior</code> <code>runLatest</code> (default) or <code>sequential</code></td></tr>
+<tr><td>Required template</td><td>The pipeline must <code>extend</code> a specific template from a specific repo and ref</td></tr>
+<tr><td>Invoke REST API / Invoke Azure Function</td><td>Call your own service and pass or fail on its response; re-evaluated periodically until the timeout</td></tr>
+<tr><td>Query Azure Monitor alerts</td><td>Pass only if no alert rules are active (health gate after an earlier deployment)</td></tr>
+<tr><td>Evaluate artifact</td><td>Evaluate a policy against container image metadata</td></tr>
+</table></div>
+<p>Evaluation order: <b>static checks</b> (branch control, required template, evaluate artifact) → <b>pre-check approvals</b> → <b>dynamic checks</b> (approval, Azure Function, REST API, business hours, Azure Monitor) → <b>post-check approvals</b> → <b>exclusive lock</b>.</p>`}
+  ],
+  tip:`"Prevent pipeline authors from bypassing the approval" → the check lives on the <b>resource</b>, not in YAML. "Deploy only from main" → <b>branch control</b>. "Only on weekdays 9–17" → <b>business hours</b>. "One deployment at a time, newest wins" → <b>exclusive lock</b> with <code>runLatest</code>. "All pipelines must run our security steps" → <b>required template</b>.`,
+  exercises:[
+    {id:"en1", type:"text", lang:"yaml", title:"Write a production deployment stage",
+     q:`Write a <code>stages:</code> list with one stage <code>Production</code>:
+      <ul class="tips">
+        <li>depends on stage <code>Staging</code> and runs only if it succeeded and the run is for <code>refs/heads/main</code></li>
+        <li>queued runs take the environment's exclusive lock <b>one after another</b> (no run is skipped)</li>
+        <li>a <b>deployment job</b> <code>DeployWeb</code> on <code>ubuntu-latest</code> targeting environment <code>production</code></li>
+        <li>strategy <code>runOnce</code> whose deploy hook runs a script</li>
+      </ul>`,
+     starter:`stages:
+`,
+     checks:[
+       {l:"Stage Production depends on Staging", t:a => a.item("stages", {stage:"Production", "dependsOn[]?":"Staging"})},
+       {l:"Condition: and(succeeded(), …refs/heads/main…)", t:a => a.item("stages", {stage:"Production", condition:v => hasSucc(v) && isMainCond(v)})},
+       {l:"lockBehavior: sequential", t:a => a.item("stages", {stage:"Production", lockBehavior:"sequential"}) || a.h("lockBehavior", "sequential")},
+       {l:"A deployment job DeployWeb (not a plain job)", t:a => a.item("stages[].jobs", {deployment:"DeployWeb"})},
+       {l:"environment: production", t:a => a.item("stages[].jobs", {deployment:"DeployWeb", environment:"production"}) || a.item("stages[].jobs", {deployment:"DeployWeb", "environment.name":"production"})},
+       {l:"pool vmImage ubuntu-latest", t:a => a.h("**pool.vmImage", "ubuntu-latest")},
+       {l:"strategy.runOnce.deploy.steps with a script", t:a => a.item("stages[].jobs", {deployment:"DeployWeb", "strategy.runOnce.deploy.steps[].*":/\S/})}
+     ],
+     hint:`<code>lockBehavior</code> is a stage (or pipeline) property. A deployment job starts with <code>- deployment: DeployWeb</code>, and its steps sit under <code>strategy → runOnce → deploy → steps</code>.`,
+     solution:`stages:
+  - stage: Production
+    dependsOn: Staging
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    lockBehavior: sequential
+    jobs:
+      - deployment: DeployWeb
+        displayName: Deploy web app
+        pool:
+          vmImage: ubuntu-latest
+        environment: production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: echo Deploying $(Pipeline.Workspace)/webapp`,
+     why:`The deployment job records history against the <code>production</code> environment, and any approvals or checks on that environment pause the stage before it starts. <code>sequential</code> makes every queued run deploy in order; the default <code>runLatest</code> would let only the newest waiting run take the lock and cancel the older ones.`},
+    {id:"en2", type:"match", title:"Which check?",
+     q:`Match each requirement to the check you'd add to the <code>production</code> environment.`,
+     choices:["Approvals","Branch control","Business hours","Exclusive lock","Required template","Invoke REST API","Query Azure Monitor alerts"],
+     rows:[
+       ["A release manager must sign off before every production deployment","Approvals"],
+       ["Only runs built from <code>refs/heads/main</code> may deploy","Branch control"],
+       ["Deployments may only start Monday–Friday, 09:00–16:00","Business hours"],
+       ["Never let two runs deploy to production at the same time","Exclusive lock"],
+       ["Every pipeline deploying here must extend the platform team's security template","Required template"],
+       ["Ask the change-management system whether an approved change ticket exists","Invoke REST API"],
+       ["Block the stage while the staging app has active alerts","Query Azure Monitor alerts"]
+     ],
+     hint:`Each check is used once.`,
+     why:`These are the built-in checks configured under <b>Approvals and checks</b> on a resource. Invoke REST API (or Invoke Azure Function) is the extension point for external systems, and Query Azure Monitor alerts is a health gate between rings.`},
+    {id:"en3", type:"order", title:"Check evaluation order",
+     q:`An environment has a branch control check, an approval, a business hours check and an exclusive lock. Put the check <b>categories</b> in the order Azure Pipelines evaluates them.`,
+     items:[
+       "Static checks (branch control, required template, evaluate artifact)",
+       "Pre-check approvals",
+       "Dynamic checks (approval, Invoke Azure Function / REST API, business hours, Azure Monitor alerts)",
+       "Post-check approvals",
+       "Exclusive lock"
+     ],
+     hint:`Cheap, deterministic checks come first; the lock is taken last so it isn't held while waiting for people.`,
+     why:`Static checks run first, then pre-check approvals, then dynamic checks, then post-check approvals, and the exclusive lock is acquired last. Within a category, checks run in the order they were created.`},
+    {id:"en4", type:"mc", title:"Can the YAML skip the approval?",
+     q:`A developer with permission to edit <code>azure-pipelines.yml</code> wants to deploy to the <code>production</code> environment without waiting for its approval. Which statement is true?`,
+     options:[
+       "They can add approval: false to the deployment job",
+       "They can switch the deployment job to a normal job that still uses environment: production",
+       "They can't: approvals and checks are defined on the environment by its administrators, outside the YAML",
+       "They can set lockBehavior: runLatest to bypass approvals"
+     ], answer:2,
+     hint:`Who owns the check?`,
+     why:`Checks belong to the protected <b>resource</b>, so editing pipeline YAML can't remove them. Only resource administrators can disable or bypass a check (bypassing is logged). <code>lockBehavior</code> only affects the exclusive lock check.`},
+    {id:"en5", type:"multi", title:"Deployment job facts",
+     q:`Select <b>all</b> true statements about YAML deployment jobs and environments.`,
+     options:[
+       "In a runOnce deploy hook, artifacts from the current run are downloaded automatically",
+       "Deployment jobs check out the repository automatically, just like normal jobs",
+       "If the referenced environment doesn't exist, it's created automatically (given sufficient permission)",
+       "The environment keeps a history of the runs, commits and work items deployed to it",
+       "If no lockBehavior is set and the environment has an exclusive lock, runLatest applies",
+       "Approvals for an environment are declared in YAML with an approvals: block in the deployment job"
+     ], answer:[0,2,3,4],
+     hint:`Two statements describe features that don't exist or are the other way round.`,
+     why:`Deployment jobs download current artifacts but <b>don't</b> clone source. Environments are created on first use and track deployment history with traceability to commits and work items. The default <code>lockBehavior</code> is <code>runLatest</code>. There's no YAML keyword for approvals.`}
+  ]
+},
+/* ================================================================ 10 */
+{
+  group:"GitHub Actions",
+  title:"GitHub Actions workflows",
+  tag:"on · jobs · needs · matrix · concurrency · environments",
+  intro:`A GitHub Actions workflow is a YAML file in <code>.github/workflows/</code>. <code>on:</code> lists the events that start it; <code>jobs:</code> is a <b>mapping</b> of job IDs (not a list); jobs run in parallel unless they declare <code>needs</code>. Each job runs on a <code>runs-on</code> runner and executes <code>steps</code> that either <code>run</code> shell commands or <code>uses</code> an action.`,
+  sections:[
+    {h:"Events and filters", file:".github/workflows/ci.yml", code:`on:
+  push:
+    branches: [main, 'release/**']
+    paths:                         # or paths-ignore (not both for the same event)
+      - 'src/**'
+    tags: ['v*']
+  pull_request:                    # default types: opened, synchronize, reopened
+    branches: [main]               # the BASE branch of the PR
+  schedule:
+    - cron: '30 5 * * 1'           # UTC unless you add timezone: 'Europe/Amsterdam'
+  workflow_dispatch:               # "Run workflow" button / API
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+        required: true
+  workflow_run:                    # after another workflow
+    workflows: [CI]
+    types: [completed]`,
+     p:`You can't use <code>branches</code> and <code>branches-ignore</code> together for one event (use <code>!pattern</code> inside <code>branches</code> instead). Scheduled workflows run on the latest commit of the default branch, and the <b>Run workflow</b> button for <code>workflow_dispatch</code> only appears once the workflow file is on the default branch.`},
+    {h:"Jobs, needs, outputs", code:`jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: \${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ver
+        run: echo "version=1.0.\${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: build                       # or a list: [build, test]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploying \${{ needs.build.outputs.version }}"`,
+     p:`Status functions for <code>if</code>: <code>success()</code> (default), <code>always()</code>, <code>failure()</code>, <code>cancelled()</code>. The old <code>::set-output</code> command is deprecated; write to <code>$GITHUB_OUTPUT</code>.`},
+    {h:"Matrix, concurrency, environments", code:`jobs:
+  test:
+    runs-on: \${{ matrix.os }}
+    strategy:
+      fail-fast: false               # default true: one failure cancels the other legs
+      max-parallel: 4
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22, 24]
+        exclude:
+          - os: windows-latest
+            node: 20
+        include:
+          - os: ubuntu-latest
+            node: 24
+            coverage: true           # adds a variable to an existing combination
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: production               # protection rules apply before the job starts
+      url: https://contoso.com
+    concurrency:
+      group: production              # one deployment at a time
+      cancel-in-progress: false      # queue instead of cancel`,
+     p:`Environment protection rules (repo <b>Settings → Environments</b>): <b>required reviewers</b> (up to 6 users or teams, one approval is enough, optionally <b>prevent self-review</b>), a <b>wait timer</b>, <b>deployment branches and tags</b>, and custom protection rules. Environment secrets are only available to the job after the rules pass. With <code>concurrency</code>, at most one run is in progress and one pending per group; a newer pending run replaces the older pending one.`},
+    {h:"Caching and artifacts", code:`- uses: actions/cache@v4
+  with:
+    path: ~/.npm
+    key: \${{ runner.os }}-npm-\${{ hashFiles('**/package-lock.json') }}
+    restore-keys: |
+      \${{ runner.os }}-npm-
+- uses: actions/upload-artifact@v4
+  with:
+    name: dist
+    path: dist/
+    retention-days: 7
+# in a later job:
+- uses: actions/download-artifact@v4
+  with:
+    name: dist`}
+  ],
+  tip:`Azure ↔ GitHub vocabulary: <code>dependsOn</code> ↔ <code>needs</code>, <code>condition</code> ↔ <code>if</code>, <code>pool</code> ↔ <code>runs-on</code>, environment approvals ↔ environment <b>required reviewers</b>, exclusive lock ↔ <code>concurrency</code>, <code>Cache@2</code> ↔ <code>actions/cache</code>. GitHub has no stages: you model them with jobs and <code>needs</code>.`,
+  exercises:[
+    {id:"gh1", type:"text", lang:"yaml", title:"Write the on: block",
+     q:`Write the <code>on:</code> block of <code>.github/workflows/ci.yml</code>:
+      <ul class="tips">
+        <li>pushes to <code>main</code>, only when files under <code>src/</code> change (any depth)</li>
+        <li>pull requests targeting <code>main</code></li>
+        <li>every Monday at 06:00 (UTC)</li>
+        <li>manual runs with a required <code>choice</code> input <code>environment</code> offering <code>staging</code> and <code>production</code></li>
+      </ul>`,
+     starter:`name: CI
+`,
+     checks:[
+       {l:"push.branches includes main", t:a => a.h("on.push.branches[]", "main")},
+       {l:"push.paths includes src/**", t:a => a.h("on.push.paths[]", /^\/?src\/\*\*$/)},
+       {l:"pull_request.branches includes main", t:a => a.h("on.pull_request.branches[]", "main")},
+       {l:"schedule cron 0 6 * * 1", t:a => a.item("on.schedule", {cron:/^0\s+6\s+\*\s+\*\s+(1|mon)$/i})},
+       {l:"workflow_dispatch input environment: type choice, required", t:a => a.h("on.workflow_dispatch.inputs.environment.type", "choice") && a.h("on.workflow_dispatch.inputs.environment.required", "true")},
+       {l:"…options staging and production", t:a => a.h("on.workflow_dispatch.inputs.environment.options[]", "staging") && a.h("on.workflow_dispatch.inputs.environment.options[]", "production")}
+     ],
+     hint:`<code>schedule</code> is a list of <code>- cron:</code> items. Path globs in GitHub use <code>**</code> to match subfolders. Inputs are a mapping under <code>workflow_dispatch.inputs</code>.`,
+     solution:`name: CI
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options:
+          - staging
+          - production
+        required: true`,
+     why:`Each event key gets its own filters. In <code>pull_request</code>, <code>branches</code> filters the <b>base</b> branch. The dispatch input is read later as <code>inputs.environment</code> (or <code>github.event.inputs.environment</code>).`},
+    {id:"gh2", type:"text", lang:"yaml", title:"Matrix build",
+     q:`Write a job <code>test</code> that runs on a matrix of <code>os</code> = <code>ubuntu-latest</code>, <code>windows-latest</code> and <code>node</code> = <code>20</code>, <code>22</code>, <code>24</code>, but <b>skips</b> Windows with Node 20. A failure in one leg must <b>not</b> cancel the others. Steps: checkout, <code>actions/setup-node</code> with the matrix Node version, <code>npm test</code>.`,
+     starter:`on: [push]
+
+jobs:
+`,
+     checks:[
+       {l:"jobs.test.runs-on uses matrix.os", t:a => a.h("jobs.test.runs-on", /^\$\{\{\s*matrix\.os\s*\}\}$/)},
+       {l:"matrix.os has ubuntu-latest and windows-latest", t:a => ["ubuntu-latest","windows-latest"].every(o => a.h("jobs.test.strategy.matrix.os[]", o))},
+       {l:"matrix.node has 20, 22, 24", t:a => ["20","22","24"].every(n => a.h("jobs.test.strategy.matrix.node[]", n))},
+       {l:"exclude windows-latest + node 20", t:a => a.item("jobs.test.strategy.matrix.exclude", {os:"windows-latest", node:"20"})},
+       {l:"fail-fast: false", t:a => a.h("jobs.test.strategy.fail-fast", "false")},
+       {l:"setup-node gets node-version from matrix.node", t:a => a.item("jobs.test.steps", {uses:/^actions\/setup-node@v\d+$/, "with.node-version":/^\$\{\{\s*matrix\.node\s*\}\}$/})},
+       {l:"Runs npm test", t:a => a.h("jobs.test.steps[].run", /npm\s+(run\s+)?test/)}
+     ],
+     hint:`<code>strategy:</code> holds <code>fail-fast</code> and <code>matrix</code>; <code>exclude</code> is a list inside <code>matrix</code>. Reference values with <code>\${{ matrix.os }}</code>.`,
+     solution:`on: [push]
+
+jobs:
+  test:
+    runs-on: \${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22, 24]
+        exclude:
+          - os: windows-latest
+            node: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: \${{ matrix.node }}
+      - run: npm test`,
+     why:`2 × 3 = 6 combinations minus the excluded one = 5 jobs. <code>fail-fast</code> defaults to <code>true</code>, which cancels in-progress legs after the first failure; turning it off gives you the full compatibility picture.`},
+    {id:"gh3", type:"text", lang:"yaml", title:"Concurrency and a protected deployment",
+     q:`Write a workflow triggered on pushes to <code>main</code>:
+      <ul class="tips">
+        <li>workflow-level <code>concurrency</code>: group by workflow and ref, cancel runs in progress</li>
+        <li>job <code>build</code> on <code>ubuntu-latest</code> (checkout + a build command)</li>
+        <li>job <code>deploy</code> after build, using environment <code>production</code> with URL <code>https://contoso.com</code></li>
+        <li>deploy has its own <code>concurrency</code> group <code>production</code> that <b>queues</b> rather than cancels</li>
+      </ul>`,
+     starter:`name: Release
+`,
+     checks:[
+       {l:"on.push.branches includes main", t:a => a.h("on.push.branches[]", "main")},
+       {l:"Top-level concurrency group uses github.workflow and github.ref", t:a => a.h("concurrency.group", /github\.workflow[\s\S]*github\.ref|github\.ref[\s\S]*github\.workflow/)},
+       {l:"…cancel-in-progress: true", t:a => a.h("concurrency.cancel-in-progress", "true")},
+       {l:"build job on ubuntu-latest with actions/checkout", t:a => a.h("jobs.build.runs-on", "ubuntu-latest") && a.h("jobs.build.steps[].uses", /^actions\/checkout@v\d+$/)},
+       {l:"deploy needs build", t:a => a.h("jobs.deploy.needs[]?", "build")},
+       {l:"deploy environment production with url https://contoso.com", t:a => a.h("jobs.deploy.environment.name", "production") && a.h("jobs.deploy.environment.url", /^https:\/\/contoso\.com\/?$/)},
+       {l:"deploy concurrency group production, not cancelling", t:a => a.h("jobs.deploy.concurrency.group", "production") && !a.h("jobs.deploy.concurrency.cancel-in-progress", "true")}
+     ],
+     hint:`<code>concurrency</code> can sit at the top level and inside a job. The environment needs the long form (<code>name</code> + <code>url</code>) to set a URL.`,
+     solution:`name: Release
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: \${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm run build
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://contoso.com
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - run: ./deploy.sh`,
+     why:`Cancelling superseded CI runs saves runner minutes, but cancelling a deployment halfway is risky, so the deploy job queues on its own group instead. Required reviewers on <code>production</code> pause the deploy job until someone approves.`},
+    {id:"gh4", type:"lines", title:"Spot the workflow errors",
+     q:`GitHub rejects this workflow. Click the <b>two</b> faulty lines.`,
+     code:[
+       "name: CI",
+       "on:",
+       "  push:",
+       "    branches: [main]",
+       "    branches-ignore: ['experimental/**']",
+       "  pull_request:",
+       "    types: [opened, synchronize]",
+       "jobs:",
+       "  build:",
+       "    runs-on: ubuntu-latest",
+       "    steps:",
+       "      - uses: actions/checkout@v4",
+       "      - run: npm ci",
+       "  deploy:",
+       "    depends-on: build",
+       "    runs-on: ubuntu-latest",
+       "    steps:",
+       "      - run: ./deploy.sh"
+     ], answer:[4,14],
+     hint:`One filter combination isn't allowed, and one key comes from a different CI system's vocabulary.`,
+     why:`For a single event you can use <code>branches</code> or <code>branches-ignore</code>, not both; to exclude inside an include list use <code>'!experimental/**'</code>. Job dependencies are declared with <code>needs:</code>.`},
+    {id:"gh5", type:"mc", title:"Required reviewers",
+     q:`Production deployments from a GitHub Actions workflow must be approved by a member of the <code>release-managers</code> team, and the production database password must not be readable by any job before that approval. What do you configure?`,
+     options:[
+       "A branch protection rule on main requiring reviews from release-managers, and a repository secret",
+       "An environment production with required reviewer team release-managers and an environment secret; the deploy job sets environment: production",
+       "A CODEOWNERS file for .github/workflows and an organization secret",
+       "concurrency: production with cancel-in-progress: false"
+     ], answer:1,
+     hint:`Which secrets are withheld until protection rules pass?`,
+     why:`Environment protection rules (required reviewers) pause a job that references the environment, and <b>environment secrets</b> become available only after the rules pass. Branch protection reviews code, not deployments, and repository secrets are available to every job.`},
+    {id:"gh6", type:"text", lang:"yaml", title:"Cache, artifact and job output",
+     q:`Write the <code>jobs:</code> for:
+      <ul class="tips">
+        <li><code>build</code>: checkout; <code>actions/cache</code> for <code>~/.npm</code> with a key built from <code>runner.os</code> and <code>hashFiles('**/package-lock.json')</code> plus a <code>restore-keys</code> fallback; <code>npm ci && npm run build</code>; a step with id <code>ver</code> that writes <code>version=…</code> to <code>$GITHUB_OUTPUT</code>; upload <code>dist/</code> as artifact <code>dist</code>; expose job output <code>version</code></li>
+        <li><code>deploy</code>: after build, download artifact <code>dist</code> and echo <code>needs.build.outputs.version</code></li>
+      </ul>`,
+     starter:`on: [push]
+
+jobs:
+`,
+     checks:[
+       {l:"build uses actions/cache with key from runner.os and hashFiles('**/package-lock.json')", t:a => a.item("jobs.build.steps", {uses:/^actions\/cache@v\d+$/, "with.key":/runner\.os[\s\S]*hashFiles\(\s*'\*\*\/package-lock\.json'\s*\)/})},
+       {l:"…with restore-keys", t:a => a.item("jobs.build.steps", {uses:/^actions\/cache@v\d+$/, "with.restore-keys":/\S/})},
+       {l:"Step id ver writes version=… to $GITHUB_OUTPUT", t:a => a.item("jobs.build.steps", {id:"ver", run:/version=[\s\S]*>>\s*"?\$\{?GITHUB_OUTPUT\}?"?/})},
+       {l:"Job output version = steps.ver.outputs.version", t:a => a.h("jobs.build.outputs.version", /^\$\{\{\s*steps\.ver\.outputs\.version\s*\}\}$/)},
+       {l:"upload-artifact named dist with path dist", t:a => a.item("jobs.build.steps", {uses:/^actions\/upload-artifact@v\d+$/, "with.name":"dist", "with.path":/^\.?\/?dist\/?$/})},
+       {l:"deploy needs build and downloads dist", t:a => a.h("jobs.deploy.needs[]?", "build") && a.item("jobs.deploy.steps", {uses:/^actions\/download-artifact@v\d+$/, "with.name":"dist"})},
+       {l:"deploy uses needs.build.outputs.version", t:a => a.h("jobs.deploy.steps[].run", /\$\{\{\s*needs\.build\.outputs\.version\s*\}\}/)},
+       {l:"No deprecated ::set-output", t:a => !/::set-output/.test(a.src)}
+     ],
+     hint:`Job outputs map step outputs: <code>outputs: version: \${{ steps.ver.outputs.version }}</code>. The step writes <code>echo "version=1.2.3" >> "$GITHUB_OUTPUT"</code>.`,
+     solution:`on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: \${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: \${{ runner.os }}-npm-\${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            \${{ runner.os }}-npm-
+      - run: npm ci && npm run build
+      - id: ver
+        run: echo "version=1.0.\${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+      - run: echo "Deploying version \${{ needs.build.outputs.version }}"`,
+     why:`Jobs run on separate runners, so files travel as artifacts and values travel as job outputs through <code>needs</code>. The cache key changes whenever the lock file changes; <code>restore-keys</code> picks the newest older cache as a starting point.`}
+  ]
+},
+/* ================================================================ 11 */
+{
+  group:"GitHub Actions",
+  title:"Reuse in GitHub Actions",
+  tag:"reusable workflows · composite actions · vars · contexts",
+  intro:`GitHub offers two main reuse units. A <b>reusable workflow</b> is a whole workflow (one or more jobs, each with its own runner) that other workflows call as a job. A <b>composite action</b> bundles steps into one action that runs <b>inside</b> the caller's job. Configuration flows through <b>inputs</b>, <b>secrets</b>, <b>variables</b> (<code>vars</code>) and <b>contexts</b>.`,
+  sections:[
+    {h:"Reusable workflow (callee)", file:".github/workflows/deploy.yml", code:`on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+    secrets:
+      AZURE_CREDENTIALS:
+        required: true
+    outputs:
+      webapp-url:
+        value: \${{ jobs.deploy.outputs.url }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: \${{ inputs.environment }}
+    outputs:
+      url: \${{ steps.dep.outputs.url }}
+    steps:
+      - id: dep
+        run: echo "url=https://\${{ inputs.environment }}.contoso.com" >> "$GITHUB_OUTPUT"`},
+    {h:"Caller", file:".github/workflows/release.yml", code:`jobs:
+  staging:
+    uses: ./.github/workflows/deploy.yml        # or owner/repo/.github/workflows/deploy.yml@v1
+    with:
+      environment: staging
+    secrets: inherit                            # pass all of the caller's secrets
+  production:
+    needs: staging
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: production
+    secrets:
+      AZURE_CREDENTIALS: \${{ secrets.AZURE_CREDENTIALS_PROD }}`,
+     p:`A calling job has <code>uses</code>, <code>with</code>, <code>secrets</code>, <code>needs</code>, <code>if</code>, <code>strategy</code>, <code>concurrency</code> and <code>permissions</code>, but no <code>runs-on</code> or <code>steps</code>. Environment variables from the caller's <code>env</code> are <b>not</b> passed into the called workflow.`},
+    {h:"Composite action", file:".github/actions/setup-node-project/action.yml", code:`name: Setup Node project
+description: Install Node.js and dependencies
+inputs:
+  node-version:
+    description: Node.js version
+    default: '20'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: \${{ inputs.node-version }}
+        cache: npm
+    - run: npm ci
+      shell: bash                  # required on every run step in a composite action`,
+     p:`Use it after a checkout with <code>- uses: ./.github/actions/setup-node-project</code>, or from another repo with <code>owner/repo/path@ref</code>.`},
+    {h:"Variables and contexts", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Mechanism</th><th>Notes</th></tr>
+<tr><td><code>env:</code> at workflow, job or step level</td><td>The most specific level wins (step > job > workflow)</td></tr>
+<tr><td>Configuration variables <code>vars.NAME</code></td><td>Non-secret, set at organization, repository or environment level; environment > repository > organization</td></tr>
+<tr><td>Secrets <code>secrets.NAME</code></td><td>Organization, repository or environment level; masked in logs</td></tr>
+<tr><td><code>$GITHUB_ENV</code> / <code>$GITHUB_OUTPUT</code></td><td>Set an env var for later steps / set a step output</td></tr>
+<tr><td>Contexts</td><td><code>github</code>, <code>env</code>, <code>vars</code>, <code>secrets</code>, <code>job</code>, <code>jobs</code>, <code>steps</code>, <code>runner</code>, <code>strategy</code>, <code>matrix</code>, <code>needs</code>, <code>inputs</code></td></tr>
+</table></div>`}
+  ],
+  tip:`"Reuse a whole multi-job pipeline with its own runners and environments" → reusable workflow (<code>workflow_call</code>). "Reuse a few setup steps inside existing jobs" → composite action. Reusable workflow jobs can't have <code>steps</code> on the caller side, and <code>env</code> doesn't flow into them; pass <code>inputs</code> and <code>secrets</code> instead.`,
+  exercises:[
+    {id:"ru1", type:"text", lang:"yaml", title:"Write a reusable workflow",
+     q:`Write <code>.github/workflows/deploy.yml</code> as a reusable workflow:
+      <ul class="tips">
+        <li>required string input <code>environment</code>; required secret <code>AZURE_CREDENTIALS</code></li>
+        <li>workflow output <code>webapp-url</code> taken from job <code>deploy</code>'s output <code>url</code></li>
+        <li>job <code>deploy</code> on <code>ubuntu-latest</code> uses the input as its environment, has a step with id <code>dep</code> that writes <code>url=…</code> to <code>$GITHUB_OUTPUT</code>, and exposes it as job output <code>url</code></li>
+      </ul>`,
+     starter:`name: Deploy (reusable)
+`,
+     checks:[
+       {l:"on.workflow_call.inputs.environment: type string, required true", t:a => a.h("on.workflow_call.inputs.environment.type", "string") && a.h("on.workflow_call.inputs.environment.required", "true")},
+       {l:"on.workflow_call.secrets.AZURE_CREDENTIALS required", t:a => a.h("on.workflow_call.secrets.AZURE_CREDENTIALS.required", "true")},
+       {l:"Workflow output webapp-url = jobs.deploy.outputs.url", t:a => a.h("on.workflow_call.outputs.webapp-url.value", /^\$\{\{\s*jobs\.deploy\.outputs\.url\s*\}\}$/)},
+       {l:"jobs.deploy.environment uses inputs.environment", t:a => a.h("jobs.deploy.environment", /^\$\{\{\s*inputs\.environment\s*\}\}$/) || a.h("jobs.deploy.environment.name", /^\$\{\{\s*inputs\.environment\s*\}\}$/)},
+       {l:"Step id dep writes url=… to $GITHUB_OUTPUT", t:a => a.item("jobs.deploy.steps", {id:"dep", run:/url=[\s\S]*>>\s*"?\$\{?GITHUB_OUTPUT\}?"?/})},
+       {l:"Job output url = steps.dep.outputs.url", t:a => a.h("jobs.deploy.outputs.url", /^\$\{\{\s*steps\.dep\.outputs\.url\s*\}\}$/)}
+     ],
+     hint:`Everything the caller can pass or receive is declared under <code>on.workflow_call</code>: <code>inputs</code>, <code>secrets</code>, <code>outputs</code> (each output has a <code>value</code>).`,
+     solution:`name: Deploy (reusable)
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+    secrets:
+      AZURE_CREDENTIALS:
+        required: true
+    outputs:
+      webapp-url:
+        description: URL of the deployed app
+        value: \${{ jobs.deploy.outputs.url }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: \${{ inputs.environment }}
+    outputs:
+      url: \${{ steps.dep.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: dep
+        run: |
+          ./deploy.sh "\${{ inputs.environment }}"
+          echo "url=https://\${{ inputs.environment }}.contoso.com" >> "$GITHUB_OUTPUT"
+        env:
+          AZURE_CREDENTIALS: \${{ secrets.AZURE_CREDENTIALS }}`,
+     why:`Outputs bubble up in three hops: step output → job output → workflow output. Because the job sets <code>environment</code>, the environment's protection rules (required reviewers) still apply when another workflow calls this one.`},
+    {id:"ru2", type:"text", lang:"yaml", title:"Call the reusable workflow",
+     q:`Write the <code>jobs:</code> of <code>release.yml</code>:
+      <ul class="tips">
+        <li><code>staging</code>: calls <code>./.github/workflows/deploy.yml</code> with environment <code>staging</code>, passing <b>all</b> secrets implicitly</li>
+        <li><code>production</code>: after staging, calls the same workflow with environment <code>production</code>, passing only <code>AZURE_CREDENTIALS</code> mapped from the secret <code>AZURE_CREDENTIALS_PROD</code></li>
+        <li><code>smoke</code>: after production, on <code>ubuntu-latest</code>, runs <code>curl --fail</code> against the <code>webapp-url</code> output of production</li>
+      </ul>`,
+     starter:`name: Release
+on:
+  push:
+    branches: [main]
+
+jobs:
+`,
+     checks:[
+       {l:"staging uses ./.github/workflows/deploy.yml with environment staging", t:a => a.h("jobs.staging.uses", "./.github/workflows/deploy.yml") && a.h("jobs.staging.with.environment", "staging")},
+       {l:"staging: secrets: inherit", t:a => a.h("jobs.staging.secrets", "inherit")},
+       {l:"production needs staging and uses the same workflow with environment production", t:a => a.h("jobs.production.needs[]?", "staging") && a.h("jobs.production.uses", "./.github/workflows/deploy.yml") && a.h("jobs.production.with.environment", "production")},
+       {l:"production maps AZURE_CREDENTIALS from secrets.AZURE_CREDENTIALS_PROD", t:a => a.h("jobs.production.secrets.AZURE_CREDENTIALS", /^\$\{\{\s*secrets\.AZURE_CREDENTIALS_PROD\s*\}\}$/)},
+       {l:"Calling jobs have no runs-on or steps", t:a => !a.h("jobs.staging.runs-on") && !a.h("jobs.staging.steps**") && !a.h("jobs.production.runs-on") && !a.h("jobs.production.steps**")},
+       {l:"smoke needs production and curls needs.production.outputs.webapp-url", t:a => a.h("jobs.smoke.needs[]?", "production") && a.h("jobs.smoke.steps[].run", /curl\s+--fail\s+["']?\$\{\{\s*needs\.production\.outputs\.webapp-url\s*\}\}/)}
+     ],
+     hint:`A calling job looks like <code>uses:</code> + <code>with:</code> + <code>secrets:</code>. <code>secrets: inherit</code> is a plain value; explicit secrets are a mapping.`,
+     solution:`name: Release
+on:
+  push:
+    branches: [main]
+
+jobs:
+  staging:
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: staging
+    secrets: inherit
+
+  production:
+    needs: staging
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: production
+    secrets:
+      AZURE_CREDENTIALS: \${{ secrets.AZURE_CREDENTIALS_PROD }}
+
+  smoke:
+    needs: production
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl --fail "\${{ needs.production.outputs.webapp-url }}"`,
+     why:`<code>secrets: inherit</code> is convenient within one organization; explicit mapping follows least privilege and lets you rename secrets. Outputs of a called workflow are read like any job's outputs, through <code>needs</code>.`},
+    {id:"ru3", type:"text", lang:"yaml", title:"Write a composite action",
+     q:`Write <code>.github/actions/setup-node-project/action.yml</code>:
+      <ul class="tips">
+        <li><code>name</code> and <code>description</code></li>
+        <li>input <code>node-version</code> with default <code>'20'</code></li>
+        <li>a composite action whose steps run <code>actions/setup-node</code> with that input and <code>cache: npm</code>, then <code>npm ci</code></li>
+      </ul>`,
+     starter:`# .github/actions/setup-node-project/action.yml
+`,
+     checks:[
+       {l:"name and description", t:a => a.h("name", /\S/) && a.h("description", /\S/)},
+       {l:"inputs.node-version default 20", t:a => a.h("inputs.node-version.default", "20")},
+       {l:"runs.using: composite", t:a => a.h("runs.using", "composite")},
+       {l:"setup-node step uses \${{ inputs.node-version }} and cache: npm", t:a => a.item("runs.steps", {uses:/^actions\/setup-node@v\d+$/, "with.node-version":/^\$\{\{\s*inputs\.node-version\s*\}\}$/, "with.cache":"npm"})},
+       {l:"npm ci step declares a shell", t:a => a.item("runs.steps", {run:/npm\s+ci/, shell:/\S/})},
+       {l:"No jobs: or on: (this is an action, not a workflow)", t:a => !a.h("jobs**") && !a.h("on**")}
+     ],
+     hint:`The steps live under <code>runs:</code> next to <code>using: composite</code>. Every <code>run</code> step in a composite action needs <code>shell:</code>.`,
+     solution:`name: Setup Node project
+description: Install Node.js and restore npm dependencies
+inputs:
+  node-version:
+    description: Node.js version to install
+    required: false
+    default: '20'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: \${{ inputs.node-version }}
+        cache: npm
+    - run: npm ci
+      shell: bash`,
+     why:`A composite action runs inside the caller's job, so it shares the runner and workspace and can be dropped into any job as one step. A <code>run</code> step without <code>shell</code> fails validation in composite actions.`},
+    {id:"ru4", type:"match", title:"Which context?",
+     q:`Match each value to the context you read it from.`,
+     choices:["github","vars","secrets","needs","steps","runner","inputs","matrix"],
+     rows:[
+       ["The ref and commit SHA that triggered the run","github"],
+       ["A non-secret configuration value <code>AZURE_REGION</code> set on the environment","vars"],
+       ["An API token stored encrypted at repository level","secrets"],
+       ["An output of a job this job depends on","needs"],
+       ["An output of an earlier step in the same job","steps"],
+       ["The runner's OS, for a cache key","runner"],
+       ["A value passed to a reusable workflow with <code>with:</code>","inputs"],
+       ["The Node version of the current leg","matrix"]
+     ],
+     hint:`Each context is used once.`,
+     why:`<code>github</code> describes the event and run, <code>vars</code> holds configuration variables, <code>secrets</code> encrypted values, <code>needs</code> outputs of dependency jobs, <code>steps</code> outputs within the job, <code>runner</code> the machine, <code>inputs</code> workflow_call/dispatch inputs, and <code>matrix</code> the current combination.`},
+    {id:"ru5", type:"multi", title:"Reusable workflow or composite action?",
+     q:`Select <b>all</b> true statements.`,
+     options:[
+       "A reusable workflow can contain several jobs, each on its own runner",
+       "A composite action runs as steps inside the caller's job, on the caller's runner",
+       "A job that calls a reusable workflow with uses: can also define its own steps:",
+       "Every run step in a composite action must specify shell",
+       "A reusable workflow is triggered with on: workflow_call",
+       "Variables in the caller workflow's env: are automatically available in the called workflow",
+       "secrets: inherit passes the caller's secrets to a reusable workflow"
+     ], answer:[0,1,3,4,6],
+     hint:`Two statements describe things that would make reuse "leaky".`,
+     why:`Reusable workflows are whole workflows (<code>workflow_call</code>) with their own jobs and runners; composite actions are step bundles. A calling job only has <code>uses</code>/<code>with</code>/<code>secrets</code> (plus needs, if, strategy…), not steps. The caller's <code>env</code> isn't propagated; pass values as inputs. <code>secrets: inherit</code> forwards secrets.`}
+  ]
+},
+/* ================================================================ 12 */
+{
+  group:"Put it together",
+  title:"Mixed scenarios",
+  tag:"exam-style · Azure Pipelines and GitHub Actions",
+  intro:`Exam case studies mix everything: triggers, stage order, variables, templates, environments and checks, and the GitHub Actions equivalents. Read the requirement, pick the mechanism, then write it.`,
+  sections:[
+    {h:"Decision guide", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Requirement</th><th>Azure Pipelines</th><th>GitHub Actions</th></tr>
+<tr><td>Run after another pipeline/workflow</td><td><code>resources.pipelines[].trigger</code></td><td><code>on: workflow_run</code></td></tr>
+<tr><td>Order and parallelism</td><td>stages + <code>dependsOn</code></td><td>jobs + <code>needs</code></td></tr>
+<tr><td>Skip unless…</td><td><code>condition:</code></td><td><code>if:</code></td></tr>
+<tr><td>Human sign-off before deploying</td><td>Approval check on the environment</td><td>Required reviewers on the environment</td></tr>
+<tr><td>One deployment at a time</td><td>Exclusive lock check + <code>lockBehavior</code></td><td><code>concurrency</code></td></tr>
+<tr><td>Shared steps</td><td>Step template</td><td>Composite action</td></tr>
+<tr><td>Shared pipeline</td><td>Job/stage template, <code>extends</code></td><td>Reusable workflow</td></tr>
+<tr><td>Shared values</td><td>Variable group / variable template</td><td>Configuration variables (<code>vars</code>)</td></tr>
+<tr><td>Dependency cache</td><td><code>Cache@2</code></td><td><code>actions/cache</code> or setup-* <code>cache:</code></td></tr>
+</table></div>`}
+  ],
+  tip:`When two answers both "work", the exam usually wants the one that is enforced centrally (checks on resources, required templates, environment protection rules) rather than one a pipeline author could edit away.`,
+  exercises:[
+    {id:"mx1", type:"text", lang:"yaml", title:"End-to-end release pipeline",
+     q:`Write <code>azure-pipelines.yml</code>:
+      <ul class="tips">
+        <li>CI on <code>main</code>, no PR trigger; root variables from the template <code>vars/common.yml</code></li>
+        <li>stage <code>Build</code>: job <code>Build</code> inserts step template <code>steps/build.yml</code>, then publishes <code>$(Build.ArtifactStagingDirectory)</code> as artifact <code>drop</code></li>
+        <li>stage <code>DeployTest</code>: after Build, stage variables from group <code>test-config</code>, deployment job <code>Deploy</code> to environment <code>test</code> (runOnce)</li>
+        <li>stage <code>DeployProd</code>: after DeployTest, only on <code>main</code> after success, group <code>prod-config</code>, deployment job <code>Deploy</code> to environment <code>prod</code> (runOnce)</li>
+      </ul>`,
+     starter:`pool:
+  vmImage: ubuntu-latest
+
+`,
+     checks:[
+       {l:"CI on main, pr: none", t:a => trig(a, "main") && a.h("pr", "none")},
+       {l:"Root variables include - template: vars/common.yml", t:a => a.item("variables", {template:/^\/?vars\/common\.yml$/})},
+       {l:"Build job inserts steps/build.yml", t:a => a.item("stages", {stage:"Build", "jobs[].steps[].template":/^\/?steps\/build\.yml$/})},
+       {l:"Build publishes $(Build.ArtifactStagingDirectory) as drop", t:a =>
+          a.item("stages", {stage:"Build", "jobs[].steps[].publish":/ArtifactStagingDirectory/i, "jobs[].steps[].artifact":"drop"}) ||
+          a.item("stages[].jobs[].steps", {task:/^PublishPipelineArtifact@1$/, "inputs.artifact*":"drop"})},
+       {l:"DeployTest: after Build, group test-config, deployment to environment test", t:a => a.item("stages", {stage:"DeployTest", "dependsOn[]?":"Build", "variables[].group":"test-config", "jobs[].deployment":"Deploy", "jobs[].environment**":"test"})},
+       {l:"DeployProd: after DeployTest, group prod-config, deployment to environment prod", t:a => a.item("stages", {stage:"DeployProd", "dependsOn[]?":"DeployTest", "variables[].group":"prod-config", "jobs[].deployment":"Deploy", "jobs[].environment**":"prod"})},
+       {l:"DeployProd condition: and(succeeded(), main)", t:a => a.item("stages", {stage:"DeployProd", condition:v => hasSucc(v) && isMainCond(v)})},
+       {l:"Both deployment jobs use strategy runOnce with deploy steps", t:a => a.count("stages[].jobs[].strategy.runOnce.deploy.steps[].*", /\S/) >= 2}
+     ],
+     hint:`Stage-level <code>variables:</code> works like the root one; with a group it must be a list. Deployment jobs need <code>environment</code> and <code>strategy.runOnce.deploy.steps</code>.`,
+     solution:`trigger:
+  - main
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - template: vars/common.yml
+
+stages:
+  - stage: Build
+    jobs:
+      - job: Build
+        steps:
+          - template: steps/build.yml
+          - publish: $(Build.ArtifactStagingDirectory)
+            artifact: drop
+
+  - stage: DeployTest
+    dependsOn: Build
+    variables:
+      - group: test-config
+    jobs:
+      - deployment: Deploy
+        environment: test
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: echo Deploying $(Pipeline.Workspace)/drop to test
+
+  - stage: DeployProd
+    dependsOn: DeployTest
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    variables:
+      - group: prod-config
+    jobs:
+      - deployment: Deploy
+        environment: prod
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: echo Deploying $(Pipeline.Workspace)/drop to prod`,
+     why:`Stage-scoped variable groups keep test and prod settings apart (and the prod group can carry its own checks). The <code>prod</code> environment would hold the approval and branch-control checks; the YAML condition just avoids even asking for approval on non-main runs.`},
+    {id:"mx2", type:"mc", title:"Enforce a security scan",
+     q:`Security requires that <b>every</b> pipeline that uses the <code>prod-azure</code> service connection runs the credential scanner first. Pipeline authors must not be able to remove the step. What do you implement?`,
+     options:[
+       "Add the scanner step to each pipeline and protect azure-pipelines.yml with a branch policy",
+       "Create a task group with the scanner and ask teams to use it",
+       "Create an extends template that injects the scanner, and add a Required template check to the prod-azure service connection",
+       "Add the scanner to a variable template"
+     ], answer:2,
+     hint:`Which option is enforced by the resource, not by the pipeline author's goodwill?`,
+     why:`The <code>extends</code> template controls the pipeline's structure and always injects the scanner; the <b>Required template</b> check on the service connection makes any pipeline that doesn't extend that template fail when it tries to use the connection.`},
+    {id:"mx4", type:"match", title:"Azure Pipelines ↔ GitHub Actions",
+     q:`Match each Azure Pipelines construct to its closest GitHub Actions equivalent.`,
+     choices:["needs","if","runs-on","concurrency","composite action","reusable workflow","environment required reviewers","on: workflow_run"],
+     rows:[
+       ["<code>dependsOn</code>","needs"],
+       ["<code>condition</code>","if"],
+       ["<code>pool</code>","runs-on"],
+       ["Exclusive lock check","concurrency"],
+       ["Step template","composite action"],
+       ["Stage template / <code>extends</code>","reusable workflow"],
+       ["Approval check on an environment","environment required reviewers"],
+       ["Pipeline completion trigger","on: workflow_run"]
+     ],
+     hint:`Each GitHub construct is used once.`,
+     why:`The concepts map nearly 1:1. The main structural difference is that GitHub has no stages, so jobs with <code>needs</code> and reusable workflows take that role.`},
+    {id:"mx5", type:"mc", title:"Deploy after CI succeeds (GitHub)",
+     q:`In GitHub Actions, the <code>Deploy</code> workflow must start whenever the <code>CI</code> workflow finishes on <code>main</code>, but only actually deploy when CI <b>succeeded</b>. Which configuration fits?`,
+     options:[
+       "on: push with needs: CI",
+       "on: workflow_run with workflows: [CI], types: [completed], branches: [main], and a job if: github.event.workflow_run.conclusion == 'success'",
+       "on: workflow_call from the CI workflow, with if: failure()",
+       "on: repository_dispatch with types: [CI]"
+     ], answer:1,
+     hint:`<code>completed</code> fires for every outcome; you filter on the conclusion.`,
+     why:`<code>workflow_run</code> triggers on another workflow's events; the <code>completed</code> type fires whether CI succeeded or failed, so the job checks <code>github.event.workflow_run.conclusion</code>. <code>needs</code> only works between jobs in the same workflow.`},
+    {id:"mx6", type:"mc", title:"Gate a stage on a value from another stage",
+     q:`Stage <code>Build</code> has job <code>Analyze</code> with step <code>scan</code> that sets output variable <code>critical</code>. Stage <code>Release</code> (with <code>dependsOn: Build</code>) must be skipped when <code>critical</code> is <code>'true'</code>. Which <b>stage</b> condition works?`,
+     options:[
+       "and(succeeded(), ne(dependencies.Build.Analyze.outputs['scan.critical'], 'true'))",
+       "and(succeeded(), ne(dependencies.Build.outputs['Analyze.scan.critical'], 'true'))",
+       "and(succeeded(), ne(variables['scan.critical'], 'true'))",
+       "and(succeeded(), ne($(scan.critical), 'true'))"
+     ], answer:1,
+     hint:`Stage conditions and job variables use different roots for the same output.`,
+     why:`At stage level you reference outputs through <code>dependencies.&lt;stage&gt;.outputs['&lt;job&gt;.&lt;step&gt;.&lt;var&gt;']</code>. The <code>dependencies</code> object of a stage has no job level (<code>dependencies.Build.Analyze</code> doesn't exist); the <code>Stage.Job</code> path belongs to <code>stageDependencies</code>, which you use for job-level variables and job conditions in the later stage. Macros can't be used inside conditions to read another stage's output.`}
+  ]
+}
+];
+
+/* ===================================================================
+   MINI YAML PARSER (same as the other Practice Labs)
+   Turns YAML into a flat list of { path, value } entries, e.g.
+     body[0].type = textarea
+   =================================================================== */
+const toStr = t => t.reduce((s, x) => x[0] === "[" ? s + x : (s ? s + "." + x : x), "");
+
+function cleanVal(v){
+  v = (v || "").trim();
+  if (v[0] === "'"){ const m = v.match(/^'((?:[^']|'')*)'/); if (m) return m[1].replace(/''/g, "'"); }
+  if (v[0] === '"'){ const m = v.match(/^"((?:[^"\\]|\\.)*)"/); if (m) return m[1]; }
+  const ci = v.search(/(^|\s)#/);
+  return (ci >= 0 ? v.slice(0, ci) : v).trim();
+}
+
+function splitFlow(inner){
+  const out = []; let cur = "", depth = 0, q = null;
+  for (const ch of inner){
+    if (q){ cur += ch; if (ch === q) q = null; continue; }
+    if (ch === "'" || ch === '"'){ q = ch; cur += ch; continue; }
+    if ("[{(".includes(ch)) depth++;
+    if ("]})".includes(ch)) depth--;
+    if (ch === "," && depth === 0){ out.push(cur); cur = ""; continue; }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur);
+  return out.map(s => s.trim()).filter(Boolean);
+}
+
+function parseYaml(text){
+  const lines = text.replace(/\r/g, "").split("\n");
+  const entries = [], errors = [];
+  const root = {col:-1, gt:[], it:[], kids:null};
+  const stack = [root], counters = new Map();
+  const top = () => stack[stack.length - 1];
+  const add = (gt, it, value, line) => entries.push({gt, it, gen:toStr(gt), idx:toStr(it), value, line});
+  let flagged = -1;
+  const sibling = (parent, col, ln, kind) => {
+    if (parent.kind && parent.kind !== kind && flagged !== ln){
+      flagged = ln;
+      errors.push(`Line ${ln}: this ${kind === "list" ? "list item" : "key"} sits at the same level as ${kind === "list" ? "keys" : "\"- \" list items"} under the same parent. Check the indentation.`);
+    }
+    parent.kind = parent.kind || kind;
+    if (parent.kids === null) parent.kids = col;
+    else if (parent.kids !== col && flagged !== ln)
+      errors.push(`Line ${ln}: indented ${col} spaces, but its siblings use ${parent.kids}. Items at the same level must line up exactly.`);
+  };
+  let lastScalar = null;
+
+  for (let i = 0; i < lines.length; i++){
+    const raw = lines[i], ln = i + 1;
+    if (!raw.trim() || /^\s*#/.test(raw)) continue;
+    if (/^ *\t/.test(raw)){ errors.push(`Line ${ln}: a tab is used for indentation. YAML only allows spaces.`); continue; }
+    const lineCol = raw.match(/^ */)[0].length;
+    let col = lineCol, rest = raw.slice(col).replace(/\s+$/, "");
+    if (lastScalar && col > lastScalar.col && (flagged = ln))
+      errors.push(`Line ${ln}: indented under "${lastScalar.key}" (line ${lastScalar.ln}), but that key already has a value on its own line.`);
+    lastScalar = null;
+
+    let dashNode = null;
+    while (/^-(\s|$)/.test(rest)){
+      while (stack.length > 1 && (top().col > col || (top().dash && top().col === col))) stack.pop();
+      const parent = top();
+      sibling(parent, col, ln, "list");
+      const n = counters.get(parent) ?? 0; counters.set(parent, n + 1);
+      dashNode = {col, gt:[...parent.gt, "[]"], it:[...parent.it, `[${n}]`], kids:null, dash:true};
+      stack.push(dashNode);
+      const m = rest.match(/^-\s*/)[0].length;
+      col += m; rest = rest.slice(m);
+    }
+    if (!rest) continue;
+
+    const km = /^['"]/.test(rest) ? null : rest.match(/^(.+?)\s*:(?:\s+(.*))?$/);
+    if (!km){
+      if (dashNode) add(dashNode.gt, dashNode.it, cleanVal(rest), ln);
+      else errors.push(`Line ${ln}: "${rest.slice(0, 40)}" is not a "key: value" pair or a "- item". Check for a missing colon or a missing space after it.`);
+      continue;
+    }
+
+    const key = cleanVal(km[1]) || km[1];
+    while (stack.length > 1 && top().col >= col) stack.pop();
+    const parent = top();
+    sibling(parent, col, ln, "map");
+    const gt = [...parent.gt, key], it = [...parent.it, key];
+    const rawVal = (km[2] || "").trim();
+
+    if (/^[|>][-+]?\d*\s*(#.*)?$/.test(rawVal)){
+      const body = []; let j = i + 1;
+      for (; j < lines.length; j++){
+        const l = lines[j];
+        if (!l.trim()){ body.push(""); continue; }
+        if (l.match(/^ */)[0].length > lineCol) body.push(l); else break;
+      }
+      while (body.length && !body[body.length - 1].trim()) body.pop();
+      const ind = body.filter(x => x.trim()).map(x => x.match(/^ */)[0].length);
+      const min = ind.length ? Math.min(...ind) : 0;
+      if (!body.length) errors.push(`Line ${ln}: "${key}: ${rawVal}" starts a multi-line block, but no indented lines follow.`);
+      add(gt, it, body.map(x => x.slice(min)).join("\n"), ln);
+      i = j - 1;
+      continue;
+    }
+
+    const quoted = /^['"]/.test(rawVal);
+    const v = cleanVal(rawVal);
+    if (v === "" && !quoted){
+      stack.push({col, gt, it, kids:null});
+      add(gt, it, "", ln);
+    } else if (!quoted && /^\[.*\]$/.test(v)){
+      add(gt, it, "", ln);
+      splitFlow(v.slice(1, -1)).forEach((x, k) => add([...gt, "[]"], [...it, `[${k}]`], cleanVal(x), ln));
+      lastScalar = {col, key, ln};
+    } else if (!quoted && /^\{.*\}$/.test(v)){
+      add(gt, it, "", ln);
+      splitFlow(v.slice(1, -1)).forEach(pair => {
+        const pm = pair.match(/^(.+?)\s*:\s*(.*)$/);
+        if (pm) add([...gt, cleanVal(pm[1])], [...it, cleanVal(pm[1])], cleanVal(pm[2]), ln);
+      });
+      lastScalar = {col, key, ln};
+    } else {
+      add(gt, it, v, ln);
+      lastScalar = {col, key, ln};
+    }
+  }
+  return {entries, errors};
+}
+
+function globRe(p){
+  if (p instanceof RegExp) return p;
+  return new RegExp("^" + p.split(/(\*\*|\*|\[\]\?)/).map(s =>
+    s === "**" ? ".*" :
+    s === "*" ? "[^.\\[\\]]*" :
+    s === "[]?" ? "(\\[\\])?" :
+    s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("") + "$", "i");
+}
+const valMatch = (v, w) => w === undefined ? true : typeof w === "function" ? !!w(v) : w instanceof RegExp ? w.test(v) : String(v).toLowerCase() === String(w).toLowerCase();
+
+function makeApi(entries, src){
+  const find = (p, w) => { const re = globRe(p); return entries.filter(e => re.test(e.gen) && valMatch(e.value, w)); };
+  return {
+    src,
+    h: (p, w) => find(p, w).length > 0,
+    count: (p, w) => find(p, w).length,
+    first: (p, w) => Math.min(Infinity, ...find(p, w).map(e => e.line)),
+    item(listPath, conds){
+      const re = globRe(listPath + "[]"), groups = new Map();
+      for (const e of entries){
+        for (let n = 1; n <= e.gt.length; n++){
+          if (e.gt[n - 1] !== "[]" || !re.test(toStr(e.gt.slice(0, n)))) continue;
+          const k = toStr(e.it.slice(0, n));
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push({rel:toStr(e.gt.slice(n)), value:e.value});
+        }
+      }
+      return [...groups.values()].some(list =>
+        Object.entries(conds).every(([rp, w]) => { const r = globRe(rp); return list.some(x => r.test(x.rel) && valMatch(x.value, w)); }));
+    }
+  };
+}
+
+/* ===================================================================
+   CHECKING (pure functions, no DOM: also used by the self-test)
+   =================================================================== */
+const norm = s => String(s).trim().replace(/\s+/g, " ").toLowerCase();
+const sameSet = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+
+// Returns {ok, results:[{l, ok, sub?}], marks}  (marks drive per-item coloring)
+function grade(ex, ans){
+  switch (ex.type){
+    case "mc": {
+      const ok = ans === ex.answer;
+      return {ok, results:[{l: ans === null || ans === undefined ? "Pick an answer first." : ok ? "Correct!" : "Not quite. Read the hint and try again.", ok}]};
+    }
+    case "multi": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = [];
+      if (ok) r.push({l:"Correct! You found exactly the right options.", ok:true});
+      else {
+        r.push({l: missing ? `${missing} correct option${missing > 1 ? "s" : ""} not selected` : "All correct options selected", ok: !missing});
+        r.push({l: extra ? `${extra} selected option${extra > 1 ? "s are" : " is"} wrong` : "No wrong options selected", ok: !extra});
+      }
+      return {ok, results:r};
+    }
+    case "order": {
+      const seq = ans || [];
+      const marks = seq.map((it, pos) => it === pos);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.items.length;
+      return {ok, marks, results:[{l: ok ? "Correct order!" : `${right}/${ex.items.length} items are in the right position.`, ok}]};
+    }
+    case "match": {
+      const sel = ans || [];
+      const marks = ex.rows.map((r, i) => sel[i] === r[1]);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.rows.length;
+      return {ok, marks, results:[{l: ok ? "All matches correct!" : `${right}/${ex.rows.length} matches correct.`, ok}]};
+    }
+    case "fill": {
+      const vals = ans || [];
+      const marks = ex.blanks.map((acc, i) => acc.some(a => norm(a) === norm(vals[i] || "")));
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.blanks.length;
+      return {ok, marks, results:[{l: ok ? "All blanks correct!" : `${right}/${ex.blanks.length} blanks correct.`, ok}]};
+    }
+    case "lines": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = ok ? [{l:"Correct! You spotted exactly the right lines.", ok:true}] : [
+        {l: missing ? `${missing} line${missing > 1 ? "s" : ""} still to find` : "You found every faulty line", ok: !missing},
+        {l: extra ? `${extra} selected line${extra > 1 ? "s are" : " is"} actually fine` : "No correct lines selected by mistake", ok: !extra}];
+      return {ok, results:r};
+    }
+    case "text": {
+      const text = String(ans || "").replace(/\r/g, "");
+      const results = [];
+      let api;
+      if (ex.lang === "yaml"){
+        const p = parseYaml(text);
+        results.push({l:"Valid YAML structure: spaces only, aligned siblings, key: value pairs", ok: p.errors.length === 0 && p.entries.length > 0, sub:p.errors});
+        api = makeApi(p.entries, text.replace(/^\s*#.*$/gm, ""));
+      } else {
+        const lines = text.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+        api = {src:text, lines};
+      }
+      for (const c of ex.checks){
+        let ok = false;
+        try { ok = !!c.t(api); } catch (e) { ok = false; }
+        results.push({l:c.l, ok});
+      }
+      return {ok: results.every(r => r.ok), results};
+    }
+  }
+  return {ok:false, results:[]};
+}
+
+// The model answer for each exercise, in the same shape grade() expects.
+function modelAnswer(ex){
+  switch (ex.type){
+    case "mc": return ex.answer;
+    case "multi": case "lines": return ex.answer.slice();
+    case "order": return ex.items.map((_, i) => i);
+    case "match": return ex.rows.map(r => r[1]);
+    case "fill": return ex.blanks.map(b => b[0]);
+    case "text": return ex.solution;
+  }
+}
+
+// Deterministic shuffle so the starting order is stable between visits.
+function scramble(id, n){
+  let seed = 0; for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (a.every((v, i) => v === i)) a.reverse();
+  return a;
+}
+
+const ALL_EX = MODULES.flatMap(m => m.exercises);
+
+/* ===================================================================
+   HIGHLIGHTER (tiny, dependency-free)
+   =================================================================== */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function commentAt(v){
+  let q = null;
+  for (let i = 0; i < v.length; i++){
+    const ch = v[i];
+    if (q){ if (ch === q) q = null; continue; }
+    if ((ch === "'" || ch === '"') && (i === 0 || /\s/.test(v[i - 1]))){ q = ch; continue; }
+    if (ch === "#" && (i === 0 || /\s/.test(v[i - 1]))) return i;
+  }
+  return -1;
+}
+function hlValue(v){
+  const ci = commentAt(v);
+  const body = ci >= 0 ? v.slice(0, ci) : v, comment = ci >= 0 ? v.slice(ci) : "";
+  const t = body.trim();
+  let out;
+  if (/^(['"]).*\1$/.test(t)) out = `<span class="ts">${esc(body)}</span>`;
+  else if (/^[|>][-+]?\d*$/.test(t)) out = `<span class="tk">${esc(body)}</span>`;
+  else if (/^(true|false|none|null|~|-?\d+(\.\d+)?)$/i.test(t)) out = `<span class="tn">${esc(body)}</span>`;
+  else out = esc(body);
+  return out + (comment ? `<span class="tc">${esc(comment)}</span>` : "");
+}
+function hlYaml(code){
+  let blockCol = -1;
+  return code.split("\n").map(line => {
+    const ind = line.match(/^ */)[0].length;
+    if (blockCol >= 0){
+      if (!line.trim() || ind > blockCol) return esc(line);
+      blockCol = -1;
+    }
+    const [, sp, dash, rest] = line.match(/^(\s*)((?:-\s+|-$)*)(.*)$/);
+    if (rest.startsWith("#")) return esc(sp + dash) + `<span class="tc">${esc(rest)}</span>`;
+    let out = esc(sp) + (dash ? `<span class="tdash">${esc(dash)}</span>` : "");
+    const km = /^['"]/.test(rest) ? null : rest.match(/^(.+?)(\s*:)(\s+.*)?$/);
+    if (km){
+      out += `<span class="tk">${esc(km[1])}</span>${esc(km[2])}`;
+      if (km[3]){
+        const lead = km[3].match(/^\s*/)[0], val = km[3].slice(lead.length);
+        out += lead + hlValue(val);
+        if (/^[|>][-+]?\d*\s*(#.*)?$/.test(val.trim())) blockCol = ind;
+      }
+    } else out += hlValue(rest);
+    return out;
+  }).join("\n");
+}
+function hlSh(code){
+  return code.split("\n").map(line => {
+    const m = line.match(/^(\s*)(#.*)$/);
+    if (m) return esc(m[1]) + `<span class="tc">${esc(m[2])}</span>`;
+    const ci = line.search(/\s#\s/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, c = ci >= 0 ? line.slice(ci) : "";
+    return esc(body).replace(/^(\s*)(git|gh)\b/, '$1<span class="tk">$2</span>').replace(/(\s)(--?[\w-]+)/g, '$1<span class="tt">$2</span>')
+      + (c ? `<span class="tc">${esc(c)}</span>` : "");
+  }).join("\n");
+}
+function hlText(code){
+  // highlight AB#123, #123, @mentions and trailing comments in plain text blocks
+  return code.split("\n").map(line => {
+    const ci = line.search(/\s{2,}(?=\S)/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, rest = ci >= 0 ? line.slice(ci) : "";
+    const h = s => esc(s).replace(/(AB#\d+|(?:^|(?<=\s))[!#]\d+|@[\w-]+(?:\/[\w-]+)?)/g, '<span class="td">$1</span>');
+    return h(body) + (rest ? `<span class="tc">${esc(rest)}</span>` : "");
+  }).join("\n");
+}
+function highlight(code, lang){
+  if (lang === "text") return hlText(code);
+  if (lang === "sh") return hlSh(code);
+  return hlYaml(code);
+}
+function codeBlock(code, lang){
+  return `<div class="codewrap"><pre><code>${highlight(code, lang || "yaml")}</code></pre><button class="copy">Copy</button></div>`;
+}
+
+/* ===================================================================
+   UI
+   =================================================================== */
+const KIND = {mc:"Single choice", multi:"Select all that apply", order:"Put in order", match:"Match", fill:"Fill in the blanks", lines:"Spot the error", text:"Write it"};
+
+function startApp(){
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem("az400:lab:yaml-pipelines:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v){ try { localStorage.setItem("az400:lab:yaml-pipelines:" + k, JSON.stringify(v)); } catch {} }
+  };
+  let done = store.get("done", []).filter(id => ALL_EX.some(e => e.id === id));
+  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const $ = s => document.querySelector(s);
+  const state = {};   // exercise id → current answer
+  const modDone = m => m.exercises.filter(e => done.includes(e.id)).length;
+
+  function renderNav(){
+    let html = "", lastGroup = "";
+    MODULES.forEach((m, i) => {
+      if (m.group !== lastGroup){ html += `<div class="group">${m.group}</div>`; lastGroup = m.group; }
+      const n = modDone(m), all = n === m.exercises.length;
+      const cls = [i === current ? "active" : "", all ? "done" : ""].join(" ");
+      html += `<button class="${cls}" data-i="${i}"><span class="num">${all ? "✓" : i + 1}</span>${m.title}<span class="cnt">${n}/${m.exercises.length}</span></button>`;
+    });
+    $("#nav").innerHTML = html;
+    $("#bar").style.width = (done.length / ALL_EX.length * 100) + "%";
+    $("#ptext").textContent = `${done.length} of ${ALL_EX.length} exercises completed`;
+  }
+
+  /* ---------- per-type input rendering ---------- */
+  function bodyHtml(ex){
+    const sid = ex.id;
+    switch (ex.type){
+      case "mc": case "multi":
+        return `<div class="opts">${ex.options.map((o, i) =>
+          `<label class="opt" data-i="${i}"><input type="${ex.type === "mc" ? "radio" : "checkbox"}" name="${sid}" value="${i}"><span>${o}</span></label>`).join("")}</div>`;
+      case "order":
+        return `<ol class="order" id="ol-${sid}"></ol>`;
+      case "match":
+        return `<table class="match">${ex.rows.map((r, i) =>
+          `<tr data-i="${i}"><td>${r[0]}</td><td><select aria-label="Answer ${i + 1}"><option value="">— choose —</option>${ex.choices.map(c => `<option>${esc(c)}</option>`).join("")}</select></td></tr>`).join("")}</table>`;
+      case "fill": {
+        let k = 0;
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => {
+          const w = Math.max(6, ...ex.blanks[+n].map(b => b.length)) + 2;
+          k++; return `<input data-b="${n}" size="${w}" aria-label="Blank ${+n + 1}" autocomplete="off" spellcheck="false">`;
+        });
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines":
+        return `<div class="lines${ex.prose ? " prose" : ""}">${ex.code.map((l, i) =>
+          `<div class="ln" data-i="${i}" role="button" tabindex="0"><span class="no">${i + 1}</span><span>${esc(l) || " "}</span></div>`).join("")}</div>`;
+      case "text":
+        return `<textarea class="${ex.lang === "yaml" ? "" : "short"}" spellcheck="false" aria-label="Answer editor"></textarea>
+          <p class="edhelp">${ex.lang === "yaml" ? "Tab / Shift+Tab indent by 2 spaces · Enter keeps the indentation · " : ""}Ctrl+Enter checks your answer · your draft is saved automatically</p>`;
+    }
+  }
+
+  function solutionHtml(ex){
+    switch (ex.type){
+      case "mc": return `<p><b>Answer:</b> ${ex.options[ex.answer]}</p>`;
+      case "multi": return `<ul class="tips">${ex.answer.map(i => `<li>${ex.options[i]}</li>`).join("")}</ul>`;
+      case "order": return `<ol class="tips">${ex.items.map(t => `<li>${t}</li>`).join("")}</ol>`;
+      case "match": return `<div class="tablewrap"><table class="ref">${ex.rows.map(r => `<tr><td>${r[0]}</td><td><b>${esc(r[1])}</b></td></tr>`).join("")}</table></div>`;
+      case "fill": {
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => `<b><u>${esc(ex.blanks[+n][0])}</u></b>`);
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines": return `<p>Faulty line${ex.answer.length > 1 ? "s" : ""}: ${ex.answer.map(i => `<b>${i + 1}</b>`).join(", ")}</p>`;
+      case "text": return codeBlock(ex.solution, ex.lang === "yaml" ? "yaml" : "text");
+    }
+  }
+
+  function wireExercise(ex, root){
+    const id = ex.id;
+    const q = s => root.querySelector(s);
+    const draftKey = "draft:" + id;
+
+    if (ex.type === "mc"){
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => { state[id] = +inp.value; clearMarks(); });
+      state[id] = null;
+    }
+    if (ex.type === "multi"){
+      state[id] = [];
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => {
+        state[id] = [...root.querySelectorAll("input:checked")].map(x => +x.value); clearMarks();
+      });
+    }
+    if (ex.type === "order"){
+      state[id] = scramble(id, ex.items.length);
+      const ol = q(".order");
+      let dragFrom = null;
+      const draw = (marks) => {
+        ol.innerHTML = state[id].map((it, pos) =>
+          `<li draggable="true" data-pos="${pos}" class="${marks ? (marks[pos] ? "right" : "wrong") : ""}"><span class="pos">${pos + 1}</span><span class="txt">${ex.items[it]}</span>
+            <span class="mv"><button class="btn small" data-mv="-1" ${pos === 0 ? "disabled" : ""} aria-label="Move up">↑</button><button class="btn small" data-mv="1" ${pos === ex.items.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button></span></li>`).join("");
+      };
+      const move = (from, to) => {
+        const a = state[id]; const [x] = a.splice(from, 1); a.splice(to, 0, x); draw();
+      };
+      ol.onclick = e => {
+        const b = e.target.closest("button[data-mv]"); if (!b) return;
+        const pos = +b.closest("li").dataset.pos, to = pos + +b.dataset.mv;
+        if (to >= 0 && to < ex.items.length) move(pos, to);
+      };
+      ol.addEventListener("dragstart", e => { const li = e.target.closest("li"); if (li){ dragFrom = +li.dataset.pos; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", ""); } catch {} } });
+      ol.addEventListener("dragover", e => { if (dragFrom !== null) e.preventDefault(); });
+      ol.addEventListener("drop", e => { e.preventDefault(); const li = e.target.closest("li"); if (li && dragFrom !== null) move(dragFrom, +li.dataset.pos); dragFrom = null; });
+      ol.addEventListener("dragend", () => { dragFrom = null; });
+      root._draw = draw;
+      draw();
+    }
+    if (ex.type === "match"){
+      state[id] = ex.rows.map(() => "");
+      root.querySelectorAll("select").forEach((s, i) => s.onchange = () => { state[id][i] = s.value; s.closest("tr").className = ""; });
+    }
+    if (ex.type === "fill"){
+      state[id] = ex.blanks.map(() => "");
+      root.querySelectorAll(".fill input").forEach(inp => {
+        inp.oninput = () => { state[id][+inp.dataset.b] = inp.value; inp.className = ""; };
+        inp.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); check(); } };
+      });
+    }
+    if (ex.type === "lines"){
+      state[id] = [];
+      const toggle = el => {
+        const i = +el.dataset.i, a = state[id];
+        if (a.includes(i)) a.splice(a.indexOf(i), 1); else a.push(i);
+        root.querySelectorAll(".ln").forEach(l => l.className = "ln" + (a.includes(+l.dataset.i) ? " sel" : ""));
+      };
+      root.querySelectorAll(".ln").forEach(el => {
+        el.onclick = () => toggle(el);
+        el.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(el); } };
+      });
+    }
+    if (ex.type === "text"){
+      const ed = q("textarea");
+      const saved = store.get(draftKey, null);
+      ed.value = saved !== null ? saved : ex.starter;
+      state[id] = ed.value;
+      const save = () => { state[id] = ed.value; store.set(draftKey, ed.value); };
+      const insert = t => {
+        ed.focus();
+        if (!document.execCommand || !document.execCommand("insertText", false, t)){
+          const s = ed.selectionStart, en = ed.selectionEnd;
+          ed.value = ed.value.slice(0, s) + t + ed.value.slice(en);
+          ed.selectionStart = ed.selectionEnd = s + t.length;
+          save();
+        }
+      };
+      ed.addEventListener("input", save);
+      ed.addEventListener("keydown", e => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(); return; }
+        if (ex.lang !== "yaml") return;
+        if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); insert("  "); return; }
+        if (e.key === "Tab" && e.shiftKey){
+          e.preventDefault();
+          const s = ed.selectionStart, ls = ed.value.lastIndexOf("\n", s - 1) + 1;
+          const n = ed.value.slice(ls, ls + 2).match(/^ {0,2}/)[0].length;
+          if (n){ ed.value = ed.value.slice(0, ls) + ed.value.slice(ls + n); ed.selectionStart = ed.selectionEnd = Math.max(ls, s - n); save(); }
+          return;
+        }
+        if (e.key === "Enter" && !e.shiftKey && !e.altKey){
+          const before = ed.value.slice(0, ed.selectionStart);
+          const line = before.slice(before.lastIndexOf("\n") + 1);
+          let ind = line.match(/^ */)[0].length;
+          const dm = line.slice(ind).match(/^(-\s+)+/);
+          if (dm && /:/.test(line)) ind += dm[0].length;
+          if (!/^\s*#/.test(line) && /(:|:\s*[|>][-+]?)\s*$/.test(line)) ind += 2;
+          e.preventDefault();
+          insert("\n" + " ".repeat(ind));
+        }
+      });
+    }
+
+    function clearMarks(){
+      root.querySelectorAll(".opt").forEach(o => o.classList.remove("right", "wrong"));
+    }
+
+    function check(){
+      const g = grade(ex, state[id]);
+      // per-item coloring
+      if (ex.type === "mc" || ex.type === "multi"){
+        clearMarks();
+        const sel = ex.type === "mc" ? (state[id] === null ? [] : [state[id]]) : state[id];
+        sel.forEach(i => root.querySelector(`.opt[data-i="${i}"]`).classList.add(
+          (ex.type === "mc" ? i === ex.answer : ex.answer.includes(i)) ? "right" : "wrong"));
+      }
+      if (ex.type === "order") root._draw(g.marks);
+      if (ex.type === "match") root.querySelectorAll(".match tr").forEach((tr, i) => tr.className = g.marks[i] ? "right" : "wrong");
+      if (ex.type === "fill") root.querySelectorAll(".fill input").forEach(inp => inp.className = g.marks[+inp.dataset.b] ? "right" : "wrong");
+      if (ex.type === "lines") root.querySelectorAll(".ln").forEach(l => {
+        const i = +l.dataset.i, sel = state[id].includes(i);
+        l.className = "ln" + (sel ? (ex.answer.includes(i) ? " right" : " wrong") : "");
+      });
+      q(".results").innerHTML = g.results.map(r =>
+        `<li class="${r.ok ? "pass" : "fail"}">${r.ok ? "✔" : "✘"} ${esc(r.l)}${(r.sub || []).map(s => `<span class="sub">↳ ${esc(s)}</span>`).join("")}</li>`).join("") +
+        (ex.type === "text" ? `<li class="${g.ok ? "pass" : "fail"}"><b>${g.results.filter(r => r.ok).length}/${g.results.length} checks passed${g.ok ? ". Nice work! 🎉" : ""}</b></li>` : "");
+      if (g.ok){
+        q(".why").style.display = "block";
+        if (!done.includes(id)){ done.push(id); store.set("done", done); renderNav(); }
+        root.classList.add("solved");
+      }
+    }
+
+    q(".checkBtn").onclick = check;
+    q(".hintBtn").onclick = () => { const h = q(".hint"); h.style.display = h.style.display === "block" ? "none" : "block"; };
+    q(".solBtn").onclick = e => {
+      const s = q(".solution"), show = s.style.display !== "block";
+      s.style.display = show ? "block" : "none";
+      q(".why").style.display = show || root.classList.contains("solved") ? "block" : "none";
+      e.target.textContent = show ? "Hide solution" : "Show solution";
+    };
+    q(".resetBtn").onclick = () => {
+      if (ex.type === "text") store.set(draftKey, null);
+      const fresh = document.createElement("section");
+      root.replaceWith(fresh);
+      buildExercise(ex, fresh);
+    };
+  }
+
+  function buildExercise(ex, el){
+    const n = ALL_EX.indexOf(ex) + 1;
+    el.className = "exercise" + (done.includes(ex.id) ? " solved" : "");
+    el.id = "ex-" + ex.id;
+    el.innerHTML = `
+      <h3>🧪 ${n}. ${ex.title} <span class="kind">${KIND[ex.type]}</span> <span class="badge">Completed</span></h3>
+      <div>${ex.q}</div>
+      ${bodyHtml(ex)}
+      <div class="btns">
+        <button class="btn primary checkBtn">Check my answer</button>
+        <button class="btn hintBtn">Hint</button>
+        <button class="btn solBtn">Show solution</button>
+        <button class="btn resetBtn">Reset</button>
+      </div>
+      <div class="hint">💡 ${ex.hint}</div>
+      <ul class="results"></ul>
+      <div class="solution"><p class="solhead">Model answer</p>${solutionHtml(ex)}</div>
+      <div class="why"><b>Why:</b> ${ex.why}</div>`;
+    wireExercise(ex, el);
+  }
+
+  function renderModule(){
+    const m = MODULES[current];
+    const sections = m.sections.map(s => `
+        <h3>${s.h}</h3>
+        ${s.p ? `<p>${s.p}</p>` : ""}
+        ${s.file ? `<div class="file">${s.file}</div>` : ""}
+        ${s.code ? codeBlock(s.code, s.lang) : ""}
+        ${s.after || ""}`).join("");
+
+    $("#content").innerHTML = `
+      <span class="tag">Module ${current + 1} of ${MODULES.length} · ${m.tag}</span>
+      <h2>${m.title}</h2>
+      <p class="lead">${m.intro}</p>
+      ${sections}
+      ${m.tip ? `<div class="note exam">🎯 <b>AZ-400 exam tip:</b> ${m.tip}</div>` : ""}
+      <h3 style="margin-top:36px">Exercises (${m.exercises.length})</h3>
+      <div id="exlist"></div>
+      <div class="navfoot">
+        <button class="btn" id="prevBtn" ${current === 0 ? "disabled" : ""}>← Previous</button>
+        <button class="btn" id="nextBtn" ${current === MODULES.length - 1 ? "disabled" : ""}>Next →</button>
+      </div>`;
+    const list = $("#exlist");
+    m.exercises.forEach(ex => { const el = document.createElement("section"); list.appendChild(el); buildExercise(ex, el); });
+    $("#prevBtn").onclick = () => go(current - 1);
+    $("#nextBtn").onclick = () => go(current + 1);
+    renderNav();
+    window.scrollTo(0, 0);
+  }
+
+  function go(i){
+    if (i < 0 || i >= MODULES.length) return;
+    current = i; store.set("current", i);
+    if (side.classList.contains("open")) showMenu(false);
+    renderModule();
+  }
+
+  $("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+  const side = $("#side"), menu = $("#menuBtn");
+  function showMenu(open) {
+    side.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", String(open));
+    if (open) $("#hideMenu").focus();
+    else menu.focus({preventScroll: true});
+  }
+  menu.onclick = () => showMenu(true);
+  $("#hideMenu").onclick = () => showMenu(false);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && side.classList.contains("open")) showMenu(false);
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.classList.contains("copy")) return;
+    const text = e.target.previousElementSibling.innerText;
+    navigator.clipboard?.writeText(text).then(() => { e.target.textContent = "Copied!"; setTimeout(() => e.target.textContent = "Copy", 1200); });
+  });
+  $("#themeBtn").onclick = () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark"; store.set("theme", root.dataset.theme);
+  };
+  $("#resetAllBtn").onclick = () => {
+    if (!confirm("Reset all progress and saved drafts for this lab?")) return;
+    done = []; store.set("done", done);
+    ALL_EX.filter(e => e.type === "text").forEach(e => store.set("draft:" + e.id, null));
+    renderModule();
+  };
+  const t = store.get("theme", null); if (t) document.documentElement.dataset.theme = t;
+
+  renderModule();
+}
+
+if (typeof document !== "undefined" && document.getElementById("content")) startApp();
+</script>
+</body>
+</html>

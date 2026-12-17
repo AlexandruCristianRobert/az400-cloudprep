@@ -1,0 +1,82 @@
+WEBVTT
+
+00:00:00.320 --> 00:00:03.827
+A web pipeline takes eight
+minutes to download packages.
+
+00:00:04.027 --> 00:00:08.365
+It also rebuilds the app for production
+after testing a different build.
+
+00:00:08.565 --> 00:00:12.349
+You need both faster installs
+and confidence in the release.
+
+00:00:12.769 --> 00:00:14.953
+Start by building the web app once.
+
+00:00:15.153 --> 00:00:19.663
+After testing, publish the output
+directory as a pipeline artifact.
+
+00:00:19.863 --> 00:00:23.860
+Have the release job download that
+artifact from the current run.
+
+00:00:24.060 --> 00:00:28.249
+If it's missing, stop. Building
+again could produce different files.
+
+00:00:28.669 --> 00:00:31.195
+Now tackle the repeated download time.
+
+00:00:31.395 --> 00:00:36.181
+Point the npm cache directory to a
+folder in the pipeline workspace.
+
+00:00:36.381 --> 00:00:40.656
+Use the Cache task before the
+install step to restore that folder.
+
+00:00:41.076 --> 00:00:45.991
+A cache key might include npm,
+the operating system, and the lock file.
+
+00:00:46.191 --> 00:00:50.743
+Azure Pipelines hashes the lock file
+contents for that part of the key.
+
+00:00:50.943 --> 00:00:54.961
+Caches are immutable. Changing
+the lock file yields a new key.
+
+00:00:55.381 --> 00:00:59.037
+Imagine the cache is empty.
+Should you stop the pipeline?
+
+00:01:00.937 --> 00:01:06.108
+No. Run npm ci as usual.
+It can download missing packages.
+
+00:01:06.308 --> 00:01:10.391
+That command clears the installed
+modules folder before installing.
+
+00:01:10.591 --> 00:01:14.609
+Cache the downloaded packages so
+the installer can reuse them.
+
+00:01:15.029 --> 00:01:17.704
+Ask what happens if the files disappear.
+
+00:01:17.904 --> 00:01:22.093
+If a later job needs that exact
+output, publish an artifact.
+
+00:01:22.293 --> 00:01:26.355
+If the work can be repeated and
+you just want speed, try a cache.
+
+00:01:26.555 --> 00:01:30.061
+Measure the savings against the
+time spent transferring the cache.

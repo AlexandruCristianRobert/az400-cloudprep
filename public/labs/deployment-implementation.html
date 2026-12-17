@@ -1,0 +1,2408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployment Implementation Lab</title>
+<style>
+:root{
+  --bg:#f6f8fc; --panel:#ffffff; --text:#15213a; --muted:#5d6678; --line:#e1e5ec;
+  --accent:#365df4; --accent-soft:#edf1ff; --ok:#127a3c; --ok-soft:#e5f5eb; --bad:#b42318; --bad-soft:#fdecea;
+  --warn:#a35200; --warn-soft:#fdf1e3;
+  --code-bg:#0f1720; --code-text:#d6dde8;
+  --k:#7cc4ff; --s:#f2b880; --c:#7d8a9c; --d:#d7a6ff; --n:#9fe3a8; --t:#6fd6c9;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+    --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+    --warn:#f0b450; --warn-soft:#2b2112;
+    --code-bg:#0a0d12;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+  --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+  --warn:#f0b450; --warn-soft:#2b2112;
+  --code-bg:#0a0d12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code,pre,textarea{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:18px;margin:0 8px 4px}
+aside .sub{color:var(--muted);font-size:13px;margin:0 8px 14px}
+.progress{height:6px;background:var(--line);border-radius:4px;margin:0 8px 6px;overflow:hidden}
+.progress>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+.ptext{font-size:12px;color:var(--muted);margin:0 8px 14px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--text);
+  padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button:hover{background:var(--accent-soft)}
+nav button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav .num{flex:0 0 24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+nav button.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+nav .cnt{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400}
+nav .group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+.sidefoot{margin:18px 8px 0;display:grid;gap:10px;justify-items:start}
+.sidefoot a{font-size:13px;color:var(--accent)}
+.theme{font-size:13px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;cursor:pointer}
+main{padding:32px 40px 80px;max-width:980px;width:100%}
+.tag{display:inline-block;font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:20px;margin-bottom:8px}
+h2{font-size:28px;margin:0 0 8px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:8px 0}
+.lead{color:var(--muted);font-size:17px}
+:not(pre)>code{background:var(--accent-soft);padding:1px 6px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+.codewrap{position:relative;margin:12px 0}
+pre{background:var(--code-bg);color:var(--code-text);padding:16px 18px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.55;margin:0}
+.file{font-size:12px;color:var(--muted);margin:12px 0 -6px;font-family:Consolas,monospace}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;background:#ffffff1a;color:#cfd8e3;border:0;border-radius:6px;padding:4px 9px;cursor:pointer}
+.copy:hover{background:#ffffff33}
+.tk{color:var(--k)} .ts{color:var(--s)} .tc{color:var(--c);font-style:italic} .td{color:var(--d)} .tn{color:var(--n)} .tt{color:var(--t)}
+.tdash{color:var(--c)}
+ul.tips,ol.tips{padding-left:20px} .tips li{margin:4px 0}
+table.ref{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+table.ref th,table.ref td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.ref th{background:var(--accent-soft);font-weight:600}
+.tablewrap{overflow-x:auto}
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15px}
+.note.exam{border-left-color:var(--warn);background:var(--warn-soft)}
+.exercise{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.exercise h3{margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exercise h3 .kind{font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 10px}
+.exercise h3 .badge{font-size:12px;background:var(--ok);color:#fff;border-radius:20px;padding:2px 10px;display:none}
+.exercise.solved h3 .badge{display:inline-block}
+.exercise.solved{border-color:var(--ok)}
+textarea{width:100%;min-height:220px;background:var(--code-bg);color:var(--code-text);border:1px solid var(--line);border-radius:10px;
+  padding:14px;font-size:14px;line-height:1.55;resize:vertical;tab-size:2;outline:none;white-space:pre;overflow:auto}
+textarea.short{min-height:120px;white-space:pre-wrap}
+textarea:focus{border-color:var(--accent)}
+.edhelp{font-size:12px;color:var(--muted);margin:4px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.small{padding:2px 9px;font-size:13px}
+.results{list-style:none;padding:0;margin:10px 0}
+.results li{padding:6px 12px;border-radius:7px;margin:4px 0;font-size:14px}
+.results li.pass{background:var(--ok-soft);color:var(--ok)}
+.results li.fail{background:var(--bad-soft);color:var(--bad)}
+.results li .sub{display:block;font-size:13px;margin:2px 0 0 18px;opacity:.9}
+.hint{display:none;background:var(--accent-soft);padding:10px 14px;border-radius:8px;font-size:15px;margin:8px 0}
+.why{display:none;border-left:3px solid var(--ok);background:var(--ok-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:15px}
+.solution{display:none;margin:10px 0}
+.solution .solhead{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+/* choice */
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin-top:5px;flex:0 0 auto}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* order */
+.order{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.order li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.order li .pos{flex:0 0 24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:600}
+.order li .txt{flex:1}
+.order li .mv{display:flex;gap:4px}
+.order li.right{border-color:var(--ok);background:var(--ok-soft)}
+.order li.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* match */
+.match{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.match td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+.match td:first-child{width:58%}
+.match select{width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px}
+.match tr.right td{background:var(--ok-soft)}
+.match tr.wrong td{background:var(--bad-soft)}
+/* fill */
+.fill{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0;line-height:2.3}
+.fill.mono{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre-wrap;line-height:2.2}
+.fill input{font:inherit;font-size:14px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);min-width:90px}
+.fill input.right{border-color:var(--ok);background:var(--ok-soft)}
+.fill input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* lines */
+.lines{background:var(--code-bg);border-radius:10px;padding:8px 0;margin:12px 0;overflow:auto}
+.lines .ln{display:flex;gap:12px;padding:2px 14px;cursor:pointer;color:var(--code-text);font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre;border-left:3px solid transparent}
+.lines .ln:hover{background:#ffffff12}
+.lines .ln .no{color:var(--c);user-select:none;min-width:20px;text-align:right}
+.lines .ln.sel{background:#f2b88026;border-left-color:var(--s)}
+.lines .ln.right{background:#4cc27a2e;border-left-color:var(--n)}
+.lines .ln.wrong{background:#ff7b7230;border-left-color:#ff7b72}
+.lines.prose .ln{font-family:inherit;white-space:normal}
+.navfoot{display:flex;justify-content:space-between;margin-top:30px}
+.menu{display:none}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;inset:0 30% 0 0;z-index:5;transform:translateX(-105%);transition:transform .2s;height:100vh}
+  aside.open{transform:none;box-shadow:0 0 40px #0006}
+  main{padding:16px 16px 60px}
+  .menu{display:inline-block;margin-bottom:12px}
+  h2{font-size:23px}
+  .match td{display:block;width:100% !important;border:0;padding:4px 6px}
+  .match tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}
+}
+
+.lab-links{display:flex;align-items:center;justify-content:space-between;margin:0 8px 12px}
+.lab-links a{color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}
+.lab-links a:hover{text-decoration:underline}
+h2{line-height:1.28;letter-spacing:-.025em}
+main{min-width:0;overflow-wrap:anywhere}
+main input,main select{max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:820px){
+  aside:not(.open){visibility:hidden}
+  aside{width:min(330px,90%);height:100dvh}
+  .lab-links .menu{margin:0}
+  nav button,.btn,.theme{min-height:40px}
+  .btn.small{min-height:32px}
+  input,select,textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="lab-links">
+      <a href="../#/labs" target="_top">← All labs</a>
+      <button class="btn menu" id="hideMenu">Close</button>
+    </div>
+    <h1>Deployment Lab</h1>
+    <p class="sub">AZ-400 · 3.6 Implementing deployments</p>
+    <div class="progress"><div id="bar"></div></div>
+    <p class="ptext" id="ptext"></p>
+    <nav id="nav"></nav>
+    <div class="sidefoot">
+      <button class="theme" id="themeBtn">Toggle theme</button>
+      <button class="theme" id="resetAllBtn">Reset progress</button>
+      <a href="../#/labs/azure-pipelines" target="_top">Open the Azure Pipelines Practice Lab</a>
+      <a href="../#/labs/bicep" target="_top">Open the Bicep Practice Lab</a>
+      <a href="../#/labs/flow-of-work" target="_top">Open the Flow of Work Practice Lab</a>
+    </div>
+  </aside>
+  <main>
+    <button class="btn menu" id="menuBtn" aria-controls="side" aria-expanded="false">☰ Modules</button>
+    <div id="content"></div>
+  </main>
+</div>
+
+<script>
+/* ===================================================================
+   MODULE DATA
+   Exercise types (all share: id, title, q, hint, why; optional pre/preLang = code shown under the question):
+     mc     options[], answer: index
+     multi  options[], answer: [indexes]           (select all that apply)
+     order  items[] in the CORRECT order (shown shuffled)
+     match  rows: [[left html, correct choice]], choices[]
+     fill   tpl with [[0]], [[1]]… blanks, blanks: [[accepted…]]  (first = shown in solution)
+     lines  code: [lines], answer: [line indexes]  (click the faulty lines)
+     text   lang: "yaml" | "json" | "text", starter, checks: [{l, t: api => bool}], solution
+            yaml → api is the YAML query api (h, item, count, first, src)
+            json → api is { src, j } (j = parsed object)
+            text → api is { src, lines }
+   =================================================================== */
+/* ---------- checker helpers ---------- */
+const step = (a, conds) => a.item("**steps", conds);                 // any step list (ADO or GitHub)
+const T = name => new RegExp("^" + name.replace(/[@.]/g, "\\$&") + "$", "i");   // exact task name
+const anyOf = (...fs) => fs.some(f => { try { return f(); } catch { return false; } });
+const SETOUT = v => new RegExp("##vso\\[task\\.setvariable(?=[^\\]]*\\bvariable=" + v + "\\b)(?=[^\\]]*\\bisOutput=true\\b)[^\\]]*\\]", "i");
+
+const MODULES = [
+/* ================================================================ 1 */
+{
+  group:"Design the pipeline",
+  title:"Ordering dependencies",
+  tag:"stages · dependsOn · conditions · output variables · needs",
+  intro:`A reliable release deploys things in <b>dependency order</b>: whatever the next layer needs must already exist. The usual order is <b>infrastructure → database → application → verification</b>. In Azure Pipelines you express that order with <b>stages, jobs, <code>dependsOn</code> and conditions</b>, and pass values forward with <b>output variables</b>. In GitHub Actions you use <b><code>needs</code></b> and <b>job outputs</b>.`,
+  sections:[
+    {h:"The layered order", lang:"text", code:`Build ──► Infra (Bicep) ──► Database (DACPAC / migrations) ──► App (web, API, functions) ──► Verify
+            │ outputs: webAppName, sqlServer                    ▲
+            └───────────────────────────────────────────────────┘  passed on as output variables`,
+     p:`The app needs its infrastructure, so infrastructure goes first. New app code needs the new schema, so the database goes before the app. The schema change must be <b>backward compatible</b>, because the old app version keeps running until the new one is live, and you may need to roll the app back.`},
+    {h:"Stage and job dependencies", code:`stages:
+- stage: Build
+- stage: Infra            # no dependsOn: depends on the previous stage (Build)
+- stage: Database
+  dependsOn: Infra
+- stage: App
+  dependsOn:              # fan-in: waits for both
+  - Infra
+  - Database
+- stage: Docs
+  dependsOn: []           # no dependencies: starts right away, in parallel with Build`,
+     after:`<div class="tablewrap"><table class="ref">
+<tr><th>Rule</th><th>Default behaviour</th></tr>
+<tr><td>Stage without <code>dependsOn</code></td><td>Depends on the stage before it in the file (sequential)</td></tr>
+<tr><td>Job without <code>dependsOn</code></td><td>No dependency: jobs in a stage run in parallel if agents are free</td></tr>
+<tr><td>No <code>condition</code></td><td><code>succeeded()</code>: runs only if all its dependencies succeeded</td></tr>
+<tr><td>Custom <code>condition</code></td><td>Replaces the default, so add <code>succeeded()</code> yourself: <code>and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))</code></td></tr>
+</table></div>`},
+    {h:"Passing outputs between stages", code:`- stage: Infra
+  jobs:
+  - job: Provision
+    steps:
+    - task: AzureCLI@2
+      name: setOut                       # the step needs a name
+      inputs:
+        azureSubscription: sc-prod
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: |
+          name=$(az deployment group create -g rg-shop -f main.bicep --query properties.outputs.webAppName.value -o tsv)
+          echo "##vso[task.setvariable variable=webAppName;isOutput=true]$name"
+- stage: App
+  dependsOn: Infra
+  jobs:
+  - job: Deploy
+    variables:
+      webAppName: $[ stageDependencies.Infra.Provision.outputs['setOut.webAppName'] ]
+    steps:
+    - script: echo "Deploying to $(webAppName)"`,
+     after:`<div class="tablewrap"><table class="ref">
+<tr><th>Where you read it</th><th>Syntax (runtime expression <code>$[ … ]</code>)</th></tr>
+<tr><td>Another job, same stage</td><td><code>dependencies.&lt;job&gt;.outputs['&lt;step&gt;.&lt;var&gt;']</code></td></tr>
+<tr><td>A job in a later stage</td><td><code>stageDependencies.&lt;stage&gt;.&lt;job&gt;.outputs['&lt;step&gt;.&lt;var&gt;']</code></td></tr>
+<tr><td>A stage <code>condition</code></td><td><code>dependencies.&lt;stage&gt;.outputs['&lt;job&gt;.&lt;step&gt;.&lt;var&gt;']</code></td></tr>
+<tr><td>Producer is a <code>runOnce</code> deployment job</td><td>Repeat the job name in the key: <code>outputs['&lt;deployJob&gt;.&lt;step&gt;.&lt;var&gt;']</code></td></tr>
+</table></div>
+<p>You can only read outputs of stages or jobs you <b>directly</b> depend on, so list them in <code>dependsOn</code> even if the order would be correct without it.</p>`},
+    {h:"The same idea in GitHub Actions", code:`jobs:
+  infra:
+    runs-on: ubuntu-latest
+    outputs:
+      webAppName: \${{ steps.deploy.outputs.webAppName }}
+    steps:
+      - id: deploy
+        run: echo "webAppName=app-shop-prod" >> "$GITHUB_OUTPUT"
+  database:
+    needs: infra
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "migrate schema"
+  app:
+    needs: [infra, database]          # both must succeed first
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploying to \${{ needs.infra.outputs.webAppName }}"`}
+  ],
+  tip:`Ordering questions come down to <b>stage <code>dependsOn</code></b> (a list for fan-in, <code>dependsOn: []</code> for parallel). For values between stages you need three things: a <b>named step</b>, <b><code>isOutput=true</code></b>, and <b><code>stageDependencies.Stage.Job.outputs['step.var']</code></b>. In GitHub it's <b><code>needs</code></b>, job <b><code>outputs</code></b> and <b><code>$GITHUB_OUTPUT</code></b>.`,
+  exercises:[
+    {id:"od1", type:"order", title:"Release order",
+     q:`Put the steps of a release for a web app with an Azure SQL database into a reliable order.`,
+     items:[
+       "Build once and publish the app package, DACPAC and Bicep files as pipeline artifacts",
+       "Provision or update the infrastructure with Bicep",
+       "Deploy the backward-compatible database schema change",
+       "Deploy the application package to the staging slot",
+       "Run smoke tests against the staging slot",
+       "Swap the staging slot into production"
+     ],
+     hint:`Each step needs what the step before it created: resources, then schema, then code, then verification.`,
+     why:`Build once, then deploy the same artifacts in dependency order: infrastructure, database, application. Because the schema change is backward compatible, the running app keeps working while it's applied. Smoke tests on the staging slot come before the swap, so production only gets a verified build.`},
+    {id:"od2", type:"mc", title:"What does dependsOn: [] do?",
+     q:`Look at this pipeline. When does the <code>Lint</code> stage start?`,
+     pre:`stages:
+- stage: Build
+- stage: Test
+- stage: Lint
+  dependsOn: []`,
+     options:[
+       "After Test, because stages run in file order",
+       "Immediately, in parallel with Build, because it has no dependencies",
+       "After Build, because every stage depends on the first stage",
+       "Never: an empty dependsOn list is invalid YAML for a stage"
+     ], answer:1,
+     hint:`An explicit empty list overrides the implicit "previous stage" dependency.`,
+     why:`Without <code>dependsOn</code>, a stage depends on the previous stage. <code>dependsOn: []</code> removes that implicit dependency, so <code>Lint</code> starts at the beginning of the run, in parallel with <code>Build</code>. <code>Test</code> still depends on <code>Build</code>.`},
+    {id:"od3", type:"fill", title:"Pass the SQL server name forward", mono:true,
+     q:`The <code>Infra</code> stage creates the SQL server. Complete the YAML so the <code>Migrate</code> job in the <code>Database</code> stage can read its name.`,
+     tpl:`- stage: Infra
+  jobs:
+  - job: Provision
+    steps:
+    - bash: echo "##vso[task.setvariable variable=sqlServer;[[0]]]sql-shop-prod"
+      name: setOut
+- stage: Database
+  dependsOn: Infra
+  jobs:
+  - job: Migrate
+    variables:
+      sqlServer: $[ [[1]].Infra.Provision.outputs['[[2]]'] ]`,
+     blanks:[["isOutput=true"],["stageDependencies"],["setOut.sqlServer"]],
+     hint:`The variable must be flagged as an output. Across stages the expression starts with a different keyword than <code>dependencies</code>. The key is <code>stepName.variableName</code>.`,
+     why:`<code>isOutput=true</code> turns the variable into an output of the step named <code>setOut</code>. A job in another stage reads it with <code>stageDependencies.&lt;stage&gt;.&lt;job&gt;.outputs['&lt;step&gt;.&lt;variable&gt;']</code> in a runtime expression <code>$[ … ]</code>.`},
+    {id:"od4", type:"lines", title:"Spot the ordering bugs",
+     q:`The <code>App</code> stage sometimes starts before the schema change is in, and <code>appName</code> is always empty. Click the <b>three</b> faulty lines.`,
+     code:[
+       "stages:",
+       "- stage: Infra",
+       "  jobs:",
+       "  - job: Provision",
+       "    steps:",
+       "    - bash: echo \"##vso[task.setvariable variable=appName]app-shop-prod\"",
+       "      name: out",
+       "- stage: Database",
+       "  dependsOn: Infra",
+       "  jobs:",
+       "  - job: Migrate",
+       "    steps:",
+       "    - script: ./migrate.sh",
+       "- stage: App",
+       "  dependsOn: Infra",
+       "  jobs:",
+       "  - job: Deploy",
+       "    variables:",
+       "      appName: $[ dependencies.Infra.Provision.outputs['out.appName'] ]"
+     ], answer:[5,14,18],
+     hint:`Check what the App stage waits for, whether the variable is an output at all, and which keyword reads outputs from another stage.`,
+     why:`Line 6 sets a normal variable; it needs <code>isOutput=true</code> to be visible outside the job. Line 15 makes <code>App</code> depend only on <code>Infra</code>, so it runs in parallel with <code>Database</code>; it should be <code>dependsOn: [Infra, Database]</code>. Line 19 uses <code>dependencies</code>, which only works between jobs in the same stage; across stages it's <code>stageDependencies</code>.`},
+    {id:"od5", type:"text", lang:"yaml", title:"Write the ordered stages",
+     q:`Write a pipeline with three stages:
+      <ul class="tips">
+        <li><code>Infra</code> with a job <code>Provision</code>. A step named <code>setOut</code> sets the output variable <code>webAppName</code> (any value) with a logging command.</li>
+        <li><code>Database</code> that depends on <code>Infra</code> (any job and step inside).</li>
+        <li><code>App</code> that depends on <b>both</b> <code>Infra</code> and <code>Database</code>, with a job <code>Deploy</code> that maps <code>webAppName</code> into a job variable and uses it in a step.</li>
+      </ul>`,
+     starter:`stages:
+`,
+     checks:[
+       {l:"Stages Infra, Database and App", t:a => ["Infra","Database","App"].every(s => a.h("stages[].stage", s))},
+       {l:"Infra has job Provision with a step named setOut", t:a => a.item("stages",{stage:"Infra","jobs[].job":"Provision","jobs[].steps[].name":"setOut"})},
+       {l:"setOut writes webAppName with isOutput=true", t:a => SETOUT("webAppName").test(a.src)},
+       {l:"Database depends on Infra", t:a => a.item("stages",{stage:"Database","dependsOn[]?":"Infra"})},
+       {l:"App depends on Infra and on Database", t:a => a.item("stages",{stage:"App","dependsOn[]?":"Infra"}) && a.item("stages",{stage:"App","dependsOn[]?":"Database"})},
+       {l:"App's Deploy job reads stageDependencies.Infra.Provision.outputs['setOut.webAppName']", t:a => a.item("stages",{stage:"App","jobs[].job":"Deploy","jobs[].variables**":/^\$\[\s*stageDependencies\.Infra\.Provision\.outputs\[\s*['"]setOut\.webAppName['"]\s*\]\s*\]$/i})},
+       {l:"Deploy job has at least one step", t:a => a.item("stages",{stage:"App","jobs[].steps[]**":/\S/})}
+     ],
+     hint:`Logging command: <code>echo "##vso[task.setvariable variable=webAppName;isOutput=true]app-shop"</code> in a <code>bash:</code> step with <code>name: setOut</code>. In <code>App</code>, list both stages under <code>dependsOn</code>, because you can only read outputs of direct dependencies.`,
+     solution:`stages:
+- stage: Infra
+  jobs:
+  - job: Provision
+    steps:
+    - bash: echo "##vso[task.setvariable variable=webAppName;isOutput=true]app-shop-prod"
+      name: setOut
+- stage: Database
+  dependsOn: Infra
+  jobs:
+  - job: Migrate
+    steps:
+    - script: echo "apply schema"
+- stage: App
+  dependsOn:
+  - Infra
+  - Database
+  jobs:
+  - job: Deploy
+    variables:
+      webAppName: $[ stageDependencies.Infra.Provision.outputs['setOut.webAppName'] ]
+    steps:
+    - script: echo "Deploying to $(webAppName)"`,
+     why:`<code>Database</code> waits for <code>Infra</code>, and <code>App</code> waits for both, so the order is guaranteed. Listing <code>Infra</code> directly under <code>App</code> also makes its outputs readable there: <code>stageDependencies</code> only contains stages you depend on directly.`},
+    {id:"od6", type:"mc", title:"GitHub Actions: needs and outputs",
+     q:`In a workflow, job <code>app</code> must start only after jobs <code>infra</code> and <code>database</code> succeed, and it needs the <code>webAppName</code> output of <code>infra</code>. Which definition is correct?`,
+     options:[
+       "<code>needs: [infra, database]</code> and <code>${{ needs.infra.outputs.webAppName }}</code>",
+       "<code>needs: database</code> and <code>${{ needs.infra.outputs.webAppName }}</code>",
+       "<code>dependsOn: [infra, database]</code> and <code>${{ jobs.infra.outputs.webAppName }}</code>",
+       "<code>needs: [infra, database]</code> and <code>${{ steps.infra.outputs.webAppName }}</code>"
+     ], answer:0,
+     hint:`The <code>needs</code> context only contains the jobs listed in <code>needs</code>.`,
+     why:`<code>needs</code> sets the order and fills the <code>needs</code> context, but only with jobs listed directly. Even if <code>database</code> itself needs <code>infra</code>, <code>app</code> can't read <code>needs.infra</code> unless it lists <code>infra</code>. <code>dependsOn</code> is Azure Pipelines syntax, and the <code>steps</code> context only covers steps in the current job.`}
+  ]
+},
+/* ================================================================ 2 */
+{
+  group:"Design the pipeline",
+  title:"Environments, checks & locks",
+  tag:"deployment jobs · approvals · exclusive lock · GitHub environments",
+  intro:`Ordering isn't only about the YAML graph. <b>Deployment jobs</b> target an <b>environment</b>, which records deployment history (which run, commits and work items reached it) and carries <b>approvals and checks</b> that pause a stage before it starts. An <b>exclusive lock</b> makes sure only one run deploys to an environment at a time.`,
+  sections:[
+    {h:"A deployment job", code:`- stage: Prod
+  dependsOn: Staging
+  lockBehavior: sequential        # queue runs for the exclusive lock instead of skipping older ones
+  jobs:
+  - deployment: DeployWeb
+    environment: production       # history + approvals and checks live here
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - download: current     # automatic in the deploy hook; shown for clarity
+            artifact: drop
+          - script: echo "deploying $(Pipeline.Workspace)/drop"`,
+     p:`Deployment jobs <b>don't check out the repository</b> automatically (add <code>- checkout: self</code> if you need it), but the <code>deploy</code> hook <b>downloads the current run's pipeline artifacts</b> to <code>$(Pipeline.Workspace)</code>. Strategies (<code>runOnce</code>, <code>rolling</code>, <code>canary</code>) are covered in the deployment strategies lab.`},
+    {h:"Approvals and checks", p:`Checks are <b>not defined in YAML</b>. The resource owner adds them in the web UI on the resource (environment, service connection, agent pool, variable group, secure file or repository). Before a stage starts, all checks on all resources it uses must pass. They run in this order:`,
+     lang:"text", code:`1 Static checks       Branch control · Required template · Evaluate artifact
+2 Pre-check approvals
+3 Dynamic checks      Approvals · Invoke Azure Function · Invoke REST API · Business hours
+                      · Query Azure Monitor alerts
+4 Post-check approvals
+5 Exclusive lock`,
+     after:`<p>If a <b>group</b> is an approver, one member's approval is enough. An approval that isn't given within its timeout skips the stage. Resource administrators can <b>bypass</b> some checks (e.g. for a hotfix), and the bypass is logged.</p>`},
+    {h:"Exclusive lock and lockBehavior", lang:"text", code:`Exclusive lock check on the environment  +  lockBehavior in YAML (pipeline or stage level)
+
+runLatest   (default) only the newest waiting run gets the lock; older waiting runs don't deploy
+sequential  every run gets the lock in turn, in queue order`},
+    {h:"GitHub environments", code:`jobs:
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://shop.contoso.com     # shown on the run and the environment page
+    concurrency:
+      group: production                 # one deployment to production at a time
+      cancel-in-progress: false         # don't kill a deployment that's already running
+    steps:
+      - run: echo "deploy"`,
+     after:`<div class="tablewrap"><table class="ref">
+<tr><th>Protection rule (environment settings)</th><th>Effect</th></tr>
+<tr><td>Required reviewers</td><td>Up to 6 users or teams; one approval releases the job. Optional: prevent self-review</td></tr>
+<tr><td>Wait timer</td><td>Delay the job after it's triggered, up to 30 days</td></tr>
+<tr><td>Deployment branches and tags</td><td>All, protected branches only, or selected name patterns</td></tr>
+<tr><td>Custom deployment protection rules</td><td>A GitHub App approves or rejects (e.g. a monitoring check)</td></tr>
+</table></div>
+<p>Environment <b>secrets and variables</b> are only available to a job after its protection rules pass.</p>`}
+  ],
+  tip:`"Prevent two runs deploying to production at once" = <b>Exclusive lock</b> check (Azure Pipelines) or <b><code>concurrency</code></b> (GitHub). "Every run must deploy, in order" = <code>lockBehavior: sequential</code>. "Developers must not be able to remove the approval by editing YAML" = checks live on the <b>environment</b>, not in the pipeline file.`,
+  exercises:[
+    {id:"en1", type:"match", title:"Pick the check",
+     q:`Match each requirement to the Azure Pipelines check you'd add to the <code>production</code> environment.`,
+     choices:["Approvals","Branch control","Business hours","Exclusive lock","Query Azure Monitor alerts","Required template","Invoke REST API"],
+     rows:[
+       ["A release manager must sign off before anything deploys","Approvals"],
+       ["Only runs built from refs/heads/main may deploy","Branch control"],
+       ["Deployments may only start Monday to Friday, 08:00 to 16:00","Business hours"],
+       ["Only one run at a time may deploy to production","Exclusive lock"],
+       ["Don't continue while an alert rule is active for the app","Query Azure Monitor alerts"],
+       ["Pipelines must extend the approved security template","Required template"],
+       ["Wait until the change ticket in the external ITSM tool is approved","Invoke REST API"]
+     ],
+     hint:`Each check name describes what it does. One option is about concurrency, one about templates.`,
+     why:`Approvals = human sign-off. Branch control = allowed source branches. Business hours = a time window. Exclusive lock = one run at a time. Query Azure Monitor alerts = no active alerts. Required template = the pipeline must extend a given template. Invoke REST API (or Azure Function) = integrate any external system that answers yes or no.`},
+    {id:"en2", type:"mc", title:"Three runs, one lock",
+     q:`The <code>production</code> environment has an <b>Exclusive lock</b> check. Runs 101, 102 and 103 reach the Prod stage while run 100 is still deploying. The YAML sets no <code>lockBehavior</code>. What happens when run 100 finishes?`,
+     options:[
+       "101, 102 and 103 deploy one after another in queue order",
+       "Only 103, the newest run, gets the lock; 101 and 102 don't deploy",
+       "All three deploy at the same time",
+       "The pipeline fails because lockBehavior is required with an exclusive lock"
+     ], answer:1,
+     hint:`What's the default value of <code>lockBehavior</code>?`,
+     why:`The default is <code>runLatest</code>: only the latest run acquires the lock, so you don't waste time deploying builds that are already outdated. If every run must deploy in order (e.g. each run carries a migration), set <code>lockBehavior: sequential</code> at pipeline or stage level.`},
+    {id:"en3", type:"text", lang:"yaml", title:"Write a locked production stage",
+     q:`Write a stage <code>Prod</code> that:
+      <ul class="tips">
+        <li>depends on the stage <code>Staging</code></li>
+        <li>queues runs for the exclusive lock so that <b>every</b> run deploys in order</li>
+        <li>has a <b>deployment job</b> <code>DeployWeb</code> targeting the environment <code>production</code></li>
+        <li>uses the <code>runOnce</code> strategy with at least one step in the <code>deploy</code> hook</li>
+      </ul>`,
+     starter:`stages:
+`,
+     checks:[
+       {l:"Stage Prod depends on Staging", t:a => a.item("stages",{stage:"Prod","dependsOn[]?":"Staging"})},
+       {l:"lockBehavior: sequential", t:a => a.item("stages",{stage:"Prod",lockBehavior:"sequential"}) || a.h("lockBehavior","sequential")},
+       {l:"Deployment job DeployWeb (not a plain job)", t:a => a.item("stages",{stage:"Prod","jobs[].deployment":"DeployWeb"})},
+       {l:"environment: production", t:a => a.item("stages",{stage:"Prod","jobs[].environment":/^production(\.[\w-]+)?$/i}) || a.item("stages",{stage:"Prod","jobs[].environment.name":"production"})},
+       {l:"strategy.runOnce.deploy.steps with a step", t:a => a.item("stages",{stage:"Prod","jobs[].strategy.runOnce.deploy.steps[]**":/\S/})}
+     ],
+     hint:`<code>lockBehavior</code> goes on the stage, next to <code>dependsOn</code>. A deployment job starts with <code>- deployment: DeployWeb</code> and needs <code>environment</code> and <code>strategy: runOnce: deploy: steps:</code>.`,
+     solution:`stages:
+- stage: Prod
+  dependsOn: Staging
+  lockBehavior: sequential
+  jobs:
+  - deployment: DeployWeb
+    environment: production
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - script: echo "deploying $(Pipeline.Workspace)/drop"`,
+     why:`Using a <code>deployment</code> job (not a <code>job</code>) ties the run to the environment, so its approvals, checks and exclusive lock apply and the deployment shows up in the environment's history. <code>lockBehavior: sequential</code> makes queued runs take the lock one after another instead of only the newest one.`},
+    {id:"en4", type:"mc", title:"Can YAML remove the approval?",
+     q:`A developer wants to skip the production approval and edits <code>azure-pipelines.yml</code> in a feature branch. What protects the deployment?`,
+     options:[
+       "Nothing; whoever edits the YAML controls the approvals",
+       "Approvals and checks are configured on the environment by its owners, outside the YAML, so editing the pipeline file can't remove them",
+       "Approvals are stored in a separate approvals.yml file that only admins can edit",
+       "The approval is enforced only when the pipeline runs on main"
+     ], answer:1,
+     hint:`Where do you configure checks?`,
+     why:`Checks belong to the <b>resource</b>. Any stage that uses the <code>production</code> environment has to pass its checks, whatever the YAML says. Combine this with a <b>Branch control</b> check so feature-branch runs can't deploy to production at all.`},
+    {id:"en5", type:"text", lang:"yaml", title:"GitHub: protect the production job",
+     q:`Complete the workflow's <code>deploy</code> job so that it:
+      <ul class="tips">
+        <li>runs after the <code>build</code> job</li>
+        <li>targets the environment <code>production</code> with the URL <code>https://shop.contoso.com</code></li>
+        <li>never runs two production deployments at once, and doesn't cancel one that's in progress</li>
+        <li>runs on <code>ubuntu-latest</code> with at least one step</li>
+      </ul>`,
+     starter:`jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "build"
+  deploy:
+`,
+     checks:[
+       {l:"deploy needs build", t:a => a.h("jobs.deploy.needs[]?","build")},
+       {l:"environment name production", t:a => a.h("jobs.deploy.environment.name","production")},
+       {l:"environment url https://shop.contoso.com", t:a => a.h("jobs.deploy.environment.url",/^https:\/\/shop\.contoso\.com\/?$/i)},
+       {l:"concurrency group set", t:a => a.h("jobs.deploy.concurrency.group",/\S/) || a.h("jobs.deploy.concurrency",/\S/)},
+       {l:"cancel-in-progress is not true", t:a => !a.h("jobs.deploy.concurrency.cancel-in-progress","true")},
+       {l:"runs-on ubuntu-latest with a step", t:a => a.h("jobs.deploy.runs-on","ubuntu-latest") && a.h("jobs.deploy.steps[]**",/\S/)}
+     ],
+     hint:`<code>environment</code> can be a mapping with <code>name</code> and <code>url</code>. <code>concurrency</code> takes a <code>group</code> (and optionally <code>cancel-in-progress</code>).`,
+     solution:`jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "build"
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://shop.contoso.com
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - run: echo "deploy"`,
+     why:`The environment applies the protection rules (reviewers, wait timer, branch policy) and records the deployment with its URL. A <code>concurrency</code> group allows one running and one pending job; <code>cancel-in-progress: false</code> (the default) avoids killing a deployment halfway through.`},
+    {id:"en6", type:"multi", title:"GitHub environment protection",
+     q:`Which statements about GitHub environments are true? <i>Select all that apply.</i>`,
+     options:[
+       "Required reviewers can be users or teams, and one approval is enough to release the job",
+       "A wait timer can delay a job after it's triggered",
+       "You can restrict which branches or tags may deploy to the environment",
+       "Environment secrets are available to the job only after its protection rules pass",
+       "Required reviewers are listed in the workflow file with an approvers: key",
+       "An exclusive lock check can be added in the environment settings"
+     ], answer:[0,1,2,3],
+     hint:`Protection rules are configured in the repository's environment settings, not in the workflow file.`,
+     why:`Reviewers, wait timers, deployment branch/tag rules and custom protection rules are environment settings, and environment secrets are released only after they pass. There's no <code>approvers:</code> key in workflow syntax, and "exclusive lock" is an Azure Pipelines check; GitHub uses <code>concurrency</code> for that.`}
+  ]
+},
+
+/* ================================================================ 3 */
+{
+  group:"Configuration & feature flags",
+  title:"Azure App Configuration",
+  tag:"stores · keys · labels · Key Vault references · refresh",
+  intro:`<b>Azure App Configuration</b> is a central store for application settings and feature flags. It keeps configuration out of code and out of deployment packages, so you can change a setting (or switch a feature off) <b>without redeploying</b>. Secrets stay in <b>Key Vault</b>; App Configuration only points to them.`,
+  sections:[
+    {h:"Keys, labels and values", lang:"text", code:`Key                            Label        Value
+Shop:Checkout:MaxItems         (no label)   50                         ← default
+Shop:Checkout:MaxItems         Production   100                        ← environment-specific override
+Shop:Db:Password               Production   {"uri":"https://kv-shop.vault.azure.net/secrets/DbPassword"}
+                                            content type: application/vnd.microsoft.appconfig.keyvaultref+json;charset=utf-8
+Shop:Sentinel                  (no label)   7                          ← bumped after a batch of changes
+.appconfig.featureflag/Beta    Production   {"id":"Beta","enabled":true, …}   ← a feature flag`,
+     p:`<b>Keys</b> are hierarchical by convention (<code>:</code> or <code>/</code> as separator). <b>Labels</b> create variants of the same key, typically one per environment or version. A <b>snapshot</b> is an immutable, named copy of a filtered set of key-values, useful for consistent releases and rollback. Each key-value can have a <b>content type</b>, which is how Key Vault references and feature flags are recognized.`},
+    {h:"Key Vault references", p:`A Key Vault reference stores only the <b>secret's URI</b>. The configuration provider in the app resolves it by calling Key Vault <b>with the app's own identity</b>. So the app's managed identity needs read access to App Configuration (e.g. <b>App Configuration Data Reader</b>) <b>and</b> to the secrets (e.g. <b>Key Vault Secrets User</b>). App Configuration never sees the secret value.`},
+    {h:"Loading configuration in .NET", lang:"plain", code:`builder.Configuration.AddAzureAppConfiguration(options =>
+{
+    options.Connect(new Uri(endpoint), new DefaultAzureCredential())
+           .Select("Shop:*", LabelFilter.Null)                      // defaults (no label)
+           .Select("Shop:*", builder.Environment.EnvironmentName)   // overrides: later Select wins
+           .ConfigureKeyVault(kv => kv.SetCredential(new DefaultAzureCredential()))
+           .ConfigureRefresh(refresh =>
+               refresh.Register("Shop:Sentinel", refreshAll: true)
+                      .SetRefreshInterval(TimeSpan.FromMinutes(1)))
+           .UseFeatureFlags();
+});
+builder.Services.AddAzureAppConfiguration();
+// ...
+app.UseAzureAppConfiguration();   // middleware: triggers refresh as requests come in`,
+     after:`<p><b>Dynamic refresh</b>: after the refresh interval (default 30 seconds) the provider checks the registered key. With the <b>sentinel key</b> pattern you change all related keys first and bump the sentinel <b>last</b>; <code>refreshAll: true</code> then reloads everything at once, so the app never sees half of a change. Newer provider versions can also watch all selected key-values without a sentinel.</p>`},
+    {h:"Pushing configuration from a pipeline", lang:"sh", code:`# import a settings file for one environment
+az appconfig kv import --name appcs-shop --source file --path settings.prod.json --format json --label Production --separator : --yes
+# set a single value
+az appconfig kv set --name appcs-shop --key Shop:Theme --value dark --label Production --yes
+# add a Key Vault reference (stores the URI, not the secret)
+az appconfig kv set-keyvault --name appcs-shop --key Shop:Db:Password --label Production --secret-identifier https://kv-shop.vault.azure.net/secrets/DbPassword --yes`,
+     after:`<p>Azure Pipelines also has tasks for this: <b><code>AzureAppConfigurationImport@10</code></b> imports a configuration file into a store during a deployment, and <b><code>AzureAppConfigurationExport@10</code></b> exports key-values into pipeline variables.</p>`}
+  ],
+  tip:`Labels = environments/variants of the same key. Secrets = <b>Key Vault reference</b>, and the <b>app's</b> identity needs Key Vault access. "Change several settings so the app picks them all up together" = update the <b>sentinel key last</b> with <code>refreshAll</code>. "Change settings without redeploying" = App Configuration + dynamic refresh.`,
+  exercises:[
+    {id:"ac1", type:"match", title:"App Configuration vocabulary",
+     q:`Match each description to the App Configuration concept.`,
+     choices:["Key","Label","Key Vault reference","Snapshot","Sentinel key","Content type"],
+     rows:[
+       ["Shop:Checkout:MaxItems, a hierarchical name for a setting","Key"],
+       ["Production vs. Staging values for the same setting","Label"],
+       ["A value that holds only a secret URI, resolved by the app at runtime","Key Vault reference"],
+       ["An immutable, named copy of a filtered set of key-values for a release","Snapshot"],
+       ["A key you change last so the app reloads all settings together","Sentinel key"],
+       ["Metadata that marks a value as a feature flag or Key Vault reference","Content type"]
+     ],
+     hint:`Two of these are about telling values apart: one by environment, one by kind of value.`,
+     why:`A key names the setting, a label selects a variant of it, the content type tells clients how to interpret the value (e.g. <code>application/vnd.microsoft.appconfig.keyvaultref+json</code>), a Key Vault reference points to a secret, a snapshot freezes a set of key-values, and a sentinel key triggers a coordinated refresh.`},
+    {id:"ac2", type:"mc", title:"Which value wins?",
+     q:`The store has <code>Shop:Checkout:MaxItems</code> = <b>50</b> with no label and = <b>100</b> with label <code>Production</code>. The app in production loads configuration like this. What value does it get?`,
+     pre:`options.Connect(new Uri(endpoint), new DefaultAzureCredential())
+       .Select("Shop:*", LabelFilter.Null)
+       .Select("Shop:*", "Production");`,
+     preLang:"plain",
+     options:["50","100","Both, as an array","Neither: two Select calls for the same keys throw an exception"], answer:1,
+     hint:`When several selections return the same key, the order of the <code>Select</code> calls matters.`,
+     why:`Each <code>Select</code> adds key-values, and when the same key comes back more than once, the <b>later</b> selection wins. Loading the unlabeled defaults first and the environment label second gives you "defaults plus overrides".`},
+    {id:"ac3", type:"mc", title:"The secret that won't load",
+     q:`An App Service app uses its managed identity, which has the <b>App Configuration Data Reader</b> role on the store. Normal settings load, but startup fails while resolving <code>Shop:Db:Password</code>, a Key Vault reference, with a 403 from Key Vault. What do you fix?`,
+     options:[
+       "Give the App Configuration store's managed identity access to Key Vault",
+       "Give the app's managed identity read access to the secrets in Key Vault (e.g. Key Vault Secrets User)",
+       "Copy the secret value into App Configuration instead",
+       "Change the key's label to Production"
+     ], answer:1,
+     hint:`Who actually calls Key Vault when a Key Vault reference is resolved?`,
+     why:`App Configuration only stores the secret URI. The provider inside the app fetches the secret directly from Key Vault using the credential you configure (<code>ConfigureKeyVault</code>), so the <b>app's</b> identity needs secret read permission. Storing secret values in App Configuration would defeat the point of Key Vault.`},
+    {id:"ac4", type:"fill", title:"Configure the store from a pipeline", mono:true,
+     q:`Complete the Azure CLI commands a deployment stage runs against the store <code>appcs-shop</code>.`,
+     tpl:`# 1 production-only value for an existing setting
+az appconfig kv set --name appcs-shop --key Shop:Theme --value dark [[0]] Production --yes
+# 2 a Key Vault reference for the database password
+az appconfig kv [[1]] --name appcs-shop --key Shop:Db:Password --label Production --secret-identifier https://kv-shop.vault.azure.net/secrets/DbPassword --yes
+# 3 load a whole JSON settings file
+az appconfig kv [[2]] --name appcs-shop --source file --path settings.prod.json --format json --label Production --yes`,
+     blanks:[["--label"],["set-keyvault"],["import"]],
+     hint:`Environment variants are selected with one parameter. There's a dedicated <code>kv</code> subcommand for Key Vault references, and another one for loading files.`,
+     why:`<code>--label</code> creates the environment-specific variant, <code>az appconfig kv set-keyvault</code> stores a reference (the secret URI with the Key Vault content type), and <code>az appconfig kv import --source file</code> loads a JSON, YAML or properties file. In Azure Pipelines, <code>AzureAppConfigurationImport@10</code> does the same import as a task.`},
+    {id:"ac5", type:"mc", title:"Change three settings at once",
+     q:`The app must switch payment provider, which means changing three related keys. Running instances refresh configuration dynamically. How do you avoid an instance picking up only some of the changes?`,
+     options:[
+       "Change the three keys in alphabetical order",
+       "Register a sentinel key with refreshAll: true, change the three keys, then update the sentinel key last",
+       "Set the refresh interval to 1 second",
+       "Restart the app after each key change"
+     ], answer:1,
+     hint:`Make one key the trigger for reloading everything.`,
+     why:`With a sentinel key registered with <code>refreshAll: true</code>, instances only reload when the sentinel changes, and then they reload <b>all</b> keys. Update the related keys first and the sentinel last, so every instance switches to the complete new set in one refresh.`},
+    {id:"ac6", type:"multi", title:"True about App Configuration",
+     q:`Which statements are true? <i>Select all that apply.</i>`,
+     options:[
+       "Changing a value in App Configuration can change app behaviour without a redeployment",
+       "Labels let one store hold different values for the same key, e.g. per environment",
+       "Key Vault references keep the secret value in Key Vault, not in App Configuration",
+       "App Configuration stores feature flags as key-values with a special key prefix and content type",
+       "App Configuration replaces Key Vault: store connection strings with passwords as plain values",
+       "Apps must be restarted to see any changed value"
+     ], answer:[0,1,2,3],
+     hint:`Two statements contradict the guidance about secrets and dynamic refresh.`,
+     why:`Settings and flags change without redeploying; labels hold variants; Key Vault references keep secrets in Key Vault; feature flags are key-values with the <code>.appconfig.featureflag/</code> prefix and a feature-flag content type. Secrets don't belong in plain values, and dynamic refresh means no restart is needed.`}
+  ]
+},
+/* ================================================================ 4 */
+{
+  group:"Configuration & feature flags",
+  title:"Feature Manager",
+  tag:"feature flags · filters · targeting · flags in code & pipelines",
+  intro:`<b>Feature Manager</b> in Azure App Configuration stores <b>feature flags</b>. The app evaluates them at runtime with the <b>Microsoft.FeatureManagement</b> libraries, so you can <b>deploy code dark</b> and release it later, roll it out to some users first, or switch it off fast (a <b>kill switch</b>), all without a new deployment.`,
+  sections:[
+    {h:"Anatomy of a feature flag", lang:"plain", code:`{
+  "id": "NewCheckout",
+  "description": "New checkout flow",
+  "enabled": true,
+  "conditions": {
+    "requirement_type": "Any",
+    "client_filters": [
+      {
+        "name": "Microsoft.Targeting",
+        "parameters": {
+          "Audience": {
+            "Users": [ "alice@contoso.com" ],
+            "Groups": [ { "Name": "Beta testers", "RolloutPercentage": 100 } ],
+            "DefaultRolloutPercentage": 10,
+            "Exclusion": { "Users": [ "bob@contoso.com" ], "Groups": [] }
+          }
+        }
+      }
+    ]
+  }
+}`,
+     after:`<p>Stored in App Configuration under the key <code>.appconfig.featureflag/NewCheckout</code>. Evaluation: <code>enabled: false</code> → always <b>off</b>. <code>enabled: true</code> without filters → always <b>on</b>. With filters → on when <b>any</b> filter passes (<code>requirement_type: "Any"</code>, the default) or only when <b>all</b> pass (<code>"All"</code>).</p>`},
+    {h:"Built-in feature filters", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Filter</th><th>Parameters</th><th>Use it for</th></tr>
+<tr><td><code>Microsoft.Percentage</code></td><td><code>Value</code> (0–100)</td><td>Random share of evaluations: a simple gradual rollout</td></tr>
+<tr><td><code>Microsoft.TimeWindow</code></td><td><code>Start</code>, <code>End</code> (optionally a recurrence)</td><td>Turn a feature on during a period: a launch date, a sale weekend</td></tr>
+<tr><td><code>Microsoft.Targeting</code></td><td><code>Audience</code>: Users, Groups with RolloutPercentage, DefaultRolloutPercentage, Exclusion</td><td>Named users and groups first, then a sticky percentage of everyone else</td></tr>
+</table></div>
+<p>Targeting is <b>sticky</b>: the same user gets the same result, because it's based on the user ID and groups from a <b>targeting context</b> the app provides. You can also write <b>custom filters</b>.</p>`},
+    {h:"Using flags in code (.NET)", lang:"plain", code:`builder.Configuration.AddAzureAppConfiguration(o => o.Connect(...).UseFeatureFlags());
+builder.Services.AddFeatureManagement();             // + .WithTargeting() for the targeting filter
+
+if (await featureManager.IsEnabledAsync("NewCheckout")) { ... }   // IFeatureManager
+
+[FeatureGate("NewCheckout")]                         // MVC: action/controller only when enabled
+public IActionResult Checkout() => View();
+
+<feature name="NewCheckout"> ... </feature>         <!-- Razor tag helper -->`},
+    {h:"Using flags in pipelines", lang:"sh", code:`# create the flag (disabled by default) as part of the release that ships the code
+az appconfig feature set     --name appcs-shop --feature NewCheckout --label Production --yes
+# release it after the deployment is verified, or switch it off again
+az appconfig feature enable  --name appcs-shop --feature NewCheckout --label Production --yes
+az appconfig feature disable --name appcs-shop --feature NewCheckout --label Production --yes`,
+     after:`<p>A typical flow: deploy the code with the flag <b>off</b> → enable for internal users (Targeting) → widen the percentage while you watch telemetry → enable for everyone → remove the flag from code and store. Flags left behind become technical debt.</p>`}
+  ],
+  tip:`Gradual random rollout = <b>Percentage</b>. Specific users/groups, then a share of the rest = <b>Targeting</b>. On only between two dates = <b>TimeWindow</b>. "Disable a broken feature in production immediately without redeploying" = flip the flag in <b>Feature Manager</b> (a kill switch).`,
+  exercises:[
+    {id:"ff1", type:"match", title:"Pick the feature filter",
+     q:`Match each rollout requirement to the built-in filter.`,
+     choices:["Microsoft.Percentage","Microsoft.TimeWindow","Microsoft.Targeting"],
+     rows:[
+       ["Show the Black Friday banner only from Friday 00:00 to Monday 23:59","Microsoft.TimeWindow"],
+       ["Enable for the Beta testers group and 5% of all other users, consistently per user","Microsoft.Targeting"],
+       ["Turn the new search on for a random 20% of requests","Microsoft.Percentage"],
+       ["Enable for everyone except two named customers","Microsoft.Targeting"]
+     ],
+     hint:`Only one filter knows who the user is.`,
+     why:`TimeWindow switches on a schedule. Percentage is a random share without user identity. Targeting uses the user ID and groups from the targeting context, supports a default percentage for everyone else and an exclusion list, and gives each user a stable result.`},
+    {id:"ff2", type:"text", lang:"json", title:"Write a targeting flag",
+     q:`Write the JSON value of the feature flag <code>NewCheckout</code>:
+      <ul class="tips">
+        <li>the flag is enabled</li>
+        <li>one client filter, <code>Microsoft.Targeting</code></li>
+        <li>the group <code>Beta testers</code> gets it 100%</li>
+        <li>everyone else gets it 20% (default rollout)</li>
+      </ul>`,
+     starter:`{
+}`,
+     checks:[
+       {l:"id is NewCheckout", t:a => a.j.id === "NewCheckout"},
+       {l:"enabled: true", t:a => a.j.enabled === true},
+       {l:"conditions.client_filters contains Microsoft.Targeting", t:a => (a.j.conditions.client_filters || []).some(f => /^(Microsoft\.)?Targeting$/i.test(f.name))},
+       {l:"Group Beta testers with RolloutPercentage 100", t:a => a.j.conditions.client_filters.some(f => ((f.parameters.Audience || {}).Groups || []).some(g => g.Name === "Beta testers" && Number(g.RolloutPercentage) === 100))},
+       {l:"DefaultRolloutPercentage 20", t:a => a.j.conditions.client_filters.some(f => Number((f.parameters.Audience || {}).DefaultRolloutPercentage) === 20)}
+     ],
+     hint:`Filters go in <code>conditions.client_filters</code>, each with <code>name</code> and <code>parameters</code>. Targeting parameters sit inside <code>Audience</code>: <code>Groups</code> is a list of objects with <code>Name</code> and <code>RolloutPercentage</code>.`,
+     solution:`{
+  "id": "NewCheckout",
+  "enabled": true,
+  "conditions": {
+    "client_filters": [
+      {
+        "name": "Microsoft.Targeting",
+        "parameters": {
+          "Audience": {
+            "Users": [],
+            "Groups": [ { "Name": "Beta testers", "RolloutPercentage": 100 } ],
+            "DefaultRolloutPercentage": 20
+          }
+        }
+      }
+    ]
+  }
+}`,
+     why:`The flag is on, but the Targeting filter decides per user: members of <i>Beta testers</i> always get it, and the remaining users are bucketed so that a stable 20% see it. Raising <code>DefaultRolloutPercentage</code> later widens the rollout without a deployment.`},
+    {id:"ff3", type:"mc", title:"Will Alice see it?",
+     q:`The flag <code>NewCheckout</code> has <code>"enabled": false</code> and a Targeting filter whose <code>Users</code> list contains <code>alice@contoso.com</code>. What does Alice get?`,
+     options:[
+       "On, because she's listed as a target user",
+       "Off, because a disabled flag is off regardless of its filters",
+       "On for 50% of her requests",
+       "An error, because a disabled flag can't have filters"
+     ], answer:1,
+     hint:`Filters are only evaluated for flags that are switched on.`,
+     why:`<code>enabled</code> is the master switch. When it's <code>false</code> the flag is off for everyone, which is what makes it a reliable kill switch. Filters only narrow down who gets an enabled flag.`},
+    {id:"ff4", type:"fill", title:"Release and kill switch from a pipeline", mono:true,
+     q:`Complete the Azure CLI commands. The first runs in the stage after the production deployment is verified; the second is the runbook's kill switch.`,
+     tpl:`az appconfig feature [[0]] --name appcs-shop --feature NewCheckout --label Production --yes
+az appconfig feature [[1]] --name appcs-shop --feature NewCheckout --label Production --yes`,
+     blanks:[["enable"],["disable"]],
+     hint:`Two opposite verbs.`,
+     why:`<code>az appconfig feature enable</code> / <code>disable</code> flip the flag's <code>enabled</code> state. Running <code>enable</code> as a pipeline step separates <b>deploying</b> the code from <b>releasing</b> the feature, and <code>disable</code> rolls the feature back in seconds without a redeployment.`},
+    {id:"ff5", type:"match", title:"Flags in code",
+     q:`Match each need in an ASP.NET Core app to the Feature Management API.`,
+     choices:["AddFeatureManagement()","IFeatureManager.IsEnabledAsync","[FeatureGate] attribute","<feature> tag helper","UseFeatureFlags()"],
+     rows:[
+       ["Register feature management services at startup","AddFeatureManagement()"],
+       ["Branch in business logic depending on a flag","IFeatureManager.IsEnabledAsync"],
+       ["Return 404 for a controller action while the flag is off","[FeatureGate] attribute"],
+       ["Show a menu item in a Razor view only when the flag is on","<feature> tag helper"],
+       ["Load the flags from Azure App Configuration","UseFeatureFlags()"]
+     ],
+     hint:`One is a provider option, one is DI registration, three are ways to check a flag.`,
+     why:`<code>UseFeatureFlags()</code> on the App Configuration provider loads flags into configuration, <code>AddFeatureManagement()</code> registers the services that evaluate them, and you check flags with <code>IFeatureManager</code>, the <code>[FeatureGate]</code> attribute (MVC actions/controllers) or the <code>&lt;feature&gt;</code> tag helper (views).`},
+    {id:"ff6", type:"multi", title:"Feature flags in the release process",
+     q:`Which statements about feature flags as a deployment technique are correct? <i>Select all that apply.</i>`,
+     options:[
+       "Unfinished code can be merged and deployed while its flag is off",
+       "Turning a flag off can stop a faulty feature without redeploying",
+       "Old flags should be removed from code and from the store once the feature is fully released",
+       "A pipeline step can enable a flag after a deployment has been verified",
+       "Feature flags remove the need for backward-compatible database changes",
+       "Changing a flag always requires restarting the app"
+     ], answer:[0,1,2,3],
+     hint:`Flags control code paths; they don't change how schemas or app restarts work.`,
+     why:`Flags separate deploy from release, act as kill switches, can be flipped by a pipeline step, and must be cleaned up to avoid technical debt. The database still has to support both code paths while the flag exists, and with dynamic refresh the app picks up changes without a restart.`}
+  ]
+},
+/* ================================================================ 5 */
+{
+  group:"Containers",
+  title:"Container builds",
+  tag:"Dockerfile · multi-stage · ACR · Docker@2 · az acr build",
+  intro:`For container deployments the build output is an <b>image</b> in a registry, usually <b>Azure Container Registry (ACR)</b>. A good pipeline builds the image <b>once</b>, tags it with something unique (build ID or commit SHA), pushes it, and deploys that exact image to every environment.`,
+  sections:[
+    {h:"A multi-stage Dockerfile", lang:"docker", code:`# ---- build stage: full SDK, never shipped ----
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY *.csproj ./
+RUN dotnet restore
+COPY . .
+RUN dotnet publish -c Release -o /app/publish
+
+# ---- final stage: small runtime-only image ----
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+USER $APP_UID
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "Shop.Web.dll"]`,
+     p:`Only the <b>last stage</b> ends up in the image, so compilers, SDKs and source code stay out: the image is smaller and has less attack surface. Copying the project file and restoring <b>before</b> copying the rest of the source lets Docker cache the restore layer.`},
+    {h:"Build and push in Azure Pipelines", code:`- task: Docker@2
+  displayName: Build and push
+  inputs:
+    command: buildAndPush
+    containerRegistry: sc-acr-contoso       # Docker Registry service connection to ACR
+    repository: shop/web
+    Dockerfile: src/Shop.Web/Dockerfile
+    tags: |
+      $(Build.BuildId)
+      $(Build.SourceVersion)`,
+     after:`<p>Alternative without Docker on the agent: <b>ACR Tasks</b> build the image in Azure, e.g. <code>az acr build --registry contosoacr --image shop/web:$(Build.BuildId) .</code> inside an <code>AzureCLI@2</code> step.</p>`},
+    {h:"Build and push in GitHub Actions", code:`- uses: azure/login@v2
+  with:
+    client-id: \${{ vars.AZURE_CLIENT_ID }}
+    tenant-id: \${{ vars.AZURE_TENANT_ID }}
+    subscription-id: \${{ vars.AZURE_SUBSCRIPTION_ID }}
+- run: az acr login --name contosoacr
+- uses: docker/build-push-action@v6
+  with:
+    context: .
+    push: true
+    tags: contosoacr.azurecr.io/shop/web:\${{ github.sha }}`},
+    {h:"Letting the platform pull the image", lang:"sh", code:`# AKS: grant the cluster's kubelet identity AcrPull on the registry
+az aks update --name aks-shop --resource-group rg-shop --attach-acr contosoacr
+# App Service / Container Apps: give the app's managed identity the AcrPull role on the registry`}
+  ],
+  tip:`"Smaller, more secure image" = <b>multi-stage build</b> with a runtime-only final stage. "Build images without Docker on the agent" = <b><code>az acr build</code></b> (ACR Tasks). <code>ImagePullBackOff</code> from ACR on AKS = missing <b>AcrPull</b> → <code>az aks update --attach-acr</code>. Deploy with a <b>unique tag</b>, never <code>latest</code>.`,
+  exercises:[
+    {id:"cb1", type:"order", title:"Order the Dockerfile",
+     q:`Put the lines of this multi-stage Dockerfile in a working order.`,
+     items:[
+       "FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build",
+       "COPY *.csproj ./ then RUN dotnet restore",
+       "COPY . . then RUN dotnet publish -c Release -o /app/publish",
+       "FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final",
+       "COPY --from=build /app/publish .",
+       "ENTRYPOINT [\"dotnet\", \"Shop.Web.dll\"]"
+     ],
+     hint:`Build stage first (restore before copying all the source, for layer caching), then the runtime stage that copies the output.`,
+     why:`The SDK stage restores (cached separately) and publishes. The runtime stage starts from the much smaller ASP.NET image and copies only the published output with <code>COPY --from=build</code>. <code>ENTRYPOINT</code> comes last in the final stage.`},
+    {id:"cb2", type:"lines", title:"Spot the Dockerfile problems",
+     q:`This Dockerfile builds, but the image is huge, a step fails, and there's a security problem. Click the <b>three</b> faulty lines.`,
+     code:[
+       "FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build",
+       "WORKDIR /src",
+       "COPY . .",
+       "RUN dotnet publish -c Release -o /app/publish",
+       "",
+       "FROM mcr.microsoft.com/dotnet/sdk:8.0 AS final",
+       "WORKDIR /app",
+       "COPY --from=builder /app/publish .",
+       "ENV ConnectionStrings__Shop=\"Server=sql-shop;Password=P@ssw0rd!\"",
+       "ENTRYPOINT [\"dotnet\", \"Shop.Web.dll\"]"
+     ], answer:[5,7,8],
+     hint:`Check the final base image, the stage name used in COPY --from, and what gets baked into image layers.`,
+     why:`Line 6 uses the SDK as the final base image, so compilers end up in production; use the <code>aspnet</code> runtime image. Line 8 refers to a stage <code>builder</code> that doesn't exist (it's called <code>build</code>). Line 9 bakes a password into the image, where anyone who can pull the image can read it; inject secrets at runtime (Key Vault, App Configuration references, Kubernetes secrets).`},
+    {id:"cb3", type:"text", lang:"yaml", title:"Build and push with Docker@2",
+     q:`Write a step that builds and pushes an image:
+      <ul class="tips">
+        <li>task <code>Docker@2</code> with the command that builds and pushes in one go</li>
+        <li>registry service connection <code>sc-acr-contoso</code>, repository <code>shop/web</code></li>
+        <li>Dockerfile <code>src/Shop.Web/Dockerfile</code></li>
+        <li>tagged with the build ID</li>
+      </ul>`,
+     starter:`steps:
+`,
+     checks:[
+       {l:"task Docker@2", t:a => step(a,{task:T("Docker@2")})},
+       {l:"command: buildAndPush", t:a => step(a,{task:T("Docker@2"),"inputs.command":"buildAndPush"})},
+       {l:"containerRegistry: sc-acr-contoso", t:a => step(a,{task:T("Docker@2"),"inputs.containerRegistry":"sc-acr-contoso"})},
+       {l:"repository: shop/web", t:a => step(a,{task:T("Docker@2"),"inputs.repository":"shop/web"})},
+       {l:"Dockerfile: src/Shop.Web/Dockerfile", t:a => step(a,{task:T("Docker@2"),"inputs.Dockerfile":/^(\.\/)?src\/Shop\.Web\/Dockerfile$/i})},
+       {l:"tags include $(Build.BuildId)", t:a => step(a,{task:T("Docker@2"),"inputs.tags":/\$\(Build\.BuildId\)/i})}
+     ],
+     hint:`Inputs: <code>command</code>, <code>containerRegistry</code>, <code>repository</code>, <code>Dockerfile</code>, <code>tags</code>. Tags can be a multi-line block with <code>|</code>.`,
+     solution:`steps:
+- task: Docker@2
+  displayName: Build and push
+  inputs:
+    command: buildAndPush
+    containerRegistry: sc-acr-contoso
+    repository: shop/web
+    Dockerfile: src/Shop.Web/Dockerfile
+    tags: |
+      $(Build.BuildId)`,
+     why:`<code>buildAndPush</code> builds and pushes with the registry credentials from the service connection. A unique, immutable tag like the build ID lets every environment deploy exactly the same image and makes it obvious which build is running where.`},
+    {id:"cb4", type:"mc", title:"ImagePullBackOff",
+     q:`After the first deployment to a new AKS cluster, pods stay in <code>ImagePullBackOff</code> with "unauthorized" when pulling <code>contosoacr.azurecr.io/shop/web:4711</code>. The image exists. What's the most direct fix?`,
+     options:[
+       "Make the registry public",
+       "Run az aks update --attach-acr contosoacr so the cluster's kubelet identity gets AcrPull",
+       "Tag the image as latest",
+       "Rebuild the image with a multi-stage Dockerfile"
+     ], answer:1,
+     hint:`Who pulls the image, and which permission does it need?`,
+     why:`The kubelet on the nodes pulls images. <code>--attach-acr</code> assigns the <b>AcrPull</b> role on the registry to the cluster's kubelet identity. Making the registry public would expose your images, and tags or Dockerfile changes don't fix authorization.`},
+    {id:"cb5", type:"multi", title:"Image tagging and registry practices",
+     q:`Which practices make container deployments reliable and traceable? <i>Select all that apply.</i>`,
+     options:[
+       "Tag images with the build ID or commit SHA",
+       "Build the image once and promote the same image through all environments",
+       "Deploy by image digest when you need a guarantee that the content can't change",
+       "Use az acr build when the agent has no Docker engine",
+       "Rebuild the image separately in every environment's stage",
+       "Always deploy the latest tag so environments stay current"
+     ], answer:[0,1,2,3],
+     hint:`Reliable = the same bits everywhere. Traceable = you can tell which build is running.`,
+     why:`Unique tags (or digests) identify exactly what's running, and building once guarantees that what you tested is what you release. ACR Tasks builds in Azure without a local Docker engine. Rebuilding per environment or deploying <code>latest</code> means environments may run different, untraceable images.`}
+  ]
+},
+
+/* ================================================================ 6 */
+{
+  group:"Containers",
+  title:"Container deployments",
+  tag:"AKS manifests · KubernetesManifest · Helm · Container Apps · App Service",
+  intro:`Once the image is in ACR, you deploy it to a container host. On <b>AKS</b> you apply Kubernetes manifests or a Helm chart. <b>Azure Container Apps</b> and <b>App Service</b> run containers without you managing a cluster. Each target has its own Azure Pipelines task and GitHub action.`,
+  sections:[
+    {h:"Minimal Kubernetes manifests", code:`apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: shop-web           # must match the pod template labels
+  template:
+    metadata:
+      labels:
+        app: shop-web
+    spec:
+      containers:
+      - name: web
+        image: contosoacr.azurecr.io/shop/web   # tag is substituted at deploy time
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop-web
+spec:
+  selector:
+    app: shop-web             # routes to pods with this label
+  ports:
+  - port: 80
+    targetPort: 8080          # the container's port`},
+    {h:"KubernetesManifest@1 in a deployment job", code:`- deployment: DeployAks
+  environment: production.shop               # environment + its Kubernetes resource (namespace)
+  strategy:
+    runOnce:
+      deploy:
+        steps:
+        - task: KubernetesManifest@1
+          inputs:
+            action: deploy
+            connectionType: azureResourceManager   # or kubernetesServiceConnection
+            azureSubscriptionConnection: sc-prod
+            azureResourceGroup: rg-shop
+            kubernetesCluster: aks-shop
+            namespace: shop
+            manifests: |
+              $(Pipeline.Workspace)/manifests/deployment.yml
+              $(Pipeline.Workspace)/manifests/service.yml
+            containers: contosoacr.azurecr.io/shop/web:$(Build.BuildId)`,
+     after:`<p><code>containers</code> substitutes the tag (or digest) into matching <code>image:</code> fields, so the manifests in Git don't need a hard-coded tag. The task waits for the <b>rollout status</b> and adds <b>traceability annotations</b> (pipeline, run, job) to the objects. The <code>azureResourceManager</code> connection type gets a short-lived token at run time, which also works for private clusters and clusters with local accounts disabled. Other actions: <code>bake</code> (render Helm/Kustomize/Kompose), <code>createSecret</code>, <code>patch</code>, <code>scale</code>, <code>delete</code>, <code>promote</code>/<code>reject</code> (canary).</p>`},
+    {h:"Helm with HelmDeploy@1", code:`- task: HelmDeploy@1
+  inputs:
+    connectionType: Azure Resource Manager
+    azureSubscription: sc-prod
+    azureResourceGroup: rg-shop
+    kubernetesCluster: aks-shop
+    namespace: shop
+    command: upgrade
+    chartType: FilePath
+    chartPath: $(Pipeline.Workspace)/charts/shop
+    releaseName: shop
+    overrideValues: image.tag=$(Build.BuildId)
+    install: true                 # install the release if it doesn't exist yet`,
+     after:`<p>Helm keeps a <b>revision history per release</b>, so <code>helm rollback shop &lt;revision&gt;</code> (or the task's <code>rollback</code> command) returns to a previous version quickly.</p>`},
+    {h:"Container Apps and App Service", code:`- task: AzureContainerApps@1
+  inputs:
+    azureSubscription: sc-prod
+    imageToDeploy: contosoacr.azurecr.io/shop/api:$(Build.BuildId)
+    containerAppName: ca-shop-api
+    resourceGroup: rg-shop
+- task: AzureWebAppContainer@1
+  inputs:
+    azureSubscription: sc-prod
+    appName: app-shop-web
+    containers: contosoacr.azurecr.io/shop/web:$(Build.BuildId)`,
+     after:`<p>Container Apps creates a new <b>revision</b> when the template (e.g. the image) changes. In <b>multiple revision mode</b> you can split traffic between revisions by weight and shift it gradually. CLI equivalent: <code>az containerapp update --name ca-shop-api --resource-group rg-shop --image …</code>.</p>`},
+    {h:"GitHub Actions equivalents", code:`- uses: azure/aks-set-context@v4
+  with:
+    resource-group: rg-shop
+    cluster-name: aks-shop
+- uses: azure/k8s-deploy@v5
+  with:
+    namespace: shop
+    manifests: |
+      manifests/deployment.yml
+      manifests/service.yml
+    images: contosoacr.azurecr.io/shop/web:\${{ github.sha }}
+- uses: azure/webapps-deploy@v3          # App Service for containers
+  with:
+    app-name: app-shop-web
+    images: contosoacr.azurecr.io/shop/web:\${{ github.sha }}`}
+  ],
+  tip:`Plain YAML manifests on AKS = <b><code>KubernetesManifest@1</code></b> (<code>containers</code> input sets the image tag). Charts, releases and rollback = <b><code>HelmDeploy@1</code></b>. Serverless containers with revisions and traffic splitting = <b>Container Apps</b>. GitHub: <code>azure/k8s-deploy</code>, <code>azure/webapps-deploy</code> with <code>images</code>.`,
+  exercises:[
+    {id:"cd1", type:"match", title:"Which task or action?",
+     q:`Match each deployment to the Azure Pipelines task or GitHub action that fits it.`,
+     choices:["KubernetesManifest@1","HelmDeploy@1","AzureContainerApps@1","AzureWebAppContainer@1","azure/k8s-deploy","azure/webapps-deploy"],
+     rows:[
+       ["Azure Pipelines: apply deployment.yml and service.yml to AKS and set the image tag","KubernetesManifest@1"],
+       ["Azure Pipelines: upgrade a release from a chart folder, with values overrides","HelmDeploy@1"],
+       ["Azure Pipelines: update a container app to a new image","AzureContainerApps@1"],
+       ["Azure Pipelines: run a custom container image on App Service","AzureWebAppContainer@1"],
+       ["GitHub Actions: apply Kubernetes manifests with image substitution","azure/k8s-deploy"],
+       ["GitHub Actions: deploy an image or a package to App Service","azure/webapps-deploy"]
+     ],
+     hint:`Task names mirror the target: Kubernetes manifests, Helm, Container Apps, Web App for Containers.`,
+     why:`Each target has a dedicated task: <code>KubernetesManifest</code> for raw manifests, <code>HelmDeploy</code> for charts, <code>AzureContainerApps</code> for Container Apps and <code>AzureWebAppContainer</code> for App Service containers. In GitHub, <code>azure/k8s-deploy</code> applies manifests and <code>azure/webapps-deploy</code> handles both packages and images.`},
+    {id:"cd2", type:"text", lang:"yaml", title:"Deploy manifests to AKS",
+     q:`Write a <code>KubernetesManifest@1</code> step that:
+      <ul class="tips">
+        <li>deploys <code>manifests/deployment.yml</code> and <code>manifests/service.yml</code> from <code>$(Pipeline.Workspace)</code></li>
+        <li>connects through the Azure Resource Manager service connection <code>sc-prod</code> to cluster <code>aks-shop</code> in <code>rg-shop</code></li>
+        <li>uses the namespace <code>shop</code></li>
+        <li>sets the image <code>contosoacr.azurecr.io/shop/web</code> to the tag <code>$(Build.BuildId)</code></li>
+      </ul>`,
+     starter:`steps:
+`,
+     checks:[
+       {l:"task KubernetesManifest@1 with action deploy (or default)", t:a => step(a,{task:T("KubernetesManifest@1")}) && !step(a,{task:T("KubernetesManifest@1"),"inputs.action":/^(?!deploy$).+/i})},
+       {l:"connectionType: azureResourceManager", t:a => step(a,{task:T("KubernetesManifest@1"),"inputs.connectionType":"azureResourceManager"})},
+       {l:"Azure subscription connection sc-prod", t:a => step(a,{task:T("KubernetesManifest@1"),"inputs.azureSubscriptionConnection":"sc-prod"}) || step(a,{task:T("KubernetesManifest@1"),"inputs.azureSubscriptionEndpoint":"sc-prod"})},
+       {l:"azureResourceGroup rg-shop and kubernetesCluster aks-shop", t:a => step(a,{task:T("KubernetesManifest@1"),"inputs.azureResourceGroup":"rg-shop","inputs.kubernetesCluster":"aks-shop"})},
+       {l:"namespace: shop", t:a => step(a,{task:T("KubernetesManifest@1"),"inputs.namespace":"shop"})},
+       {l:"manifests list both files", t:a => step(a,{task:T("KubernetesManifest@1"),"inputs.manifests":/deployment\.ya?ml[\s\S]*service\.ya?ml|service\.ya?ml[\s\S]*deployment\.ya?ml/i})},
+       {l:"containers: contosoacr.azurecr.io/shop/web:$(Build.BuildId)", t:a => step(a,{task:T("KubernetesManifest@1"),"inputs.containers":/contosoacr\.azurecr\.io\/shop\/web:\$\(Build\.BuildId\)/i})}
+     ],
+     hint:`With <code>connectionType: azureResourceManager</code> you need <code>azureSubscriptionConnection</code>, <code>azureResourceGroup</code> and <code>kubernetesCluster</code>. <code>manifests</code> takes one path per line.`,
+     solution:`steps:
+- task: KubernetesManifest@1
+  inputs:
+    action: deploy
+    connectionType: azureResourceManager
+    azureSubscriptionConnection: sc-prod
+    azureResourceGroup: rg-shop
+    kubernetesCluster: aks-shop
+    namespace: shop
+    manifests: |
+      $(Pipeline.Workspace)/manifests/deployment.yml
+      $(Pipeline.Workspace)/manifests/service.yml
+    containers: contosoacr.azurecr.io/shop/web:$(Build.BuildId)`,
+     why:`The task applies both manifests, substitutes the tag into the matching <code>image:</code> field, then waits for the rollout to become stable, so a failed rollout fails the pipeline. The Azure Resource Manager connection fetches a short-lived cluster credential at run time instead of storing a long-lived token.`},
+    {id:"cd3", type:"fill", title:"Upgrade a Helm release", mono:true,
+     q:`Complete the <code>HelmDeploy@1</code> step so it upgrades the release <code>shop</code> from the chart folder, sets the image tag and creates the release on the first run.`,
+     tpl:`- task: HelmDeploy@1
+  inputs:
+    connectionType: Azure Resource Manager
+    azureSubscription: sc-prod
+    azureResourceGroup: rg-shop
+    kubernetesCluster: aks-shop
+    namespace: shop
+    command: [[0]]
+    chartType: [[1]]
+    chartPath: $(Pipeline.Workspace)/charts/shop
+    releaseName: shop
+    [[2]]: image.tag=$(Build.BuildId)
+    install: [[3]]`,
+     blanks:[["upgrade"],["FilePath"],["overrideValues"],["true"]],
+     hint:`The chart is a folder, not a repo name. The input that becomes <code>--set</code> is called "Set Values" in the UI.`,
+     why:`<code>command: upgrade</code> with <code>install: true</code> behaves like <code>helm upgrade --install</code>. <code>chartType: FilePath</code> plus <code>chartPath</code> points to the chart in the artifact, and <code>overrideValues</code> is passed as <code>--set image.tag=…</code>. Each upgrade adds a release revision you can roll back to.`},
+    {id:"cd4", type:"lines", title:"Why does the Service get no traffic?",
+     q:`The rollout succeeds, but requests to the <code>orders</code> Service time out. Click the <b>two</b> lines that cause it.`,
+     code:[
+       "apiVersion: apps/v1",
+       "kind: Deployment",
+       "metadata:",
+       "  name: orders",
+       "spec:",
+       "  replicas: 2",
+       "  selector:",
+       "    matchLabels:",
+       "      app: orders",
+       "  template:",
+       "    metadata:",
+       "      labels:",
+       "        app: orders",
+       "    spec:",
+       "      containers:",
+       "      - name: api",
+       "        image: contosoacr.azurecr.io/shop/orders",
+       "        ports:",
+       "        - containerPort: 8080",
+       "---",
+       "apiVersion: v1",
+       "kind: Service",
+       "metadata:",
+       "  name: orders",
+       "spec:",
+       "  selector:",
+       "    app: orders-api",
+       "  ports:",
+       "  - port: 80",
+       "    targetPort: 80"
+     ], answer:[26,29],
+     hint:`A Service finds pods by label and forwards to a port on the container.`,
+     why:`The Service selects <code>app: orders-api</code>, but the pods are labeled <code>app: orders</code>, so it has no endpoints. And <code>targetPort: 80</code> doesn't match the container's <code>containerPort: 8080</code>. The Deployment's own selector matches its template, which is why the rollout itself looks healthy.`},
+    {id:"cd5", type:"mc", title:"Container Apps: send 10% to the new version",
+     q:`You deploy a new image to an Azure Container App and want only 10% of traffic on it while you watch the metrics. What do you use?`,
+     options:[
+       "Single revision mode; the new revision gets 10% automatically",
+       "Multiple revision mode, then set traffic weights of 90% (old revision) and 10% (new revision)",
+       "A second Container Apps environment and Azure DNS weighted records",
+       "Scale the container app to 10 replicas"
+     ], answer:1,
+     hint:`Each image change creates a new revision. Which mode keeps old revisions active?`,
+     why:`In <b>multiple revision mode</b> several revisions stay active, and ingress splits traffic between them by weight. You raise the new revision's weight as confidence grows, or set it to 0% to roll back. In single revision mode the new revision replaces the old one.`},
+    {id:"cd6", type:"mc", title:"Private cluster, local accounts disabled",
+     q:`Your AKS cluster is private and has <b>local accounts disabled</b>. Creating a Kubernetes service connection with the "Azure Subscription" option hangs at "Loading namespaces". How should the <code>KubernetesManifest@1</code> task connect?`,
+     options:[
+       "Use connectionType: azureResourceManager with an Azure Resource Manager service connection, running on an agent with network access to the cluster",
+       "Re-enable local accounts and paste the admin kubeconfig into a secret variable",
+       "Make the cluster's API server public",
+       "Use the Docker@2 task instead"
+     ], answer:0,
+     hint:`One connection type defers cluster access to pipeline run time and uses short-lived tokens.`,
+     why:`With <code>connectionType: azureResourceManager</code> the task gets a short-lived token per task at run time, which works with local accounts disabled. Because the cluster is private, the agent (self-hosted or scale set) must have network line of sight to it. Weakening the cluster's security isn't the answer.`}
+  ]
+},
+/* ================================================================ 7 */
+{
+  group:"Binaries & scripts",
+  title:"Binary deployments",
+  tag:"App Service zip deploy · run from package · Functions · VMs",
+  intro:`For code that isn't containerized, the artifact is a <b>package</b> (usually a .zip) that you deploy to <b>App Service</b>, <b>Azure Functions</b> or <b>virtual machines</b>. How the package lands on the target affects speed, atomicity and whether the app can change its own files.`,
+  sections:[
+    {h:"How a package gets onto App Service", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Method</th><th>What happens</th><th>Notes</th></tr>
+<tr><td><b>Zip deploy</b></td><td>The zip is uploaded and extracted into <code>wwwroot</code></td><td><code>az webapp deploy --type zip</code>. Build on the server only if you ask for it (<code>SCM_DO_BUILD_DURING_DEPLOYMENT=true</code>)</td></tr>
+<tr><td><b>Run from package</b></td><td>The zip is <b>mounted</b> read-only as <code>wwwroot</code></td><td><code>WEBSITE_RUN_FROM_PACKAGE=1</code> (or a URL to the package). Atomic switch, no locked-file problems; the app can't write to <code>wwwroot</code></td></tr>
+<tr><td><b>Web Deploy</b> (MSDeploy)</td><td>Syncs files to the site (Windows apps)</td><td><code>AzureRmWebAppDeployment@4</code>: take app offline, remove extra files, XML transforms</td></tr>
+</table></div>`},
+    {h:"AzureWebApp@1 and AzureRmWebAppDeployment@4", code:`- task: AzureWebApp@1                       # simple, opinionated
+  inputs:
+    azureSubscription: sc-prod
+    appType: webApp                           # webApp | webAppLinux
+    appName: app-shop-web
+    deployToSlotOrASE: true
+    resourceGroupName: rg-shop
+    slotName: staging
+    package: $(Pipeline.Workspace)/drop/*.zip
+    deploymentMethod: runFromPackage          # auto | zipDeploy | runFromPackage
+
+- task: AzureRmWebAppDeployment@4            # more options
+  inputs:
+    ConnectionType: AzureRM
+    azureSubscription: sc-prod
+    appType: webApp
+    WebAppName: app-shop-web
+    packageForLinux: $(Pipeline.Workspace)/drop/*.zip
+    enableCustomDeployment: true
+    DeploymentType: webDeploy                 # webDeploy | zipDeploy | runFromZip
+    TakeAppOfflineFlag: true
+    JSONFiles: '**/appsettings.json'          # JSON variable substitution`,
+     after:`<p>After deploying to a slot, <code>AzureAppServiceManage@0</code> with <code>Action: 'Swap Slots'</code> swaps it into production (slot strategy details are in the deployment strategies lab). In a deployment job the artifacts are in <code>$(Pipeline.Workspace)/&lt;artifact&gt;</code>.</p>`},
+    {h:"Azure Functions", code:`- task: AzureFunctionApp@2
+  inputs:
+    azureSubscription: sc-prod
+    appType: functionAppLinux                 # functionApp | functionAppLinux
+    appName: func-shop-orders
+    package: $(Pipeline.Workspace)/drop/orders.zip
+    runtimeStack: DOTNET-ISOLATED|8.0
+    # isFlexConsumption: true                 # for apps on the Flex Consumption plan`,
+     after:`<p>GitHub Actions: <code>azure/webapps-deploy@v3</code> (<code>app-name</code>, <code>slot-name</code>, <code>package</code>) and <code>Azure/functions-action@v1</code> (<code>app-name</code>, <code>package</code>), after <code>azure/login</code>.</p>`},
+    {h:"Virtual machines", code:`- deployment: DeployVMs
+  environment:
+    name: production
+    resourceType: VirtualMachine
+    tags: web                                 # only VMs registered with this tag
+  strategy:
+    rolling:
+      maxParallel: 2                          # two VMs at a time
+      deploy:
+        steps:
+        - script: sudo ./install.sh $(Pipeline.Workspace)/drop`,
+     p:`You add VMs to an environment as <b>Virtual machine resources</b> by running the registration script on each VM, which installs an agent. The deployment job then runs <b>on each VM</b>. (Classic release pipelines use <b>deployment groups</b> for the same purpose.)`}
+  ],
+  tip:`"Atomic deployment, faster cold start, avoid locked files" = <b>run from package</b> (<code>WEBSITE_RUN_FROM_PACKAGE=1</code>). Need <b>Web Deploy</b>, take-app-offline or JSON/XML transforms = <b><code>AzureRmWebAppDeployment@4</code></b>. Deploy to VMs from YAML = <b>environment with VM resources</b> + deployment job (rolling).`,
+  exercises:[
+    {id:"bd1", type:"match", title:"Pick the deployment task",
+     q:`Match each requirement to the best task or action.`,
+     choices:["AzureWebApp@1","AzureRmWebAppDeployment@4","AzureFunctionApp@2","Azure/functions-action","AzureAppServiceManage@0"],
+     rows:[
+       ["Deploy a zip to a Linux web app with minimal configuration","AzureWebApp@1"],
+       ["Use Web Deploy and take the app offline during deployment","AzureRmWebAppDeployment@4"],
+       ["Deploy an isolated-worker .NET function app from Azure Pipelines","AzureFunctionApp@2"],
+       ["Deploy a function app package from a GitHub workflow","Azure/functions-action"],
+       ["Swap the staging slot into production after tests pass","AzureAppServiceManage@0"]
+     ],
+     hint:`One task is for managing App Service (start, stop, swap), not for deploying packages.`,
+     why:`<code>AzureWebApp@1</code> is the simple deploy task; <code>AzureRmWebAppDeployment@4</code> adds Web Deploy, take-offline and file transforms; <code>AzureFunctionApp@2</code> deploys function apps; <code>Azure/functions-action</code> is the GitHub equivalent; <code>AzureAppServiceManage@0</code> performs slot swaps and other management actions.`},
+    {id:"bd2", type:"mc", title:"Run from package",
+     q:`After switching an App Service app to <code>WEBSITE_RUN_FROM_PACKAGE=1</code>, which behaviour do you expect?`,
+     options:[
+       "wwwroot becomes read-only and the app runs directly from the mounted zip, switching atomically on deployment",
+       "The zip is extracted into wwwroot on every request",
+       "Kudu builds the source code on the server during deployment",
+       "The app can update its own files in wwwroot at runtime"
+     ], answer:0,
+     hint:`The package is mounted, not copied.`,
+     why:`With run from package the zip is mounted as a read-only <code>wwwroot</code>. Deployments are atomic (no half-copied files, no locked-file errors) and cold starts are often faster. The trade-off: the app can't write to <code>wwwroot</code>, so anything that writes files must use another location.`},
+    {id:"bd3", type:"text", lang:"yaml", title:"Deploy a zip to the staging slot",
+     q:`Write an <code>AzureWebApp@1</code> step that:
+      <ul class="tips">
+        <li>uses the service connection <code>sc-prod</code></li>
+        <li>deploys to the Windows web app <code>app-shop-web</code> in resource group <code>rg-shop</code>, slot <code>staging</code></li>
+        <li>takes the package from <code>$(Pipeline.Workspace)/drop/*.zip</code></li>
+        <li>uses run from package</li>
+      </ul>`,
+     starter:`steps:
+`,
+     checks:[
+       {l:"task AzureWebApp@1 with azureSubscription sc-prod", t:a => step(a,{task:T("AzureWebApp@1"),"inputs.azureSubscription":"sc-prod"})},
+       {l:"appType: webApp", t:a => step(a,{task:T("AzureWebApp@1"),"inputs.appType":"webApp"})},
+       {l:"appName: app-shop-web", t:a => step(a,{task:T("AzureWebApp@1"),"inputs.appName":"app-shop-web"})},
+       {l:"deployToSlotOrASE: true with resourceGroupName rg-shop and slotName staging", t:a => step(a,{task:T("AzureWebApp@1"),"inputs.deployToSlotOrASE":"true","inputs.resourceGroupName":"rg-shop","inputs.slotName":"staging"})},
+       {l:"package from $(Pipeline.Workspace)/drop", t:a => step(a,{task:T("AzureWebApp@1"),"inputs.package":/^\$\(Pipeline\.Workspace\)\/drop\/(\*\*\/)?\*\.zip$/i})},
+       {l:"deploymentMethod: runFromPackage", t:a => step(a,{task:T("AzureWebApp@1"),"inputs.deploymentMethod":"runFromPackage"})}
+     ],
+     hint:`A slot needs three inputs together: <code>deployToSlotOrASE</code>, <code>resourceGroupName</code> and <code>slotName</code>.`,
+     solution:`steps:
+- task: AzureWebApp@1
+  inputs:
+    azureSubscription: sc-prod
+    appType: webApp
+    appName: app-shop-web
+    deployToSlotOrASE: true
+    resourceGroupName: rg-shop
+    slotName: staging
+    package: $(Pipeline.Workspace)/drop/*.zip
+    deploymentMethod: runFromPackage`,
+     why:`Deploying to the <code>staging</code> slot keeps production untouched until you've tested and swapped. <code>$(Pipeline.Workspace)</code> is where a deployment job downloads the run's artifacts, and <code>runFromPackage</code> mounts the zip atomically.`},
+    {id:"bd4", type:"lines", title:"Spot the errors in the deploy step",
+     q:`This step runs in a deployment job and fails. Click the <b>two</b> faulty lines.`,
+     code:[
+       "- task: AzureWebApp@1",
+       "  inputs:",
+       "    azureSubscription: sc-prod",
+       "    appType: webAppLinux",
+       "    appName: app-shop-api",
+       "    package: $(Build.ArtifactStagingDirectory)/drop/*.zip",
+       "    deploymentMethod: webDeploy",
+       "    runtimeStack: 'DOTNETCORE|8.0'"
+     ], answer:[5,6],
+     hint:`Where does a deployment job put downloaded artifacts? Which deployment methods does this task support?`,
+     why:`A deployment job downloads artifacts to <code>$(Pipeline.Workspace)/&lt;artifact&gt;</code>; <code>$(Build.ArtifactStagingDirectory)</code> is the staging folder used when <i>publishing</i> artifacts in the build. And <code>AzureWebApp@1</code> only supports <code>auto</code>, <code>zipDeploy</code> and <code>runFromPackage</code>; Web Deploy needs <code>AzureRmWebAppDeployment@4</code> (and a Windows app).`},
+    {id:"bd5", type:"mc", title:"Deploy to a fleet of VMs",
+     q:`A legacy app runs on 12 on-premises Linux VMs. You want a YAML pipeline to deploy to them <b>two at a time</b>, only to VMs tagged <code>web</code>. What do you set up?`,
+     options:[
+       "Register the VMs as Virtual machine resources in an environment (with tags), and use a deployment job with resourceType: VirtualMachine, tags: web and a rolling strategy with maxParallel: 2",
+       "A Kubernetes service connection to each VM",
+       "Twelve stages, one per VM, each with an SSH task",
+       "A deployment group referenced from a YAML stage with deploymentGroup: web"
+     ], answer:0,
+     hint:`Environments can contain VM resources; deployment jobs can target them by tag.`,
+     why:`Running the environment's registration script on each VM installs an agent and adds it as a resource. A deployment job targeting <code>resourceType: VirtualMachine</code> with <code>tags: web</code> runs on each matching VM, and the <code>rolling</code> strategy with <code>maxParallel: 2</code> limits how many are updated at once. Deployment groups are the classic-release equivalent.`},
+    {id:"bd6", type:"fill", title:"Zip deploy with the Azure CLI", mono:true,
+     q:`Complete the commands that switch the app to run from package and deploy a zip.`,
+     tpl:`az webapp config appsettings set --resource-group rg-shop --name app-shop-web --settings [[0]]=1
+az webapp [[1]] --resource-group rg-shop --name app-shop-web --src-path app.zip --type [[2]]`,
+     blanks:[["WEBSITE_RUN_FROM_PACKAGE"],["deploy"],["zip"]],
+     hint:`The app setting name is all caps and says what it does. The deployment command is <code>az webapp</code> plus a verb.`,
+     why:`<code>WEBSITE_RUN_FROM_PACKAGE=1</code> tells App Service to mount deployed zips instead of extracting them. <code>az webapp deploy --type zip --src-path …</code> uploads the package (other types include <code>war</code>, <code>jar</code> and <code>static</code>).`}
+  ]
+},
+/* ================================================================ 8 */
+{
+  group:"Binaries & scripts",
+  title:"Script deployments",
+  tag:"AzureCLI@2 · AzurePowerShell@5 · azure/login · OIDC",
+  intro:`Sometimes a deployment is best expressed as a <b>script</b>: configuring settings, restarting an app, calling <code>az deployment</code>, or anything a task doesn't cover. Run scripts through tasks and actions that <b>sign in with a service connection or OIDC</b>, never with credentials pasted into the script.`,
+  sections:[
+    {h:"Azure CLI task", code:`- task: AzureCLI@2
+  inputs:
+    azureSubscription: sc-prod          # ARM service connection (workload identity federation)
+    scriptType: bash                    # bash | pscore | ps | batch
+    scriptLocation: inlineScript        # inlineScript | scriptPath
+    inlineScript: |
+      set -euo pipefail
+      az webapp config appsettings set -g rg-shop -n app-shop-web --settings Shop__Theme=dark
+      az webapp restart -g rg-shop -n app-shop-web`,
+     after:`<p><code>scriptLocation: scriptPath</code> with <code>scriptPath: scripts/deploy.sh</code> runs a versioned script from the repo or artifact. <code>addSpnToEnvironment: true</code> exposes the service principal details to the script for tools that need them.</p>`},
+    {h:"Azure PowerShell task", code:`- task: AzurePowerShell@5
+  inputs:
+    azureSubscription: sc-prod
+    ScriptType: InlineScript            # FilePath | InlineScript
+    Inline: |
+      $ErrorActionPreference = 'Stop'
+      Restart-AzWebApp -ResourceGroupName rg-shop -Name app-shop-web
+    azurePowerShellVersion: LatestVersion
+    pwsh: true                          # PowerShell 7`},
+    {h:"GitHub Actions: azure/login with OIDC", code:`permissions:
+  id-token: write                       # lets the job request an OIDC token
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production             # federated credential can be scoped to this environment
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: \${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: \${{ vars.AZURE_TENANT_ID }}
+          subscription-id: \${{ vars.AZURE_SUBSCRIPTION_ID }}
+          enable-AzPSSession: true      # only needed for Azure PowerShell steps
+      - run: az webapp restart -g rg-shop -n app-shop-web
+      - uses: azure/powershell@v2
+        with:
+          inlineScript: Get-AzWebApp -ResourceGroupName rg-shop
+          azPSVersion: latest`,
+     after:`<p>OIDC means no client secret is stored: the workflow exchanges a short-lived GitHub token for an Entra ID token through a <b>federated credential</b> on the app registration or user-assigned managed identity. The Azure Pipelines equivalent is a service connection using <b>workload identity federation</b>.</p>`}
+  ],
+  tip:`Azure CLI in Azure Pipelines = <b><code>AzureCLI@2</code></b> (<code>scriptType</code>, <code>scriptLocation</code>, <code>inlineScript</code>). PowerShell Az = <b><code>AzurePowerShell@5</code></b>. GitHub = <b><code>azure/login</code></b> with <code>client-id</code>, <code>tenant-id</code>, <code>subscription-id</code> and <b><code>permissions: id-token: write</code></b>. Scripts must be <b>idempotent</b> and <b>fail fast</b>.`,
+  exercises:[
+    {id:"sd1", type:"text", lang:"yaml", title:"Run an Azure CLI deployment script",
+     q:`Write an <code>AzureCLI@2</code> step that:
+      <ul class="tips">
+        <li>uses the service connection <code>sc-prod</code></li>
+        <li>runs an <b>inline bash</b> script</li>
+        <li>the script stops on errors and runs <code>az webapp restart</code> for app <code>app-shop-web</code> in <code>rg-shop</code></li>
+      </ul>`,
+     starter:`steps:
+`,
+     checks:[
+       {l:"task AzureCLI@2 with azureSubscription sc-prod", t:a => step(a,{task:T("AzureCLI@2"),"inputs.azureSubscription":"sc-prod"}) || step(a,{task:T("AzureCLI@2"),"inputs.connectedServiceNameARM":"sc-prod"})},
+       {l:"scriptType: bash", t:a => step(a,{task:T("AzureCLI@2"),"inputs.scriptType":"bash"})},
+       {l:"scriptLocation: inlineScript", t:a => step(a,{task:T("AzureCLI@2"),"inputs.scriptLocation":"inlineScript"})},
+       {l:"inlineScript stops on errors (set -e)", t:a => step(a,{task:T("AzureCLI@2"),"inputs.inlineScript":/(^|\n|;)\s*set\s+-[a-z]*e/i})},
+       {l:"inlineScript restarts app-shop-web in rg-shop", t:a => step(a,{task:T("AzureCLI@2"),"inputs.inlineScript":/az\s+webapp\s+restart(?=[^\n]*(-g|--resource-group)\s+rg-shop)(?=[^\n]*(-n|--name)\s+app-shop-web)/i})}
+     ],
+     hint:`Inputs: <code>azureSubscription</code>, <code>scriptType</code>, <code>scriptLocation</code>, <code>inlineScript: |</code>. Start the script with <code>set -e</code> (or <code>set -euo pipefail</code>).`,
+     solution:`steps:
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: sc-prod
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      set -euo pipefail
+      az webapp restart --resource-group rg-shop --name app-shop-web`,
+     why:`The task signs in to Azure with the service connection, so the script contains no credentials. Without <code>set -e</code> a bash script carries on after a failed command, and the step can still report success.`},
+    {id:"sd2", type:"text", lang:"yaml", title:"GitHub: sign in with OIDC and run the CLI",
+     q:`Write a workflow job <code>deploy</code> that:
+      <ul class="tips">
+        <li>has the permissions needed to request an OIDC token (plus read access to contents)</li>
+        <li>signs in with <code>azure/login</code> using <code>client-id</code>, <code>tenant-id</code> and <code>subscription-id</code> from repository <b>variables</b> <code>AZURE_CLIENT_ID</code>, <code>AZURE_TENANT_ID</code>, <code>AZURE_SUBSCRIPTION_ID</code></li>
+        <li>then runs <code>az webapp restart -g rg-shop -n app-shop-web</code></li>
+      </ul>`,
+     starter:`on: workflow_dispatch
+`,
+     checks:[
+       {l:"permissions id-token: write (workflow or job level)", t:a => a.h("permissions.id-token","write") || a.h("jobs.deploy.permissions.id-token","write")},
+       {l:"permissions contents: read", t:a => a.h("permissions.contents","read") || a.h("jobs.deploy.permissions.contents","read")},
+       {l:"job deploy with runs-on", t:a => a.h("jobs.deploy.runs-on",/\S/)},
+       {l:"azure/login step", t:a => a.item("jobs.deploy.steps",{uses:/^azure\/login@v\d+/i})},
+       {l:"client-id, tenant-id, subscription-id from vars", t:a => a.item("jobs.deploy.steps",{uses:/^azure\/login@/i,"with.client-id":/\$\{\{\s*vars\.AZURE_CLIENT_ID\s*\}\}/i,"with.tenant-id":/\$\{\{\s*vars\.AZURE_TENANT_ID\s*\}\}/i,"with.subscription-id":/\$\{\{\s*vars\.AZURE_SUBSCRIPTION_ID\s*\}\}/i})},
+       {l:"no client secret or creds JSON", t:a => !a.item("jobs.deploy.steps",{uses:/^azure\/login@/i,"with.creds":/\S/}) && !/client-secret/i.test(a.src)},
+       {l:"az webapp restart runs after the login", t:a => a.first("jobs.deploy.steps[].run",/az\s+webapp\s+restart/i) < Infinity && a.first("jobs.deploy.steps[].run",/az\s+webapp\s+restart/i) > a.first("jobs.deploy.steps[].uses",/^azure\/login@/i)}
+     ],
+     hint:`<code>permissions</code> can sit at the top level. <code>azure/login@v2</code> takes <code>client-id</code>, <code>tenant-id</code>, <code>subscription-id</code> under <code>with:</code>; reference variables as <code>\${{ vars.NAME }}</code>.`,
+     solution:`on: workflow_dispatch
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: \${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: \${{ vars.AZURE_TENANT_ID }}
+          subscription-id: \${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: az webapp restart -g rg-shop -n app-shop-web`,
+     why:`<code>id-token: write</code> lets the job request a GitHub OIDC token, which <code>azure/login</code> exchanges for an Azure token via the federated credential. Client, tenant and subscription IDs aren't secrets, so variables are fine, and there's no stored client secret to leak or rotate.`},
+    {id:"sd3", type:"lines", title:"Spot the sign-in mistakes",
+     q:`This workflow fails at the login step, and after fixing that, the PowerShell step fails with "no Azure context". Click the <b>two</b> faulty lines.`,
+     code:[
+       "permissions:",
+       "  id-token: read",
+       "  contents: read",
+       "jobs:",
+       "  deploy:",
+       "    runs-on: ubuntu-latest",
+       "    steps:",
+       "      - uses: azure/login@v2",
+       "        with:",
+       "          client-id: ${{ vars.AZURE_CLIENT_ID }}",
+       "          tenant-id: ${{ vars.AZURE_TENANT_ID }}",
+       "          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}",
+       "          enable-AzPSSession: false",
+       "      - uses: azure/powershell@v2",
+       "        with:",
+       "          inlineScript: Get-AzWebApp -ResourceGroupName rg-shop",
+       "          azPSVersion: latest"
+     ], answer:[1,12],
+     hint:`One permission level is wrong, and one login option controls whether Azure PowerShell gets signed in too.`,
+     why:`Requesting an OIDC token needs <code>id-token: write</code>; <code>read</code> isn't enough. And <code>azure/login</code> only signs in Azure PowerShell when <code>enable-AzPSSession: true</code>; otherwise the Az PowerShell steps have no context.`},
+    {id:"sd4", type:"match", title:"Script task options",
+     q:`Match each need to the task or input that provides it.`,
+     choices:["AzureCLI@2","AzurePowerShell@5","scriptLocation: scriptPath","addSpnToEnvironment: true","pwsh: true"],
+     rows:[
+       ["Run az commands signed in with a service connection","AzureCLI@2"],
+       ["Run Az PowerShell cmdlets such as Restart-AzWebApp","AzurePowerShell@5"],
+       ["Run a versioned script file from the repository instead of inline code","scriptLocation: scriptPath"],
+       ["Give the script the service principal details for a tool that signs in by itself","addSpnToEnvironment: true"],
+       ["Run Azure PowerShell on PowerShell 7 instead of Windows PowerShell","pwsh: true"]
+     ],
+     hint:`Two are tasks, three are inputs.`,
+     why:`<code>AzureCLI@2</code> and <code>AzurePowerShell@5</code> sign in for you. <code>scriptLocation: scriptPath</code> runs a script file, which keeps it reviewable and testable. <code>addSpnToEnvironment</code> exposes the identity details to the script, and <code>pwsh: true</code> selects PowerShell Core.`},
+    {id:"sd5", type:"multi", title:"Reliable deployment scripts",
+     q:`Which practices make script-based deployments reliable and safe? <i>Select all that apply.</i>`,
+     options:[
+       "Make scripts idempotent, so a rerun after a partial failure is safe",
+       "Fail fast: set -e in bash, $ErrorActionPreference = 'Stop' in PowerShell",
+       "Keep scripts in the repository and version them with the app",
+       "Sign in with workload identity federation / OIDC instead of stored secrets",
+       "Hard-code a service principal secret in the script for simplicity",
+       "Ignore non-zero exit codes so the pipeline always completes"
+     ], answer:[0,1,2,3],
+     hint:`Two options make failures invisible or leak credentials.`,
+     why:`Idempotent scripts (e.g. "create if missing") can be rerun safely; failing fast stops a broken deployment early; versioned scripts are reviewed like code; federated sign-in avoids long-lived secrets. Hard-coded secrets leak through logs and Git history, and ignored exit codes hide failures.`}
+  ]
+},
+
+/* ================================================================ 9 */
+{
+  group:"Data",
+  title:"Database deployments",
+  tag:"DACPAC · state vs. migrations · EF Core · backward-compatible changes",
+  intro:`Databases are the hardest part of a deployment because they hold <b>state</b>: you can redeploy code, but you can't simply redeploy data. Schema changes run <b>before</b> the app, must be <b>automated and repeatable</b>, and should be <b>backward compatible</b> so the old app version still works while (and after) they're applied.`,
+  sections:[
+    {h:"State-based vs. migration-based", after:`<div class="tablewrap"><table class="ref">
+<tr><th></th><th>State-based (declarative)</th><th>Migration-based (imperative)</th></tr>
+<tr><td>Source of truth</td><td>The desired schema (e.g. a SQL database project → <b>DACPAC</b>)</td><td>An ordered list of change scripts (EF Core migrations, DbUp, Flyway…)</td></tr>
+<tr><td>At deploy time</td><td>A tool (SqlPackage) <b>compares</b> the model with the target and generates the change script</td><td>Scripts not yet applied run <b>in order</b>; a history table records which ones ran</td></tr>
+<tr><td>Strengths</td><td>Drift detection, always converges to the model, easy reviews of the schema</td><td>Full control over each step, including data migrations</td></tr>
+<tr><td>Watch out for</td><td>Renames and data moves may be generated as drop + create: guard with <code>BlockOnPossibleDataLoss</code>, refactor logs, pre/post-deployment scripts</td><td>Every environment must get every script exactly once; manual hotfixes cause drift</td></tr>
+</table></div>`},
+    {h:"DACPAC deployment in Azure Pipelines", code:`- task: SqlAzureDacpacDeployment@1        # runs on Windows agents only
+  inputs:
+    azureSubscription: sc-prod
+    AuthenticationType: servicePrincipal
+    ServerName: sql-shop-prod.database.windows.net
+    DatabaseName: sqldb-shop
+    deployType: DacpacTask                 # DacpacTask | SqlTask | InlineSqlTask
+    DeploymentAction: Publish              # Script / DeployReport produce a review file instead
+    DacpacFile: $(Pipeline.Workspace)/db/Shop.Database.dacpac
+    AdditionalArguments: /p:BlockOnPossibleDataLoss=true
+    IpDetectionMethod: AutoDetect          # temporary firewall rule for the agent`,
+     after:`<p>The DACPAC is built from a <b>SQL database project</b> (<code>.sqlproj</code>) in the build stage. A <code>DeployReport</code> or <code>Script</code> run before the approval shows reviewers exactly what will change. GitHub Actions: <code>azure/sql-action@v2</code> with <code>connection-string</code>, <code>path</code> (a .sqlproj, .dacpac or .sql file), <code>action: publish</code> and optional <code>arguments</code>.</p>`},
+    {h:"EF Core migrations in a pipeline", lang:"sh", code:`dotnet ef migrations add AddLoyaltyPoints        # developer, committed to Git with the code
+# build stage: produce deployable artifacts
+dotnet ef migrations script --idempotent --output $(Build.ArtifactStagingDirectory)/migrate.sql
+dotnet ef migrations bundle --self-contained -r linux-x64 --output $(Build.ArtifactStagingDirectory)/efbundle
+# deploy stage: apply before the app
+./efbundle --connection "$SQL_CONNECTION"`,
+     after:`<p>For production, Microsoft recommends generating <b>SQL scripts</b> (reviewable; <code>--idempotent</code> makes them safe for any starting version) or <b>migration bundles</b>, and applying them as a pipeline step. Calling <code>Database.Migrate()</code> at app startup is risky: several instances can race, the app needs schema-change permissions, and failures happen while the app is starting.</p>`},
+    {h:"Backward-compatible changes: expand and contract", lang:"text", code:`Goal: rename column Customers.Phone → Customers.PhoneNumber with no downtime
+
+1 Expand    add nullable column PhoneNumber                 (old app ignores it)
+2 Deploy    app vN+1 writes both columns, reads PhoneNumber with fallback to Phone
+3 Migrate   backfill PhoneNumber from Phone
+4 Deploy    app vN+2 uses only PhoneNumber
+5 Contract  drop column Phone in a later release            (nothing reads it any more)`,
+     p:`Every intermediate schema works with <b>both</b> the app version before and after it. That's what makes slot swaps, rolling updates and app rollbacks safe while the database only ever moves forward.`}
+  ],
+  tip:`Database before app, and <b>backward compatible</b> (expand/contract). DACPAC = <b>state-based</b> (<code>SqlAzureDacpacDeployment@1</code>, SqlPackage, <code>azure/sql-action</code>). EF Core = <b>migration-based</b>; in pipelines use <b>idempotent scripts</b> or <b>bundles</b>, not <code>Migrate()</code> at startup. Review changes with a <b>DeployReport/Script</b> before approval.`,
+  exercises:[
+    {id:"db1", type:"match", title:"State-based or migration-based?",
+     q:`Classify each statement.`,
+     choices:["State-based","Migration-based"],
+     rows:[
+       ["A SQL database project describes the desired schema and builds a DACPAC","State-based"],
+       ["The deployment tool compares the model with the target database and generates the changes","State-based"],
+       ["A history table records which change scripts have already run","Migration-based"],
+       ["dotnet ef migrations add creates a new step that runs after the previous ones","Migration-based"],
+       ["A drift report shows objects changed outside the model","State-based"]
+     ],
+     hint:`Is the source of truth the end state, or the list of steps to get there?`,
+     why:`State-based tools (DACPAC/SqlPackage) diff a desired model against the target and can report drift. Migration-based tools (EF Core migrations, DbUp, Flyway) apply ordered scripts once each and track them in a history table.`},
+    {id:"db2", type:"text", lang:"yaml", title:"Publish a DACPAC",
+     q:`Write a <code>SqlAzureDacpacDeployment@1</code> step that:
+      <ul class="tips">
+        <li>uses the service connection <code>sc-prod</code> and service principal authentication</li>
+        <li>targets server <code>sql-shop-prod.database.windows.net</code>, database <code>sqldb-shop</code></li>
+        <li><b>publishes</b> <code>$(Pipeline.Workspace)/db/Shop.Database.dacpac</code></li>
+        <li>explicitly blocks the deployment if data could be lost</li>
+        <li>lets the task detect the agent's IP for the firewall</li>
+      </ul>`,
+     starter:`steps:
+`,
+     checks:[
+       {l:"task SqlAzureDacpacDeployment@1 with azureSubscription sc-prod", t:a => step(a,{task:T("SqlAzureDacpacDeployment@1"),"inputs.azureSubscription":"sc-prod"}) || step(a,{task:T("SqlAzureDacpacDeployment@1"),"inputs.ConnectedServiceNameARM":"sc-prod"})},
+       {l:"AuthenticationType: servicePrincipal", t:a => step(a,{task:T("SqlAzureDacpacDeployment@1"),"inputs.AuthenticationType":"servicePrincipal"})},
+       {l:"ServerName and DatabaseName", t:a => step(a,{task:T("SqlAzureDacpacDeployment@1"),"inputs.ServerName":/^sql-shop-prod\.database\.windows\.net(,1433)?$/i,"inputs.DatabaseName":"sqldb-shop"})},
+       {l:"deployType DacpacTask (or default) and DeploymentAction Publish (or default)", t:a => step(a,{task:T("SqlAzureDacpacDeployment@1")}) && !step(a,{task:T("SqlAzureDacpacDeployment@1"),"inputs.deployType":/^(?!DacpacTask$).+/i}) && !step(a,{task:T("SqlAzureDacpacDeployment@1"),"inputs.TaskNameSelector":/^(?!DacpacTask$).+/i}) && !step(a,{task:T("SqlAzureDacpacDeployment@1"),"inputs.DeploymentAction":/^(?!Publish$).+/i})},
+       {l:"DacpacFile points to the DACPAC", t:a => step(a,{task:T("SqlAzureDacpacDeployment@1"),"inputs.DacpacFile":/^\$\(Pipeline\.Workspace\)\/db\/Shop\.Database\.dacpac$/i})},
+       {l:"AdditionalArguments /p:BlockOnPossibleDataLoss=true", t:a => step(a,{task:T("SqlAzureDacpacDeployment@1"),"inputs.AdditionalArguments":/\/p:BlockOnPossibleDataLoss=true/i})},
+       {l:"IpDetectionMethod: AutoDetect", t:a => step(a,{task:T("SqlAzureDacpacDeployment@1"),"inputs.IpDetectionMethod":"AutoDetect"})}
+     ],
+     hint:`Publish properties go into <code>AdditionalArguments</code> as SqlPackage arguments: <code>/p:Name=Value</code>.`,
+     solution:`steps:
+- task: SqlAzureDacpacDeployment@1
+  inputs:
+    azureSubscription: sc-prod
+    AuthenticationType: servicePrincipal
+    ServerName: sql-shop-prod.database.windows.net
+    DatabaseName: sqldb-shop
+    deployType: DacpacTask
+    DeploymentAction: Publish
+    DacpacFile: $(Pipeline.Workspace)/db/Shop.Database.dacpac
+    AdditionalArguments: /p:BlockOnPossibleDataLoss=true
+    IpDetectionMethod: AutoDetect`,
+     why:`SqlPackage compares the DACPAC with the live database and applies only the differences. <code>BlockOnPossibleDataLoss=true</code> (also the SqlPackage default) stops the publish instead of silently dropping data, for example when a rename is detected as drop + create. Service principal authentication avoids storing a SQL password.`},
+    {id:"db3", type:"order", title:"Rename a column without downtime",
+     q:`Order the steps of an expand-and-contract change that replaces <code>Phone</code> with <code>PhoneNumber</code>.`,
+     items:[
+       "Add the nullable column PhoneNumber (expand)",
+       "Deploy an app version that writes both columns and reads PhoneNumber with a fallback",
+       "Backfill PhoneNumber from Phone for existing rows",
+       "Deploy an app version that uses only PhoneNumber",
+       "Drop the Phone column in a later release (contract)"
+     ],
+     hint:`Never remove something a running app version still reads.`,
+     why:`Each schema version is compatible with the app version before and after it, so you can swap slots, roll pods and roll the app back at every step. The destructive change (dropping <code>Phone</code>) only happens once no deployed version uses it.`},
+    {id:"db4", type:"mc", title:"EF Core in production",
+     q:`A team uses EF Core and deploys an API with 6 instances. How should migrations be applied to production?`,
+     options:[
+       "Call Database.Migrate() at startup so every instance updates the schema",
+       "Generate an idempotent SQL script (or a migration bundle) in the build, review it, and apply it in a deployment step before the app is deployed",
+       "Run dotnet ef database update from a developer's machine against production",
+       "Let the DBA apply changes by hand from the migration C# files"
+     ], answer:1,
+     hint:`Avoid races between instances and keep a reviewable, repeatable artifact.`,
+     why:`An idempotent script or a bundle is an artifact the pipeline builds once, reviewers can inspect, and a single deployment step applies before the app. Migrating at startup lets several instances race and gives the app schema-change permissions; manual runs aren't repeatable or traceable.`},
+    {id:"db5", type:"fill", title:"EF Core commands for the pipeline", mono:true,
+     q:`Complete the commands that the build stage runs to produce migration artifacts.`,
+     tpl:`dotnet ef migrations [[0]] --[[1]] --output $(Build.ArtifactStagingDirectory)/migrate.sql
+dotnet ef migrations [[2]] --self-contained -r linux-x64 --output $(Build.ArtifactStagingDirectory)/efbundle`,
+     blanks:[["script"],["idempotent"],["bundle"]],
+     hint:`One command writes SQL, one builds an executable. The flag makes the SQL safe to run against a database at any migration level.`,
+     why:`<code>dotnet ef migrations script --idempotent</code> wraps each migration in a check against <code>__EFMigrationsHistory</code>, so it can run against any version of the database. <code>dotnet ef migrations bundle</code> creates a self-contained executable that applies pending migrations when run with a connection string.`},
+    {id:"db6", type:"mc", title:"The DACPAC step fails on Linux",
+     q:`The deploy stage runs on <code>ubuntu-latest</code>. The <code>SqlAzureDacpacDeployment@1</code> step fails immediately. What's the cause and a valid fix?`,
+     options:[
+       "The task only supports Windows agents: run that job on a Windows agent, or use SqlPackage via a script or azure/sql-action on Linux",
+       "DACPACs can't be deployed to Azure SQL Database",
+       "The task needs AuthenticationType: server on Linux",
+       "Ubuntu agents can't open SQL firewall rules, so set IpDetectionMethod: IPAddressRange"
+     ], answer:0,
+     hint:`Check the task's documented requirements.`,
+     why:`<code>SqlAzureDacpacDeployment@1</code> is supported in Windows environments only. Run the database job on <code>windows-latest</code> (jobs in one pipeline can use different pools), or call the cross-platform SqlPackage CLI yourself. In GitHub Actions, <code>azure/sql-action</code> deploys DACPACs and SQL projects.`}
+  ]
+},
+/* ================================================================ 10 */
+{
+  group:"Exam practice",
+  title:"Exam scenarios",
+  tag:"mixed questions across the whole theme",
+  intro:`These scenarios mix everything from this lab, in the style of AZ-400 case questions. Read for the <b>constraint</b> in each one (no downtime, no redeploy, least privilege, ordering) and pick the option that satisfies all of it.`,
+  sections:[
+    {h:"Quick reference", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Scenario keyword</th><th>Think of</th></tr>
+<tr><td>"needs the output of the infrastructure stage"</td><td><code>isOutput=true</code> + <code>stageDependencies</code> / job <code>outputs</code> + <code>needs</code></td></tr>
+<tr><td>"one deployment at a time"</td><td>Exclusive lock (+ <code>lockBehavior</code>) / GitHub <code>concurrency</code></td></tr>
+<tr><td>"without redeploying"</td><td>App Configuration (dynamic refresh) / Feature Manager flag</td></tr>
+<tr><td>"secret in configuration"</td><td>Key Vault reference + the app's managed identity</td></tr>
+<tr><td>"locked files, atomic deployment"</td><td>Run from package</td></tr>
+<tr><td>"roll back a chart release"</td><td>Helm revisions (<code>helm rollback</code>)</td></tr>
+<tr><td>"schema change, zero downtime"</td><td>Expand and contract, database before app</td></tr>
+</table></div>`}
+  ],
+  tip:`When two answers both "work", the exam usually wants the one that is <b>automated, repeatable and least-privilege</b>, and that doesn't require a redeployment or downtime.`,
+  exercises:[
+    {id:"sc1", type:"mc", title:"Gradual release without redeploying",
+     q:`A new recommendation engine is deployed to production but must be shown to <b>5% of users</b> first, then 25%, then everyone, while staying <b>consistent per user</b>. Increasing the share must not require a deployment. What do you implement?`,
+     options:[
+       "A Microsoft.Targeting feature filter in Azure App Configuration with DefaultRolloutPercentage raised over time, evaluated with Microsoft.FeatureManagement",
+       "Three deployment slots with 5%, 25% and 100% traffic routing",
+       "An environment variable RECO_PERCENT changed by redeploying the app",
+       "A Microsoft.Percentage filter, because it remembers each user's result"
+     ], answer:0,
+     hint:`"Consistent per user" rules out one filter.`,
+     why:`Targeting buckets users by their ID, so each user gets a stable result, and raising <code>DefaultRolloutPercentage</code> in Feature Manager takes effect at the next refresh with no deployment. The Percentage filter is random per evaluation, and slots or redeployments contradict the requirement.`},
+    {id:"sc2", type:"mc", title:"Per-environment secrets",
+     q:`An app in three environments needs a database password that differs per environment. Security requires that the password is stored only in Key Vault and that no credentials are kept in app settings. The app already reads settings from App Configuration. What's the best design?`,
+     options:[
+       "Store the password as a plain key-value in App Configuration with a label per environment",
+       "Add a Key Vault reference per environment (label = environment) in App Configuration, and grant each app's managed identity read access to App Configuration and to secrets in its Key Vault",
+       "Put the password in a pipeline secret variable and write it into appsettings.json at deploy time",
+       "Give the App Configuration store's identity access to Key Vault so it can return the secret"
+     ], answer:1,
+     hint:`Who resolves Key Vault references, and how do you vary a key per environment?`,
+     why:`Labels give one key per environment, each Key Vault reference points to that environment's secret, and the app's managed identity reads both App Configuration and Key Vault: no stored credentials anywhere. Plain values or files would put the password outside Key Vault.`},
+    {id:"sc3", type:"multi", title:"Locked files during deployment",
+     q:`Deployments to a Windows App Service app intermittently fail with "file in use" errors, and users sometimes hit a half-deployed site. Which changes address this? <i>Select all that apply.</i>`,
+     options:[
+       "Deploy with run from package (WEBSITE_RUN_FROM_PACKAGE=1)",
+       "Deploy to a staging slot and swap after warm-up",
+       "Use AzureRmWebAppDeployment@4 with TakeAppOfflineFlag: true when you must keep Web Deploy",
+       "Increase the number of instances",
+       "Deploy the source code and build it on the server"
+     ], answer:[0,1,2],
+     hint:`Look for options that make the switch atomic or stop the app from holding files open.`,
+     why:`Run from package mounts the zip atomically, so there are no partially copied or locked files. Deploying to a slot and swapping means users never see the half-deployed state. Taking the app offline (app_offline.htm) releases file locks during Web Deploy. More instances or server-side builds don't fix either problem.`},
+    {id:"sc4", type:"mc", title:"Fast rollback on AKS",
+     q:`An AKS application is deployed with <code>HelmDeploy@1</code> (<code>command: upgrade</code>). The latest release causes errors. What's the quickest reliable way back to the previous version?`,
+     options:[
+       "Roll the release back to the previous revision (helm rollback, or HelmDeploy with command: rollback)",
+       "Delete the namespace and redeploy from scratch",
+       "Edit the pods with kubectl and change the image by hand",
+       "Rebuild the previous commit's image and wait for the full pipeline"
+     ], answer:0,
+     hint:`Helm keeps something for every upgrade.`,
+     why:`Each Helm upgrade creates a release revision. Rolling back reapplies the previous revision's manifests and values in one operation, and it's recorded in the release history. Manual pod edits get overwritten, and rebuilding takes much longer than necessary.`},
+    {id:"sc5", type:"mc", title:"API before web",
+     q:`One stage deploys an API (to Container Apps) and a web front end (to App Service). The web app calls new API endpoints, so the API must be deployed and healthy first; both use the <code>production</code> environment. What's the simplest correct design?`,
+     options:[
+       "Two deployment jobs in the stage, with the web job dependsOn the API job (and a health check step at the end of the API job)",
+       "Two jobs without dependsOn, so they finish faster in parallel",
+       "Put both deployments in one script step and hope the order holds",
+       "Two separate pipelines triggered at the same time"
+     ], answer:0,
+     hint:`Jobs in a stage run in parallel unless you say otherwise.`,
+     why:`Jobs in the same stage have no implicit order, so you need <code>dependsOn</code>. A verification step at the end of the API job makes "healthy" part of its success, so the web job only starts once the API really works. Separate pipelines can't express the dependency.`},
+    {id:"sc6", type:"match", title:"Azure Pipelines → GitHub Actions",
+     q:`Your company is moving pipelines to GitHub Actions. Match each Azure Pipelines task to its GitHub Actions counterpart.`,
+     choices:["azure/webapps-deploy","Azure/functions-action","azure/k8s-deploy","azure/sql-action","azure/login + run: az …","docker/build-push-action"],
+     rows:[
+       ["AzureWebApp@1","azure/webapps-deploy"],
+       ["AzureFunctionApp@2","Azure/functions-action"],
+       ["KubernetesManifest@1","azure/k8s-deploy"],
+       ["SqlAzureDacpacDeployment@1","azure/sql-action"],
+       ["AzureCLI@2","azure/login + run: az …"],
+       ["Docker@2 (buildAndPush)","docker/build-push-action"]
+     ],
+     hint:`The action names mirror the targets.`,
+     why:`Each Azure Pipelines deploy task has a GitHub counterpart. Instead of a service connection, GitHub workflows sign in once with <code>azure/login</code> (ideally OIDC), and later steps and actions use that session.`}
+  ]
+}
+];
+
+
+/* ===================================================================
+   MINI YAML PARSER (same as the Pipelines lab)
+   Turns YAML into a flat list of { path, value } entries, e.g.
+     body[0].type = textarea
+   =================================================================== */
+const toStr = t => t.reduce((s, x) => x[0] === "[" ? s + x : (s ? s + "." + x : x), "");
+
+function cleanVal(v){
+  v = (v || "").trim();
+  if (v[0] === "'"){ const m = v.match(/^'((?:[^']|'')*)'/); if (m) return m[1].replace(/''/g, "'"); }
+  if (v[0] === '"'){ const m = v.match(/^"((?:[^"\\]|\\.)*)"/); if (m) return m[1]; }
+  const ci = v.search(/(^|\s)#/);
+  return (ci >= 0 ? v.slice(0, ci) : v).trim();
+}
+
+function splitFlow(inner){
+  const out = []; let cur = "", depth = 0, q = null;
+  for (const ch of inner){
+    if (q){ cur += ch; if (ch === q) q = null; continue; }
+    if (ch === "'" || ch === '"'){ q = ch; cur += ch; continue; }
+    if ("[{(".includes(ch)) depth++;
+    if ("]})".includes(ch)) depth--;
+    if (ch === "," && depth === 0){ out.push(cur); cur = ""; continue; }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur);
+  return out.map(s => s.trim()).filter(Boolean);
+}
+
+function parseYaml(text){
+  const lines = text.replace(/\r/g, "").split("\n");
+  const entries = [], errors = [];
+  const root = {col:-1, gt:[], it:[], kids:null};
+  const stack = [root], counters = new Map();
+  const top = () => stack[stack.length - 1];
+  const add = (gt, it, value, line) => entries.push({gt, it, gen:toStr(gt), idx:toStr(it), value, line});
+  let flagged = -1;
+  const sibling = (parent, col, ln, kind) => {
+    if (parent.kind && parent.kind !== kind && flagged !== ln){
+      flagged = ln;
+      errors.push(`Line ${ln}: this ${kind === "list" ? "list item" : "key"} sits at the same level as ${kind === "list" ? "keys" : "\"- \" list items"} under the same parent. Check the indentation.`);
+    }
+    parent.kind = parent.kind || kind;
+    if (parent.kids === null) parent.kids = col;
+    else if (parent.kids !== col && flagged !== ln)
+      errors.push(`Line ${ln}: indented ${col} spaces, but its siblings use ${parent.kids}. Items at the same level must line up exactly.`);
+  };
+  let lastScalar = null;
+
+  for (let i = 0; i < lines.length; i++){
+    const raw = lines[i], ln = i + 1;
+    if (!raw.trim() || /^\s*#/.test(raw)) continue;
+    if (/^ *\t/.test(raw)){ errors.push(`Line ${ln}: a tab is used for indentation. YAML only allows spaces.`); continue; }
+    const lineCol = raw.match(/^ */)[0].length;
+    let col = lineCol, rest = raw.slice(col).replace(/\s+$/, "");
+    if (lastScalar && col > lastScalar.col && (flagged = ln))
+      errors.push(`Line ${ln}: indented under "${lastScalar.key}" (line ${lastScalar.ln}), but that key already has a value on its own line.`);
+    lastScalar = null;
+
+    let dashNode = null;
+    while (/^-(\s|$)/.test(rest)){
+      while (stack.length > 1 && (top().col > col || (top().dash && top().col === col))) stack.pop();
+      const parent = top();
+      sibling(parent, col, ln, "list");
+      const n = counters.get(parent) ?? 0; counters.set(parent, n + 1);
+      dashNode = {col, gt:[...parent.gt, "[]"], it:[...parent.it, `[${n}]`], kids:null, dash:true};
+      stack.push(dashNode);
+      const m = rest.match(/^-\s*/)[0].length;
+      col += m; rest = rest.slice(m);
+    }
+    if (!rest) continue;
+
+    const km = /^['"]/.test(rest) ? null : rest.match(/^(.+?)\s*:(?:\s+(.*))?$/);
+    if (!km){
+      if (dashNode) add(dashNode.gt, dashNode.it, cleanVal(rest), ln);
+      else errors.push(`Line ${ln}: "${rest.slice(0, 40)}" is not a "key: value" pair or a "- item". Check for a missing colon or a missing space after it.`);
+      continue;
+    }
+
+    const key = cleanVal(km[1]) || km[1];
+    while (stack.length > 1 && top().col >= col) stack.pop();
+    const parent = top();
+    sibling(parent, col, ln, "map");
+    const gt = [...parent.gt, key], it = [...parent.it, key];
+    const rawVal = (km[2] || "").trim();
+
+    if (/^[|>][-+]?\d*\s*(#.*)?$/.test(rawVal)){
+      const body = []; let j = i + 1;
+      for (; j < lines.length; j++){
+        const l = lines[j];
+        if (!l.trim()){ body.push(""); continue; }
+        if (l.match(/^ */)[0].length > lineCol) body.push(l); else break;
+      }
+      while (body.length && !body[body.length - 1].trim()) body.pop();
+      const ind = body.filter(x => x.trim()).map(x => x.match(/^ */)[0].length);
+      const min = ind.length ? Math.min(...ind) : 0;
+      if (!body.length) errors.push(`Line ${ln}: "${key}: ${rawVal}" starts a multi-line block, but no indented lines follow.`);
+      add(gt, it, body.map(x => x.slice(min)).join("\n"), ln);
+      i = j - 1;
+      continue;
+    }
+
+    const quoted = /^['"]/.test(rawVal);
+    const v = cleanVal(rawVal);
+    if (v === "" && !quoted){
+      stack.push({col, gt, it, kids:null});
+      add(gt, it, "", ln);
+    } else if (!quoted && /^\[.*\]$/.test(v)){
+      add(gt, it, "", ln);
+      splitFlow(v.slice(1, -1)).forEach((x, k) => add([...gt, "[]"], [...it, `[${k}]`], cleanVal(x), ln));
+      lastScalar = {col, key, ln};
+    } else if (!quoted && /^\{.*\}$/.test(v)){
+      add(gt, it, "", ln);
+      splitFlow(v.slice(1, -1)).forEach(pair => {
+        const pm = pair.match(/^(.+?)\s*:\s*(.*)$/);
+        if (pm) add([...gt, cleanVal(pm[1])], [...it, cleanVal(pm[1])], cleanVal(pm[2]), ln);
+      });
+      lastScalar = {col, key, ln};
+    } else {
+      add(gt, it, v, ln);
+      lastScalar = {col, key, ln};
+    }
+  }
+  return {entries, errors};
+}
+
+function globRe(p){
+  if (p instanceof RegExp) return p;
+  return new RegExp("^" + p.split(/(\*\*|\*|\[\]\?)/).map(s =>
+    s === "**" ? ".*" :
+    s === "*" ? "[^.\\[\\]]*" :
+    s === "[]?" ? "(\\[\\])?" :
+    s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("") + "$", "i");
+}
+const valMatch = (v, w) => w === undefined ? true : w instanceof RegExp ? w.test(v) : String(v).toLowerCase() === String(w).toLowerCase();
+
+function makeApi(entries, src){
+  const find = (p, w) => { const re = globRe(p); return entries.filter(e => re.test(e.gen) && valMatch(e.value, w)); };
+  return {
+    src,
+    h: (p, w) => find(p, w).length > 0,
+    count: (p, w) => find(p, w).length,
+    first: (p, w) => Math.min(Infinity, ...find(p, w).map(e => e.line)),
+    item(listPath, conds){
+      const re = globRe(listPath + "[]"), groups = new Map();
+      for (const e of entries){
+        for (let n = 1; n <= e.gt.length; n++){
+          if (e.gt[n - 1] !== "[]" || !re.test(toStr(e.gt.slice(0, n)))) continue;
+          const k = toStr(e.it.slice(0, n));
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push({rel:toStr(e.gt.slice(n)), value:e.value});
+        }
+      }
+      return [...groups.values()].some(list =>
+        Object.entries(conds).every(([rp, w]) => { const r = globRe(rp); return list.some(x => r.test(x.rel) && valMatch(x.value, w)); }));
+    }
+  };
+}
+
+/* ===================================================================
+   CHECKING (pure functions, no DOM: also used by the self-test)
+   =================================================================== */
+const norm = s => String(s).trim().replace(/\s+/g, " ").toLowerCase();
+const sameSet = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+
+// Returns {ok, results:[{l, ok, sub?}], marks}  (marks drive per-item coloring)
+function grade(ex, ans){
+  switch (ex.type){
+    case "mc": {
+      const ok = ans === ex.answer;
+      return {ok, results:[{l: ans === null || ans === undefined ? "Pick an answer first." : ok ? "Correct!" : "Not quite. Read the hint and try again.", ok}]};
+    }
+    case "multi": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = [];
+      if (ok) r.push({l:"Correct! You found exactly the right options.", ok:true});
+      else {
+        r.push({l: missing ? `${missing} correct option${missing > 1 ? "s" : ""} not selected` : "All correct options selected", ok: !missing});
+        r.push({l: extra ? `${extra} selected option${extra > 1 ? "s are" : " is"} wrong` : "No wrong options selected", ok: !extra});
+      }
+      return {ok, results:r};
+    }
+    case "order": {
+      const seq = ans || [];
+      const marks = seq.map((it, pos) => it === pos);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.items.length;
+      return {ok, marks, results:[{l: ok ? "Correct order!" : `${right}/${ex.items.length} items are in the right position.`, ok}]};
+    }
+    case "match": {
+      const sel = ans || [];
+      const marks = ex.rows.map((r, i) => sel[i] === r[1]);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.rows.length;
+      return {ok, marks, results:[{l: ok ? "All matches correct!" : `${right}/${ex.rows.length} matches correct.`, ok}]};
+    }
+    case "fill": {
+      const vals = ans || [];
+      const marks = ex.blanks.map((acc, i) => acc.some(a => norm(a) === norm(vals[i] || "")));
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.blanks.length;
+      return {ok, marks, results:[{l: ok ? "All blanks correct!" : `${right}/${ex.blanks.length} blanks correct.`, ok}]};
+    }
+    case "lines": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = ok ? [{l:"Correct! You spotted exactly the right lines.", ok:true}] : [
+        {l: missing ? `${missing} line${missing > 1 ? "s" : ""} still to find` : "You found every faulty line", ok: !missing},
+        {l: extra ? `${extra} selected line${extra > 1 ? "s are" : " is"} actually fine` : "No correct lines selected by mistake", ok: !extra}];
+      return {ok, results:r};
+    }
+    case "text": {
+      const text = String(ans || "").replace(/\r/g, "");
+      const results = [];
+      let api;
+      if (ex.lang === "yaml"){
+        const p = parseYaml(text);
+        results.push({l:"Valid YAML structure: spaces only, aligned siblings, key: value pairs", ok: p.errors.length === 0 && p.entries.length > 0, sub:p.errors});
+        api = makeApi(p.entries, text.replace(/^\s*#.*$/gm, ""));
+      } else if (ex.lang === "json"){
+        let j = null, err = null;
+        try { j = JSON.parse(text); } catch (e) { err = e.message; }
+        const okJson = j !== null && typeof j === "object" && !Array.isArray(j);
+        results.push({l:"Valid JSON object", ok: okJson, sub: err ? [err] : []});
+        api = {src:text, j: okJson ? j : {}};
+      } else {
+        const lines = text.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+        api = {src:text, lines};
+      }
+      for (const c of ex.checks){
+        let ok = false;
+        try { ok = !!c.t(api); } catch (e) { ok = false; }
+        results.push({l:c.l, ok});
+      }
+      return {ok: results.every(r => r.ok), results};
+    }
+  }
+  return {ok:false, results:[]};
+}
+
+// The model answer for each exercise, in the same shape grade() expects.
+function modelAnswer(ex){
+  switch (ex.type){
+    case "mc": return ex.answer;
+    case "multi": case "lines": return ex.answer.slice();
+    case "order": return ex.items.map((_, i) => i);
+    case "match": return ex.rows.map(r => r[1]);
+    case "fill": return ex.blanks.map(b => b[0]);
+    case "text": return ex.solution;
+  }
+}
+
+// Deterministic shuffle so the starting order is stable between visits.
+function scramble(id, n){
+  let seed = 0; for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (a.every((v, i) => v === i)) a.reverse();
+  return a;
+}
+
+const ALL_EX = MODULES.flatMap(m => m.exercises);
+
+/* ===================================================================
+   HIGHLIGHTER (tiny, dependency-free)
+   =================================================================== */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function commentAt(v){
+  let q = null;
+  for (let i = 0; i < v.length; i++){
+    const ch = v[i];
+    if (q){ if (ch === q) q = null; continue; }
+    if ((ch === "'" || ch === '"') && (i === 0 || /\s/.test(v[i - 1]))){ q = ch; continue; }
+    if (ch === "#" && (i === 0 || /\s/.test(v[i - 1]))) return i;
+  }
+  return -1;
+}
+function hlValue(v){
+  const ci = commentAt(v);
+  const body = ci >= 0 ? v.slice(0, ci) : v, comment = ci >= 0 ? v.slice(ci) : "";
+  const t = body.trim();
+  let out;
+  if (/^(['"]).*\1$/.test(t)) out = `<span class="ts">${esc(body)}</span>`;
+  else if (/^[|>][-+]?\d*$/.test(t)) out = `<span class="tk">${esc(body)}</span>`;
+  else if (/^(true|false|none|null|~|-?\d+(\.\d+)?)$/i.test(t)) out = `<span class="tn">${esc(body)}</span>`;
+  else out = esc(body);
+  return out + (comment ? `<span class="tc">${esc(comment)}</span>` : "");
+}
+function hlYaml(code){
+  let blockCol = -1;
+  return code.split("\n").map(line => {
+    const ind = line.match(/^ */)[0].length;
+    if (blockCol >= 0){
+      if (!line.trim() || ind > blockCol) return esc(line);
+      blockCol = -1;
+    }
+    const [, sp, dash, rest] = line.match(/^(\s*)((?:-\s+|-$)*)(.*)$/);
+    if (rest.startsWith("#")) return esc(sp + dash) + `<span class="tc">${esc(rest)}</span>`;
+    let out = esc(sp) + (dash ? `<span class="tdash">${esc(dash)}</span>` : "");
+    const km = /^['"]/.test(rest) ? null : rest.match(/^(.+?)(\s*:)(\s+.*)?$/);
+    if (km){
+      out += `<span class="tk">${esc(km[1])}</span>${esc(km[2])}`;
+      if (km[3]){
+        const lead = km[3].match(/^\s*/)[0], val = km[3].slice(lead.length);
+        out += lead + hlValue(val);
+        if (/^[|>][-+]?\d*\s*(#.*)?$/.test(val.trim())) blockCol = ind;
+      }
+    } else out += hlValue(rest);
+    return out;
+  }).join("\n");
+}
+function hlPlain(code){
+  // C#, JSON and similar: strings and // comments only
+  return code.split("\n").map(line => {
+    const ci = line.search(/\/\/(?![^"]*"[^"]*$)/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, c = ci >= 0 ? line.slice(ci) : "";
+    return esc(body).replace(/(&quot;|")((?:[^"\\]|\\.)*)"/g, '<span class="ts">"$2"</span>') + (c ? `<span class="tc">${esc(c)}</span>` : "");
+  }).join("\n");
+}
+function hlDocker(code){
+  return code.split("\n").map(line => {
+    if (/^\s*#/.test(line)) return `<span class="tc">${esc(line)}</span>`;
+    return esc(line).replace(/^(\s*)(FROM|WORKDIR|COPY|RUN|USER|EXPOSE|ENTRYPOINT|CMD|ENV|ARG)\b/, '$1<span class="tk">$2</span>')
+      .replace(/\b(AS)\b/, '<span class="tk">$1</span>').replace(/(--from=\w+)/, '<span class="tt">$1</span>');
+  }).join("\n");
+}
+function hlSh(code){
+  return code.split("\n").map(line => {
+    const m = line.match(/^(\s*)(#.*)$/);
+    if (m) return esc(m[1]) + `<span class="tc">${esc(m[2])}</span>`;
+    const ci = line.search(/\s#\s/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, c = ci >= 0 ? line.slice(ci) : "";
+    return esc(body).replace(/^(\s*)(git|gh|az|kubectl|helm|docker|dotnet)\b/, '$1<span class="tk">$2</span>').replace(/(\s)(--?[\w-]+)/g, '$1<span class="tt">$2</span>')
+      + (c ? `<span class="tc">${esc(c)}</span>` : "");
+  }).join("\n");
+}
+function hlText(code){
+  // highlight AB#123, #123, @mentions and trailing comments in plain text blocks
+  return code.split("\n").map(line => {
+    const ci = line.search(/\s{2,}(?=\S)/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, rest = ci >= 0 ? line.slice(ci) : "";
+    const h = s => esc(s).replace(/(AB#\d+|(?:^|(?<=\s))[!#]\d+|@[\w-]+(?:\/[\w-]+)?)/g, '<span class="td">$1</span>');
+    return h(body) + (rest ? `<span class="tc">${esc(rest)}</span>` : "");
+  }).join("\n");
+}
+function highlight(code, lang){
+  if (lang === "text") return hlText(code);
+  if (lang === "plain" || lang === "json") return hlPlain(code);
+  if (lang === "docker") return hlDocker(code);
+  if (lang === "sh") return hlSh(code);
+  return hlYaml(code);
+}
+function codeBlock(code, lang){
+  return `<div class="codewrap"><pre><code>${highlight(code, lang || "yaml")}</code></pre><button class="copy">Copy</button></div>`;
+}
+
+/* ===================================================================
+   UI
+   =================================================================== */
+const KIND = {mc:"Single choice", multi:"Select all that apply", order:"Put in order", match:"Match", fill:"Fill in the blanks", lines:"Spot the error", text:"Write it"};
+
+function startApp(){
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem("az400:lab:deployment-implementation:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v){ try { localStorage.setItem("az400:lab:deployment-implementation:" + k, JSON.stringify(v)); } catch {} }
+  };
+  let done = store.get("done", []).filter(id => ALL_EX.some(e => e.id === id));
+  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const $ = s => document.querySelector(s);
+  const state = {};   // exercise id → current answer
+  const modDone = m => m.exercises.filter(e => done.includes(e.id)).length;
+
+  function renderNav(){
+    let html = "", lastGroup = "";
+    MODULES.forEach((m, i) => {
+      if (m.group !== lastGroup){ html += `<div class="group">${m.group}</div>`; lastGroup = m.group; }
+      const n = modDone(m), all = n === m.exercises.length;
+      const cls = [i === current ? "active" : "", all ? "done" : ""].join(" ");
+      html += `<button class="${cls}" data-i="${i}"><span class="num">${all ? "✓" : i + 1}</span>${m.title}<span class="cnt">${n}/${m.exercises.length}</span></button>`;
+    });
+    $("#nav").innerHTML = html;
+    $("#bar").style.width = (done.length / ALL_EX.length * 100) + "%";
+    $("#ptext").textContent = `${done.length} of ${ALL_EX.length} exercises completed`;
+  }
+
+  /* ---------- per-type input rendering ---------- */
+  function bodyHtml(ex){
+    const sid = ex.id;
+    switch (ex.type){
+      case "mc": case "multi":
+        return `<div class="opts">${ex.options.map((o, i) =>
+          `<label class="opt" data-i="${i}"><input type="${ex.type === "mc" ? "radio" : "checkbox"}" name="${sid}" value="${i}"><span>${o}</span></label>`).join("")}</div>`;
+      case "order":
+        return `<ol class="order" id="ol-${sid}"></ol>`;
+      case "match":
+        return `<table class="match">${ex.rows.map((r, i) =>
+          `<tr data-i="${i}"><td>${r[0]}</td><td><select aria-label="Answer ${i + 1}"><option value="">— choose —</option>${ex.choices.map(c => `<option>${esc(c)}</option>`).join("")}</select></td></tr>`).join("")}</table>`;
+      case "fill": {
+        let k = 0;
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => {
+          const w = Math.max(6, ...ex.blanks[+n].map(b => b.length)) + 2;
+          k++; return `<input data-b="${n}" size="${w}" aria-label="Blank ${+n + 1}" autocomplete="off" spellcheck="false">`;
+        });
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines":
+        return `<div class="lines${ex.prose ? " prose" : ""}">${ex.code.map((l, i) =>
+          `<div class="ln" data-i="${i}" role="button" tabindex="0"><span class="no">${i + 1}</span><span>${esc(l) || " "}</span></div>`).join("")}</div>`;
+      case "text":
+        return `<textarea class="${ex.lang === "yaml" || ex.lang === "json" ? "" : "short"}" spellcheck="false" aria-label="Answer editor"></textarea>
+          <p class="edhelp">${ex.lang === "yaml" || ex.lang === "json" ? "Tab / Shift+Tab indent by 2 spaces · Enter keeps the indentation · " : ""}Ctrl+Enter checks your answer · your draft is saved automatically</p>`;
+    }
+  }
+
+  function solutionHtml(ex){
+    switch (ex.type){
+      case "mc": return `<p><b>Answer:</b> ${ex.options[ex.answer]}</p>`;
+      case "multi": return `<ul class="tips">${ex.answer.map(i => `<li>${ex.options[i]}</li>`).join("")}</ul>`;
+      case "order": return `<ol class="tips">${ex.items.map(t => `<li>${t}</li>`).join("")}</ol>`;
+      case "match": return `<div class="tablewrap"><table class="ref">${ex.rows.map(r => `<tr><td>${r[0]}</td><td><b>${esc(r[1])}</b></td></tr>`).join("")}</table></div>`;
+      case "fill": {
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => `<b><u>${esc(ex.blanks[+n][0])}</u></b>`);
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines": return `<p>Faulty line${ex.answer.length > 1 ? "s" : ""}: ${ex.answer.map(i => `<b>${i + 1}</b>`).join(", ")}</p>`;
+      case "text": return codeBlock(ex.solution, ex.lang === "yaml" ? "yaml" : ex.lang === "json" ? "json" : "text");
+    }
+  }
+
+  function wireExercise(ex, root){
+    const id = ex.id;
+    const q = s => root.querySelector(s);
+    const draftKey = "draft:" + id;
+
+    if (ex.type === "mc"){
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => { state[id] = +inp.value; clearMarks(); });
+      state[id] = null;
+    }
+    if (ex.type === "multi"){
+      state[id] = [];
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => {
+        state[id] = [...root.querySelectorAll("input:checked")].map(x => +x.value); clearMarks();
+      });
+    }
+    if (ex.type === "order"){
+      state[id] = scramble(id, ex.items.length);
+      const ol = q(".order");
+      let dragFrom = null;
+      const draw = (marks) => {
+        ol.innerHTML = state[id].map((it, pos) =>
+          `<li draggable="true" data-pos="${pos}" class="${marks ? (marks[pos] ? "right" : "wrong") : ""}"><span class="pos">${pos + 1}</span><span class="txt">${ex.items[it]}</span>
+            <span class="mv"><button class="btn small" data-mv="-1" ${pos === 0 ? "disabled" : ""} aria-label="Move up">↑</button><button class="btn small" data-mv="1" ${pos === ex.items.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button></span></li>`).join("");
+      };
+      const move = (from, to) => {
+        const a = state[id]; const [x] = a.splice(from, 1); a.splice(to, 0, x); draw();
+      };
+      ol.onclick = e => {
+        const b = e.target.closest("button[data-mv]"); if (!b) return;
+        const pos = +b.closest("li").dataset.pos, to = pos + +b.dataset.mv;
+        if (to >= 0 && to < ex.items.length) move(pos, to);
+      };
+      ol.addEventListener("dragstart", e => { const li = e.target.closest("li"); if (li){ dragFrom = +li.dataset.pos; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", ""); } catch {} } });
+      ol.addEventListener("dragover", e => { if (dragFrom !== null) e.preventDefault(); });
+      ol.addEventListener("drop", e => { e.preventDefault(); const li = e.target.closest("li"); if (li && dragFrom !== null) move(dragFrom, +li.dataset.pos); dragFrom = null; });
+      ol.addEventListener("dragend", () => { dragFrom = null; });
+      root._draw = draw;
+      draw();
+    }
+    if (ex.type === "match"){
+      state[id] = ex.rows.map(() => "");
+      root.querySelectorAll("select").forEach((s, i) => s.onchange = () => { state[id][i] = s.value; s.closest("tr").className = ""; });
+    }
+    if (ex.type === "fill"){
+      state[id] = ex.blanks.map(() => "");
+      root.querySelectorAll(".fill input").forEach(inp => {
+        inp.oninput = () => { state[id][+inp.dataset.b] = inp.value; inp.className = ""; };
+        inp.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); check(); } };
+      });
+    }
+    if (ex.type === "lines"){
+      state[id] = [];
+      const toggle = el => {
+        const i = +el.dataset.i, a = state[id];
+        if (a.includes(i)) a.splice(a.indexOf(i), 1); else a.push(i);
+        root.querySelectorAll(".ln").forEach(l => l.className = "ln" + (a.includes(+l.dataset.i) ? " sel" : ""));
+      };
+      root.querySelectorAll(".ln").forEach(el => {
+        el.onclick = () => toggle(el);
+        el.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(el); } };
+      });
+    }
+    if (ex.type === "text"){
+      const ed = q("textarea");
+      const saved = store.get(draftKey, null);
+      ed.value = saved !== null ? saved : ex.starter;
+      state[id] = ed.value;
+      const save = () => { state[id] = ed.value; store.set(draftKey, ed.value); };
+      const insert = t => {
+        ed.focus();
+        if (!document.execCommand || !document.execCommand("insertText", false, t)){
+          const s = ed.selectionStart, en = ed.selectionEnd;
+          ed.value = ed.value.slice(0, s) + t + ed.value.slice(en);
+          ed.selectionStart = ed.selectionEnd = s + t.length;
+          save();
+        }
+      };
+      ed.addEventListener("input", save);
+      ed.addEventListener("keydown", e => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(); return; }
+        if (ex.lang !== "yaml" && ex.lang !== "json") return;
+        if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); insert("  "); return; }
+        if (e.key === "Tab" && e.shiftKey){
+          e.preventDefault();
+          const s = ed.selectionStart, ls = ed.value.lastIndexOf("\n", s - 1) + 1;
+          const n = ed.value.slice(ls, ls + 2).match(/^ {0,2}/)[0].length;
+          if (n){ ed.value = ed.value.slice(0, ls) + ed.value.slice(ls + n); ed.selectionStart = ed.selectionEnd = Math.max(ls, s - n); save(); }
+          return;
+        }
+        if (e.key === "Enter" && !e.shiftKey && !e.altKey){
+          const before = ed.value.slice(0, ed.selectionStart);
+          const line = before.slice(before.lastIndexOf("\n") + 1);
+          let ind = line.match(/^ */)[0].length;
+          const dm = line.slice(ind).match(/^(-\s+)+/);
+          if (dm && /:/.test(line)) ind += dm[0].length;
+          if (ex.lang === "json"){ if (/[\[{]\s*$/.test(line)) ind += 2; }
+          else if (!/^\s*#/.test(line) && /(:|:\s*[|>][-+]?)\s*$/.test(line)) ind += 2;
+          e.preventDefault();
+          insert("\n" + " ".repeat(ind));
+        }
+      });
+    }
+
+    function clearMarks(){
+      root.querySelectorAll(".opt").forEach(o => o.classList.remove("right", "wrong"));
+    }
+
+    function check(){
+      const g = grade(ex, state[id]);
+      // per-item coloring
+      if (ex.type === "mc" || ex.type === "multi"){
+        clearMarks();
+        const sel = ex.type === "mc" ? (state[id] === null ? [] : [state[id]]) : state[id];
+        sel.forEach(i => root.querySelector(`.opt[data-i="${i}"]`).classList.add(
+          (ex.type === "mc" ? i === ex.answer : ex.answer.includes(i)) ? "right" : "wrong"));
+      }
+      if (ex.type === "order") root._draw(g.marks);
+      if (ex.type === "match") root.querySelectorAll(".match tr").forEach((tr, i) => tr.className = g.marks[i] ? "right" : "wrong");
+      if (ex.type === "fill") root.querySelectorAll(".fill input").forEach(inp => inp.className = g.marks[+inp.dataset.b] ? "right" : "wrong");
+      if (ex.type === "lines") root.querySelectorAll(".ln").forEach(l => {
+        const i = +l.dataset.i, sel = state[id].includes(i);
+        l.className = "ln" + (sel ? (ex.answer.includes(i) ? " right" : " wrong") : "");
+      });
+      q(".results").innerHTML = g.results.map(r =>
+        `<li class="${r.ok ? "pass" : "fail"}">${r.ok ? "✔" : "✘"} ${esc(r.l)}${(r.sub || []).map(s => `<span class="sub">↳ ${esc(s)}</span>`).join("")}</li>`).join("") +
+        (ex.type === "text" ? `<li class="${g.ok ? "pass" : "fail"}"><b>${g.results.filter(r => r.ok).length}/${g.results.length} checks passed${g.ok ? ". Nice work! 🎉" : ""}</b></li>` : "");
+      if (g.ok){
+        q(".why").style.display = "block";
+        if (!done.includes(id)){ done.push(id); store.set("done", done); renderNav(); }
+        root.classList.add("solved");
+      }
+    }
+
+    q(".checkBtn").onclick = check;
+    q(".hintBtn").onclick = () => { const h = q(".hint"); h.style.display = h.style.display === "block" ? "none" : "block"; };
+    q(".solBtn").onclick = e => {
+      const s = q(".solution"), show = s.style.display !== "block";
+      s.style.display = show ? "block" : "none";
+      q(".why").style.display = show || root.classList.contains("solved") ? "block" : "none";
+      e.target.textContent = show ? "Hide solution" : "Show solution";
+    };
+    q(".resetBtn").onclick = () => {
+      if (ex.type === "text") store.set(draftKey, null);
+      const fresh = document.createElement("section");
+      root.replaceWith(fresh);
+      buildExercise(ex, fresh);
+    };
+  }
+
+  function buildExercise(ex, el){
+    const n = ALL_EX.indexOf(ex) + 1;
+    el.className = "exercise" + (done.includes(ex.id) ? " solved" : "");
+    el.id = "ex-" + ex.id;
+    el.innerHTML = `
+      <h3>🧪 ${n}. ${ex.title} <span class="kind">${KIND[ex.type]}</span> <span class="badge">Completed</span></h3>
+      <div>${ex.q}</div>
+      ${ex.pre ? codeBlock(ex.pre, ex.preLang || "yaml") : ""}
+      ${bodyHtml(ex)}
+      <div class="btns">
+        <button class="btn primary checkBtn">Check my answer</button>
+        <button class="btn hintBtn">Hint</button>
+        <button class="btn solBtn">Show solution</button>
+        <button class="btn resetBtn">Reset</button>
+      </div>
+      <div class="hint">💡 ${ex.hint}</div>
+      <ul class="results"></ul>
+      <div class="solution"><p class="solhead">Model answer</p>${solutionHtml(ex)}</div>
+      <div class="why"><b>Why:</b> ${ex.why}</div>`;
+    wireExercise(ex, el);
+  }
+
+  function renderModule(){
+    const m = MODULES[current];
+    const sections = m.sections.map(s => `
+        <h3>${s.h}</h3>
+        ${s.p ? `<p>${s.p}</p>` : ""}
+        ${s.file ? `<div class="file">${s.file}</div>` : ""}
+        ${s.code ? codeBlock(s.code, s.lang) : ""}
+        ${s.after || ""}`).join("");
+
+    $("#content").innerHTML = `
+      <span class="tag">Module ${current + 1} of ${MODULES.length} · ${m.tag}</span>
+      <h2>${m.title}</h2>
+      <p class="lead">${m.intro}</p>
+      ${sections}
+      ${m.tip ? `<div class="note exam">🎯 <b>AZ-400 exam tip:</b> ${m.tip}</div>` : ""}
+      <h3 style="margin-top:36px">Exercises (${m.exercises.length})</h3>
+      <div id="exlist"></div>
+      <div class="navfoot">
+        <button class="btn" id="prevBtn" ${current === 0 ? "disabled" : ""}>← Previous</button>
+        <button class="btn" id="nextBtn" ${current === MODULES.length - 1 ? "disabled" : ""}>Next →</button>
+      </div>`;
+    const list = $("#exlist");
+    m.exercises.forEach(ex => { const el = document.createElement("section"); list.appendChild(el); buildExercise(ex, el); });
+    $("#prevBtn").onclick = () => go(current - 1);
+    $("#nextBtn").onclick = () => go(current + 1);
+    renderNav();
+    window.scrollTo(0, 0);
+  }
+
+  function go(i){
+    if (i < 0 || i >= MODULES.length) return;
+    current = i; store.set("current", i);
+    if (side.classList.contains("open")) showMenu(false);
+    renderModule();
+  }
+
+  $("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+  const side = $("#side"), menu = $("#menuBtn");
+  function showMenu(open) {
+    side.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", String(open));
+    if (open) $("#hideMenu").focus();
+    else menu.focus({preventScroll: true});
+  }
+  menu.onclick = () => showMenu(true);
+  $("#hideMenu").onclick = () => showMenu(false);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && side.classList.contains("open")) showMenu(false);
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.classList.contains("copy")) return;
+    const text = e.target.previousElementSibling.innerText;
+    navigator.clipboard?.writeText(text).then(() => { e.target.textContent = "Copied!"; setTimeout(() => e.target.textContent = "Copy", 1200); });
+  });
+  $("#themeBtn").onclick = () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark"; store.set("theme", root.dataset.theme);
+  };
+  $("#resetAllBtn").onclick = () => {
+    if (!confirm("Reset all progress and saved drafts for this lab?")) return;
+    done = []; store.set("done", done);
+    ALL_EX.filter(e => e.type === "text").forEach(e => store.set("draft:" + e.id, null));
+    renderModule();
+  };
+  const t = store.get("theme", null); if (t) document.documentElement.dataset.theme = t;
+
+  renderModule();
+}
+
+if (typeof document !== "undefined" && document.getElementById("content")) startApp();
+</script>
+</body>
+</html>

@@ -1,0 +1,2183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Package Management Practice Lab</title>
+<style>
+:root{
+  --bg:#f6f8fc; --panel:#ffffff; --text:#15213a; --muted:#5d6678; --line:#e1e5ec;
+  --accent:#365df4; --accent-soft:#edf1ff; --ok:#127a3c; --ok-soft:#e5f5eb; --bad:#b42318; --bad-soft:#fdecea;
+  --warn:#a35200; --warn-soft:#fdf1e3;
+  --code-bg:#0f1720; --code-text:#d6dde8;
+  --k:#7cc4ff; --s:#f2b880; --c:#7d8a9c; --d:#d7a6ff; --n:#9fe3a8; --t:#6fd6c9;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+    --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+    --warn:#f0b450; --warn-soft:#2b2112;
+    --code-bg:#0a0d12;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+  --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+  --warn:#f0b450; --warn-soft:#2b2112;
+  --code-bg:#0a0d12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code,pre,textarea{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:18px;margin:0 8px 4px}
+aside .sub{color:var(--muted);font-size:13px;margin:0 8px 14px}
+.progress{height:6px;background:var(--line);border-radius:4px;margin:0 8px 6px;overflow:hidden}
+.progress>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+.ptext{font-size:12px;color:var(--muted);margin:0 8px 14px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--text);
+  padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button:hover{background:var(--accent-soft)}
+nav button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav .num{flex:0 0 24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+nav button.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+nav .cnt{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400}
+nav .group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+.sidefoot{margin:18px 8px 0;display:grid;gap:10px;justify-items:start}
+.sidefoot a{font-size:13px;color:var(--accent)}
+.theme{font-size:13px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;cursor:pointer}
+main{padding:32px 40px 80px;max-width:980px;width:100%}
+.tag{display:inline-block;font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:20px;margin-bottom:8px}
+h2{font-size:28px;margin:0 0 8px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:8px 0}
+.lead{color:var(--muted);font-size:17px}
+:not(pre)>code{background:var(--accent-soft);padding:1px 6px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+.codewrap{position:relative;margin:12px 0}
+pre{background:var(--code-bg);color:var(--code-text);padding:16px 18px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.55;margin:0}
+.file{font-size:12px;color:var(--muted);margin:12px 0 -6px;font-family:Consolas,monospace}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;background:#ffffff1a;color:#cfd8e3;border:0;border-radius:6px;padding:4px 9px;cursor:pointer}
+.copy:hover{background:#ffffff33}
+.tk{color:var(--k)} .ts{color:var(--s)} .tc{color:var(--c);font-style:italic} .td{color:var(--d)} .tn{color:var(--n)} .tt{color:var(--t)}
+.tdash{color:var(--c)}
+ul.tips,ol.tips{padding-left:20px} .tips li{margin:4px 0}
+table.ref{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+table.ref th,table.ref td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.ref th{background:var(--accent-soft);font-weight:600}
+.tablewrap{overflow-x:auto}
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15px}
+.note.exam{border-left-color:var(--warn);background:var(--warn-soft)}
+.exercise{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.exercise h3{margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exercise h3 .kind{font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 10px}
+.exercise h3 .badge{font-size:12px;background:var(--ok);color:#fff;border-radius:20px;padding:2px 10px;display:none}
+.exercise.solved h3 .badge{display:inline-block}
+.exercise.solved{border-color:var(--ok)}
+textarea{width:100%;min-height:220px;background:var(--code-bg);color:var(--code-text);border:1px solid var(--line);border-radius:10px;
+  padding:14px;font-size:14px;line-height:1.55;resize:vertical;tab-size:2;outline:none;white-space:pre;overflow:auto}
+textarea.short{min-height:120px;white-space:pre-wrap}
+textarea:focus{border-color:var(--accent)}
+.edhelp{font-size:12px;color:var(--muted);margin:4px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.small{padding:2px 9px;font-size:13px}
+.results{list-style:none;padding:0;margin:10px 0}
+.results li{padding:6px 12px;border-radius:7px;margin:4px 0;font-size:14px}
+.results li.pass{background:var(--ok-soft);color:var(--ok)}
+.results li.fail{background:var(--bad-soft);color:var(--bad)}
+.results li .sub{display:block;font-size:13px;margin:2px 0 0 18px;opacity:.9}
+.hint{display:none;background:var(--accent-soft);padding:10px 14px;border-radius:8px;font-size:15px;margin:8px 0}
+.why{display:none;border-left:3px solid var(--ok);background:var(--ok-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:15px}
+.solution{display:none;margin:10px 0}
+.solution .solhead{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+/* choice */
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin-top:5px;flex:0 0 auto}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* order */
+.order{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.order li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.order li .pos{flex:0 0 24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:600}
+.order li .txt{flex:1}
+.order li .mv{display:flex;gap:4px}
+.order li.right{border-color:var(--ok);background:var(--ok-soft)}
+.order li.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* match */
+.match{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.match td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+.match td:first-child{width:58%}
+.match select{width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px}
+.match tr.right td{background:var(--ok-soft)}
+.match tr.wrong td{background:var(--bad-soft)}
+/* fill */
+.fill{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0;line-height:2.3}
+.fill.mono{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre-wrap;line-height:2.2;overflow-wrap:anywhere}
+.fill input{font:inherit;font-size:14px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);min-width:90px}
+.fill input.right{border-color:var(--ok);background:var(--ok-soft)}
+.fill input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+/* lines */
+.lines{background:var(--code-bg);border-radius:10px;padding:8px 0;margin:12px 0;overflow:auto}
+.lines .ln{display:flex;gap:12px;padding:2px 14px;cursor:pointer;color:var(--code-text);font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:14px;white-space:pre;border-left:3px solid transparent}
+.lines .ln:hover{background:#ffffff12}
+.lines .ln .no{color:var(--c);user-select:none;min-width:20px;text-align:right}
+.lines .ln.sel{background:#f2b88026;border-left-color:var(--s)}
+.lines .ln.right{background:#4cc27a2e;border-left-color:var(--n)}
+.lines .ln.wrong{background:#ff7b7230;border-left-color:#ff7b72}
+.lines.prose .ln{font-family:inherit;white-space:normal}
+.navfoot{display:flex;justify-content:space-between;margin-top:30px}
+.menu{display:none}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;inset:0 30% 0 0;z-index:5;transform:translateX(-105%);transition:transform .2s;height:100vh}
+  aside.open{transform:none;box-shadow:0 0 40px #0006}
+  main{padding:16px 16px 60px}
+  .menu{display:inline-block;margin-bottom:12px}
+  h2{font-size:23px}
+  .match td{display:block;width:100% !important;border:0;padding:4px 6px}
+  .match tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}
+}
+
+.lab-links{display:flex;align-items:center;justify-content:space-between;margin:0 8px 12px}
+.lab-links a{color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}
+.lab-links a:hover{text-decoration:underline}
+h2{line-height:1.28;letter-spacing:-.025em}
+main{min-width:0;overflow-wrap:anywhere}
+main input,main select{max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:820px){
+  aside:not(.open){visibility:hidden}
+  aside{width:min(330px,90%);height:100dvh}
+  .lab-links .menu{margin:0}
+  nav button,.btn,.theme{min-height:40px}
+  .btn.small{min-height:32px}
+  input,select,textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="lab-links">
+      <a href="../#/labs" target="_top">← All labs</a>
+      <button class="btn menu" id="hideMenu">Close</button>
+    </div>
+    <h1>Package Management Lab</h1>
+    <p class="sub">AZ-400 · 3.1 Package management</p>
+    <div class="progress"><div id="bar"></div></div>
+    <p class="ptext" id="ptext"></p>
+    <nav id="nav"></nav>
+    <div class="sidefoot">
+      <button class="theme" id="themeBtn">Toggle theme</button>
+      <button class="theme" id="resetAllBtn">Reset progress</button>
+      <a href="../#/labs/azure-pipelines" target="_top">Open the Azure Pipelines Practice Lab</a>
+      <a href="../#/labs/flow-of-work" target="_top">Open the Flow of Work Practice Lab</a>
+    </div>
+  </aside>
+  <main>
+    <button class="btn menu" id="menuBtn" aria-controls="side" aria-expanded="false">☰ Modules</button>
+    <div id="content"></div>
+  </main>
+</div>
+
+<script>
+/* ===================================================================
+   MODULE DATA
+   Exercise types (all share: id, title, q, hint, why):
+     mc     options[], answer: index
+     multi  options[], answer: [indexes]           (select all that apply)
+     order  items[] in the CORRECT order (shown shuffled)
+     match  rows: [[left html, correct choice]], choices[]
+     fill   tpl with [[0]], [[1]]… blanks, blanks: [[accepted…]]  (first = shown in solution)
+     lines  code: [lines], answer: [line indexes]  (click the faulty lines)
+     text   lang: "yaml" | "xml" | "ini" | "sh" | "text", starter, checks: [{l, t: api => bool}], solution
+            yaml → api is the YAML query api (h, item, count, first, entries, src)
+            xml  → api is the XML query api (root, has, count, first, text, keyOf, mapped, src)
+            ini / sh / text → api is { src, lines, cmd }
+   =================================================================== */
+const FEED_NUGET = "https://pkgs.dev.azure.com/contoso/Web/_packaging/shared/nuget/v3/index.json";
+const patchVal = a => {
+  const e = a.entries.find(x => x.gen === "variables.patch");
+  if (e) return e.value;
+  const n = a.entries.find(x => x.gen === "variables[].name" && x.value === "patch");
+  if (!n) return "";
+  const v = a.entries.find(x => x.gen === "variables[].value" && x.idx === n.idx.replace(/\.name$/, ".value"));
+  return v ? v.value : "";
+};
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const MODULES = [
+/* ================================================================ 1 */
+{
+  group:"Foundations",
+  title:"Choosing a package tool",
+  tag:"Azure Artifacts · GitHub Packages · package types",
+  intro:`A <b>package</b> is a versioned, immutable bundle (a library, a tool, a set of files) that other builds and teams consume by name and version. On the exam you choose between two hosted services: <b>Azure Artifacts</b> (part of Azure DevOps) and <b>GitHub Packages</b> (part of GitHub). They overlap for NuGet, npm and Maven, but each supports formats the other doesn't.`,
+  sections:[
+    {h:"Supported package types", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Format</th><th>Azure Artifacts</th><th>GitHub Packages</th></tr>
+<tr><td>NuGet (.NET)</td><td>✓</td><td>✓ <code>nuget.pkg.github.com</code></td></tr>
+<tr><td>npm (JavaScript)</td><td>✓</td><td>✓ <code>npm.pkg.github.com</code> (scoped packages only)</td></tr>
+<tr><td>Maven / Gradle (Java)</td><td>✓</td><td>✓ <code>maven.pkg.github.com</code></td></tr>
+<tr><td>Python (pip / twine)</td><td>✓</td><td>✗</td></tr>
+<tr><td>Cargo (Rust)</td><td>✓</td><td>✗</td></tr>
+<tr><td>Universal Packages (any files, up to 4 TiB)</td><td>✓ (Azure DevOps Services only)</td><td>✗</td></tr>
+<tr><td>RubyGems</td><td>✗</td><td>✓</td></tr>
+<tr><td>Container images (Docker / OCI)</td><td>✗ (use Azure Container Registry)</td><td>✓ <code>ghcr.io</code></td></tr>
+</table></div>`},
+    {h:"What else tips the decision", lang:"text", code:`Azure Artifacts                              GitHub Packages
+  Feeds scoped to a project or organization    Packages owned by a user/org, often linked to a repo
+  Feed roles: Reader … Owner                   Repository permissions or granular package permissions
+  Upstream sources (nuget.org, npmjs, PyPI…)   No upstream / caching of public registries
+  Views (@local, @prerelease, @release)        No views: publish = available
+  Retention policies, Recycle Bin (30 days)    Delete / restore within 30 days
+  2 GiB free storage per organization          Free for public packages; private packages
+                                               get plan-based free storage and transfer`},
+    {h:"Package, pipeline artifact or container registry?", p:`Not everything a build produces should be a package. <b>Pipeline artifacts</b> (Azure Pipelines) and <b>workflow artifacts</b> (GitHub Actions) belong to one run and move files between stages or jobs, for example build output that a deploy stage picks up. <b>Packages</b> live in a feed or registry, carry a version, and are consumed by many builds across teams and time. <b>Container images</b> go to a container registry (ACR or <code>ghcr.io</code>).`}
+  ],
+  tip:`Rule of thumb: a scenario that mentions <b>Python packages, Universal Packages, upstream caching of public registries or views</b> points to <b>Azure Artifacts</b>. A scenario with code and CI in GitHub that ships <b>npm, NuGet, Maven, RubyGems or container images</b>, with access tied to repository permissions, points to <b>GitHub Packages</b>.`,
+  exercises:[
+    {id:"ch1", type:"match", title:"Who hosts which format?",
+     q:`Match each package format to the service(s) that can host it.`,
+     choices:["Azure Artifacts only","GitHub Packages only","Both"],
+     rows:[
+       ["NuGet packages","Both"],
+       ["npm packages","Both"],
+       ["Python wheels published with twine","Azure Artifacts only"],
+       ["Ruby gems","GitHub Packages only"],
+       ["Docker / OCI container images","GitHub Packages only"],
+       ["Universal Packages (arbitrary files, e.g. an ML model)","Azure Artifacts only"],
+       ["Maven artifacts","Both"],
+       ["Cargo crates (Rust)","Azure Artifacts only"]
+     ],
+     hint:`GitHub Packages has registries for npm, NuGet, Maven/Gradle, RubyGems and containers. Azure Artifacts has no container or RubyGems support.`,
+     why:`Both services host NuGet, npm and Maven. Python, Cargo and Universal Packages are Azure Artifacts only; RubyGems and container images (<code>ghcr.io</code>) are GitHub Packages only. For containers in the Azure world you'd use Azure Container Registry, not Azure Artifacts.`},
+    {id:"ch2", type:"mc", title:"Python packages, GitHub code",
+     q:`Fabrikam keeps all code in GitHub and builds with GitHub Actions. The data team now wants to share <b>internal Python packages</b> (installed with pip) privately across the company. Which package service should they use?`,
+     options:[
+       "GitHub Packages, using its PyPI registry",
+       "An Azure Artifacts feed, because GitHub Packages doesn't host Python packages",
+       "The GitHub Container registry, by wrapping each wheel in an image",
+       "Workflow artifacts uploaded with actions/upload-artifact"
+     ], answer:1,
+     hint:`Check the list of GitHub Packages registries.`,
+     why:`GitHub Packages supports npm, NuGet, Maven/Gradle, RubyGems and containers, but no Python registry. Azure Artifacts hosts Python packages (pip to install, twine to publish) and works fine with code in GitHub. Workflow artifacts belong to one run and are not a package registry.`},
+    {id:"ch3", type:"match", title:"Package, pipeline artifact or registry?",
+     q:`Match each need to the right kind of storage.`,
+     choices:["Package feed / registry","Pipeline artifact","Container registry"],
+     rows:[
+       ["Share a versioned logging library with ten other teams' builds","Package feed / registry"],
+       ["Hand the compiled web app from the build stage to the deploy stage of the same run","Pipeline artifact"],
+       ["Run the API as an image on Azure Kubernetes Service","Container registry"],
+       ["Keep a copy of every public npm package your builds use, in case npmjs is down","Package feed / registry"],
+       ["Version and share a 3 GB set of model files with other teams","Package feed / registry"]
+     ],
+     hint:`Is the output consumed by other builds over time (package), only by later stages of this run (pipeline artifact), or run as an image (registry)?`,
+     why:`Libraries shared across teams belong in a feed. Upstream sources in an Azure Artifacts feed save copies of public packages. Large arbitrary file sets can be versioned as Universal Packages. Build output that only the same run's deploy stage needs is a pipeline artifact, and images go to a container registry.`},
+    {id:"ch4", type:"fill", title:"Quick facts",
+     q:`Complete the facts.`,
+     tpl:`Azure Artifacts includes [[0]] GiB of free storage per organization.<br>
+Universal Packages are only available in Azure DevOps [[1]] (not in Azure DevOps Server).<br>
+The GitHub Container registry host name is [[2]].<br>
+GitHub Packages usage is free for [[3]] packages.`,
+     blanks:[["2"],["Services"],["ghcr.io"],["public"]],
+     hint:`One cloud-only feature, one free tier, one host name, one visibility level.`,
+     why:`Azure Artifacts includes 2 GiB free per organization; after that you set up billing to keep publishing. Universal Packages are a Services-only feature. Container images in GitHub live at <code>ghcr.io</code>. GitHub Packages is free for public packages; private packages use the plan's included storage and transfer.`}
+  ]
+},
+/* ================================================================ 2 */
+{
+  group:"Azure Artifacts",
+  title:"Feeds, scopes & permissions",
+  tag:"project vs organization scope · feed roles · build identities",
+  intro:`A <b>feed</b> is the container for your packages in Azure Artifacts. One feed can hold several package types. When you create a feed you pick its <b>scope</b> (project or organization), its <b>visibility</b>, and whether to <b>include packages from common public sources</b> (upstream sources). Microsoft recommends scoping new feeds to a <b>project</b>.`,
+  sections:[
+    {h:"Project-scoped vs organization-scoped", after:`<div class="tablewrap"><table class="ref">
+<tr><th></th><th>Project-scoped feed</th><th>Organization-scoped feed</th></tr>
+<tr><td>Visibility</td><td>Inherits the project's visibility</td><td>Always private by default</td></tr>
+<tr><td>URL</td><td><code>pkgs.dev.azure.com/ORG/PROJECT/_packaging/FEED/…</code></td><td><code>pkgs.dev.azure.com/ORG/_packaging/FEED/…</code></td></tr>
+<tr><td>In the UI</td><td>Only after navigating to the hosting project</td><td>Always in the feeds dropdown</td></tr>
+<tr><td>Pipeline in another project</td><td>Grant the role to both the <b>Project Collection Build Service</b> and that project's <b>Build Service</b>, and add the build service to the hosting project's Readers</td><td>Only the <b>Project Collection Build Service</b> needs the role</td></tr>
+</table></div>
+<p>Organization-scoped feeds <b>cannot be converted</b> to project-scoped feeds.</p>`},
+    {h:"Feed roles", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Permission</th><th>Feed Reader</th><th>Feed and Upstream Reader (Collaborator)</th><th>Feed Publisher (Contributor)</th><th>Feed Owner</th></tr>
+<tr><td>List, download, install, restore</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Save packages from upstream sources</td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Publish, promote to a view, deprecate / unlist / yank</td><td></td><td></td><td>✓</td><td>✓</td></tr>
+<tr><td>Delete / unpublish, add upstreams, allow external versions, edit feed settings, delete the feed</td><td></td><td></td><td></td><td>✓</td></tr>
+</table></div>
+<p>Project Collection Administrators and Azure Artifacts Administrators are Feed Owner on all feeds. <b>Azure Artifacts settings</b> control who can create and administer feeds.</p>`},
+    {h:"Pipeline identities", lang:"text", code:`Project-level identity:       [Project name] Build Service ([Organization name])
+Organization-level identity:  Project Collection Build Service ([Organization name])
+
+Default role on a feed:  Feed and Upstream Reader (Collaborator)   → restore + save from upstreams
+To publish from a pipeline: give BOTH identities Feed Publisher (Contributor)`}
+  ],
+  tip:`"Pipeline can restore but gets 403 when pushing" = the build identity needs <b>Feed Publisher (Contributor)</b>. "Restore works but new public packages aren't cached" = needs at least <b>Collaborator</b>. Only the <b>Owner</b> deletes packages, manages upstream sources and edits feed settings.`,
+  exercises:[
+    {id:"fd1", type:"match", title:"Least-privilege feed roles",
+     q:`Give each person or identity the <b>least</b> privileged feed role that lets them do the job.`,
+     choices:["Feed Reader","Feed and Upstream Reader (Collaborator)","Feed Publisher (Contributor)","Feed Owner"],
+     rows:[
+       ["A tester who only installs packages that are already in the feed","Feed Reader"],
+       ["A pipeline that restores packages and must save new versions from nuget.org through the feed","Feed and Upstream Reader (Collaborator)"],
+       ["A release pipeline that publishes packages and promotes them to @Release","Feed Publisher (Contributor)"],
+       ["A lead who adds PyPI as an upstream source","Feed Owner"],
+       ["A maintainer who deprecates an old npm version","Feed Publisher (Contributor)"],
+       ["An admin who sets up retention policies and deletes package versions","Feed Owner"]
+     ],
+     hint:`Saving from upstreams is the step between Reader and Contributor. Anything that changes the feed's configuration or deletes content is Owner-only.`,
+     why:`Reader can list and install. Collaborator adds saving packages from upstream sources. Contributor adds publish, promote, deprecate/unlist/yank. Owner adds delete, upstream sources, allowing external versions, retention and other feed settings.`},
+    {id:"fd2", type:"mc", title:"403 on push",
+     q:`A YAML pipeline restores from the project-scoped feed <code>shared</code> without problems, but the push step fails with <i>403 Forbidden: User 'Web Build Service (contoso)' lacks permission to complete this action</i>. What's the fix with the least privilege?`,
+     options:[
+       "Add the build service identity to the Project Administrators group",
+       "Assign Feed Publisher (Contributor) on the feed to the Project Collection Build Service and the project's Build Service",
+       "Assign Feed Owner on the feed to the project's Build Service",
+       "Create a PAT with full access and store it as a secret variable"
+     ], answer:1,
+     hint:`Restoring works, so the identity already has the default role. Publishing needs one role higher.`,
+     why:`Build identities get Feed and Upstream Reader (Collaborator) by default, which allows restore but not publish. The docs say to give both the Project Collection Build Service and the project-level Build Service the <b>Feed Publisher (Contributor)</b> role. Owner or project admin is more than needed, and a full-access PAT is a security risk.`},
+    {id:"fd3", type:"multi", title:"Project vs organization scope",
+     q:`Which statements about feed scopes are true? <i>Select all that apply.</i>`,
+     options:[
+       "A project-scoped feed's URL contains the project name",
+       "A project-scoped feed inherits the visibility of its project",
+       "An organization-scoped feed can be converted into a project-scoped feed in Feed settings",
+       "Microsoft recommends scoping new feeds to a project",
+       "An organization-scoped feed always appears in the feeds dropdown",
+       "Project-scoped feeds can only hold one package type"
+     ], answer:[0,1,3,4],
+     hint:`One statement is about a one-way door, one about package types: a feed can mix them.`,
+     why:`Project-scoped URLs include <code>/PROJECT/</code>, the feed inherits project visibility, and project scope is the recommended default. Organization-scoped feeds always show in the dropdown, are private by default and <b>cannot</b> be converted. Any feed can hold several package types.`},
+    {id:"fd4", type:"fill", title:"Build the feed URLs", mono:true,
+     q:`Organization <code>contoso</code>, project <code>Web</code>, project-scoped feed <code>shared</code>. Complete the URLs.`,
+     tpl:`NuGet: https://pkgs.dev.azure.com/contoso/[[0]]/[[1]]/shared/nuget/[[2]]/index.json
+npm:   https://pkgs.dev.azure.com/contoso/Web/_packaging/shared/npm/[[3]]/`,
+     blanks:[["Web"],["_packaging"],["v3"],["registry"]],
+     hint:`Project-scoped URLs contain the project. The path segment before the feed name starts with an underscore.`,
+     why:`Azure Artifacts URLs look like <code>https://pkgs.dev.azure.com/ORG[/PROJECT]/_packaging/FEED/&lt;type&gt;/…</code>. NuGet uses the v3 service index <code>nuget/v3/index.json</code>; npm uses <code>npm/registry/</code>. An organization-scoped feed simply drops the project segment.`},
+    {id:"fd5", type:"mc", title:"A feed in another project",
+     q:`A pipeline in project <b>Mobile</b> must restore packages from the project-scoped feed <code>shared</code> in project <b>Web</b> (same organization), including saving new packages from upstreams. What do you configure?`,
+     options:[
+       "Nothing: all pipelines in an organization can read every project-scoped feed",
+       "Add Mobile's Build Service to the Readers group of project Web, and give it Feed and Upstream Reader (Collaborator) on the feed",
+       "Give Mobile's Build Service Feed Owner on the feed",
+       "Convert the feed to organization scope"
+     ], answer:1,
+     hint:`Two levels of access: the project that hosts the feed, and the feed itself.`,
+     why:`To reach a project-scoped feed in another project, the pipeline's build service needs access to the hosting project (Readers group) and a feed role. Collaborator is enough to restore and save from upstreams. Feed Owner is far too much, and org-scoped feeds can't be converted anyway (the reverse isn't the fix either).`}
+  ]
+},
+/* ================================================================ 3 */
+{
+  group:"Azure Artifacts",
+  title:"Upstream sources",
+  tag:"public registries · other feeds · saved packages · search order",
+  intro:`<b>Upstream sources</b> let one feed serve your own packages <i>and</i> packages from public registries or other Azure Artifacts feeds. Any package installed through the feed from an upstream is <b>saved</b> into the feed, so builds keep working even if the public registry is down, and your config files only need one source.`,
+  sections:[
+    {h:"Common public upstreams", lang:"text", code:`NuGet   → nuget.org
+npm     → npmjs.com
+Python  → PyPI
+Maven   → Maven Central (and other public Maven repositories)
+Cargo   → crates.io
+Other Azure Artifacts feeds → upstream to a view of that feed (e.g. shared@Release)`},
+    {h:"Search order", lang:"text", code:`1. Packages published directly to the feed
+2. Packages already saved from an upstream source
+3. Upstream sources, in the order listed in the feed settings`,
+     p:`Clients like NuGet query all configured sources in parallel and take whatever answers first, which makes restores non-deterministic. A single feed with upstreams gives a fixed order. If you mix public registries and other feeds, Microsoft recommends listing the <b>public registries first</b>, unless you deliberately rebuild patched OSS packages internally, in which case that source goes first.`},
+    {h:"Rules worth knowing", after:`<ul class="tips">
+<li>Saving from an upstream needs <b>Feed and Upstream Reader (Collaborator)</b> or higher. A Reader can install only what's already saved.</li>
+<li>You <b>can't publish</b> a version that already exists in an enabled upstream (for example <code>Newtonsoft.Json 10.0.3</code> with nuget.org enabled). To override: disable the upstream, publish, re-enable.</li>
+<li>Saved packages stay in the feed even if the upstream is disabled or removed (versions are immutable).</li>
+<li>To upstream to a feed in <b>another organization</b>, its owner shares the view with <i>All feeds and people in organizations associated with my Microsoft Entra tenant</i>.</li>
+<li><b>Allow externally sourced versions</b> is off by default and can only be switched on per package by a <b>Feed Owner</b>. For a package name that has private versions in your feed, new versions of that name from public registries are blocked: protection against <b>dependency confusion</b> (an attacker publishing your internal package name publicly with a higher version).</li>
+<li>Feed settings → Upstream sources shows the <b>health status</b> of each upstream. A failing upstream stops metadata refreshes for that protocol.</li>
+</ul>`}
+  ],
+  tip:`"Builds must keep working when nuget.org/npmjs is unavailable" or "simplify config to one source" = <b>upstream sources</b> on one feed, with only that feed in <code>nuget.config</code> / <code>.npmrc</code>. "Share packages from team A's feed with team B's feed" = add A's feed <b>view</b> (usually <code>@Release</code>) as an upstream of B's feed.`,
+  exercises:[
+    {id:"up1", type:"order", title:"Where does the feed look first?",
+     q:`Put the places an Azure Artifacts feed searches for a requested package in the right order.`,
+     items:[
+       "Packages published directly to the feed",
+       "Packages previously saved from an upstream source",
+       "The first upstream source in the feed's upstream list",
+       "The second upstream source in the feed's upstream list"
+     ],
+     hint:`Local content first, then the upstreams in their configured order.`,
+     why:`The feed checks its own published packages, then packages it already saved from upstreams, then each upstream source in the order configured in Feed settings. That fixed order is what makes restores deterministic.`},
+    {id:"up2", type:"mc", title:"The package that wasn't saved",
+     q:`A developer runs <code>npm install left-pad</code> against the team's feed, which has npmjs as an upstream. The install succeeds, but the package never shows up in the feed and a later build fails while npmjs is down. The developer has the <b>Feed Reader</b> role. Why?`,
+     options:[
+       "npm packages are never saved from upstreams, only NuGet packages are",
+       "Saving packages from upstream sources requires Feed and Upstream Reader (Collaborator) or higher",
+       "The feed must be organization-scoped for upstream saving to work",
+       "Upstream packages are only saved after they are promoted to @Release"
+     ], answer:1,
+     hint:`Look at what separates Feed Reader from the next role up.`,
+     why:`Azure Artifacts saves a copy of a package installed from an upstream only when the requester is a Collaborator or higher. Readers can consume what's already in the feed. Give developers and build identities Collaborator so their installs populate the feed.`},
+    {id:"up3", type:"mc", title:"Publishing a patched public package",
+     q:`Your security team patched <code>Newtonsoft.Json 10.0.3</code> and wants to publish their build under the same version to your feed, which has nuget.org enabled as an upstream. The push is rejected. What do you do?`,
+     options:[
+       "Use the --force flag on dotnet nuget push",
+       "Disable the nuget.org upstream, publish the package, then re-enable the upstream",
+       "Delete Newtonsoft.Json 10.0.3 from nuget.org",
+       "Promote the package to @Release first, then publish"
+     ], answer:1,
+     hint:`The documented override procedure has three steps.`,
+     why:`You can't publish a version that already exists in an enabled upstream. The documented workaround is to disable the relevant upstream, publish your version, then re-enable the upstream. There is no force flag that overrides it.`},
+    {id:"up4", type:"lines", title:"Two sources too many", prose:false,
+     q:`This <code>nuget.config</code> should restore everything through the <code>shared</code> feed, which already has nuget.org as an upstream. Click the <b>two</b> lines that undermine a deterministic, single-feed restore.`,
+     code:[
+       `<?xml version="1.0" encoding="utf-8"?>`,
+       `<configuration>`,
+       `  <packageSources>`,
+       `    <clear />`,
+       `    <add key="shared" value="${FEED_NUGET}" />`,
+       `    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />`,
+       `    <add key="community" value="https://www.myget.org/F/community/api/v3/index.json" />`,
+       `  </packageSources>`,
+       `</configuration>`
+     ], answer:[5,6],
+     hint:`<code>&lt;clear /&gt;</code> is good: it drops sources from higher-level config files. What else makes NuGet query several sources in parallel?`,
+     why:`With several sources, NuGet queries them in parallel and uses the first answer, so the result can change between restores, and packages fetched directly from nuget.org bypass the feed (they aren't saved, scanned or governed). Keep exactly one source, the feed, and let its upstream sources reach nuget.org. <code>&lt;clear /&gt;</code> makes sure no other sources sneak in from machine-level config.`},
+    {id:"up5", type:"mc", title:"Upstream across organizations",
+     q:`Team B's feed (organization <b>fabrikam-apps</b>) should use team A's feed <code>core</code> (organization <b>fabrikam-core</b>, same Microsoft Entra tenant) as an upstream source, but only validated packages. What must team A's feed owner do?`,
+     options:[
+       "Make the whole project public",
+       "Share the core feed's @Release view with All feeds and people in organizations associated with my Microsoft Entra tenant",
+       "Grant team B's users Feed Owner on core",
+       "Nothing; upstream sources work across any organizations by default"
+     ], answer:1,
+     hint:`Upstreams point at a view, and that view must be visible across organizations in the tenant.`,
+     why:`For an upstream in another organization, the target feed owner edits the view's permissions and shares it with all feeds and people in organizations associated with the Entra tenant. Using the <code>@Release</code> view limits team B to validated packages.`}
+  ]
+},
+/* ================================================================ 4 */
+{
+  group:"Azure Artifacts",
+  title:"Views & promotion",
+  tag:"@local · @prerelease · @release · promote · Feed@View",
+  intro:`A <b>view</b> is a read-only filter over a feed that shows a subset of package versions. Every feed starts with three: <code>@Local</code> (the default view), <code>@Prerelease</code> and <code>@Release</code>. You <b>publish</b> only to the feed itself (packages appear in <code>@Local</code>), then <b>promote</b> versions to other views once they meet a quality bar.`,
+  sections:[
+    {h:"Nature vs quality", p:`A version number is chosen <i>before</i> validation, so it can tell consumers the <b>nature and risk</b> of a change (SemVer: major, minor, patch). The <b>quality</b> is only known <i>after</i> testing. Views communicate quality: promote to <code>@Prerelease</code> for early adopters and to <code>@Release</code> when validated. Consumers that point at <code>@Release</code> only ever see validated versions.`},
+    {h:"How views behave", lang:"text", code:`@Local       all packages published to the feed + packages saved from upstreams
+             default view; you can change the default, but you still publish to the feed
+@Prerelease  suggested view: rename or delete it if you like
+@Release     suggested view: rename or delete it if you like
+custom       Feed settings → Views → Add view
+
+Promote:   Feed Publisher (Contributor) or Owner; UI, REST API (JSON Patch on the version)
+Demote:    not supported. Once promoted, a version stays in that view
+Retention: package versions in a view are exempt from retention policies
+Types:     NuGet, npm, Maven, Python, Cargo and Universal Packages`},
+    {h:"Consuming a view", lang:"text", code:`NuGet  https://pkgs.dev.azure.com/contoso/Web/_packaging/shared@Release/nuget/v3/index.json
+npm    https://pkgs.dev.azure.com/contoso/Web/_packaging/shared@Release/npm/registry/`,
+     p:`View permissions are set per view (Feed settings → Views → Edit → visibility). Careful: people who can access a view can download its packages <b>even without access to the feed</b>, so restrict both if you need full control.`}
+  ],
+  tip:`"Consumers must only get packages that passed testing" = <b>promote to @Release</b> and have consumers (or downstream feeds) use <code>FEED@Release</code>. "Can we un-promote?" No: there's no demotion. "Keep released versions forever while cleaning up CI builds" = promote releases to a view; views are exempt from retention.`,
+  exercises:[
+    {id:"vw1", type:"order", title:"From CI build to released package",
+     q:`Order the steps of a view-based release flow.`,
+     items:[
+       "The CI pipeline packs version 1.4.0 and publishes it to the feed (it appears in @Local)",
+       "Integration tests restore 1.4.0 from the feed and pass",
+       "A release pipeline promotes 1.4.0 to @Prerelease for early adopters",
+       "After a week without issues, 1.4.0 is promoted to @Release",
+       "Other teams restore 1.4.0 through shared@Release"
+     ],
+     hint:`You always publish to the feed itself; views come later, in increasing order of confidence.`,
+     why:`Publishing always lands in the feed's base (@Local). Promotion to @Prerelease and then @Release marks increasing quality, and consumers who point at <code>shared@Release</code> only see versions that went through the whole flow.`},
+    {id:"vw2", type:"fill", title:"Point consumers at the release view", mono:true,
+     q:`Complete the NuGet source URL so consumers only see packages promoted to the release view of the <code>shared</code> feed.`,
+     tpl:`https://pkgs.dev.azure.com/contoso/Web/_packaging/shared[[0]]/nuget/v3/index.json`,
+     blanks:[["@Release","@release"]],
+     hint:`Views are addressed by appending them to the feed name.`,
+     why:`The <code>FEED@VIEW</code> form (here <code>shared@Release</code>) selects a view in the feed URL. The same pattern works for npm, Maven and Python, and for upstream sources that point at another feed's view.`},
+    {id:"vw3", type:"multi", title:"View facts",
+     q:`Which statements about feed views are true? <i>Select all that apply.</i>`,
+     options:[
+       "You can rename or delete the @Prerelease and @Release views",
+       "You can publish a package directly into @Release",
+       "A promoted package can be demoted back to @Local",
+       "Promoting requires the Feed Publisher (Contributor) or Feed Owner role",
+       "Package versions in a view are exempt from retention policies",
+       "Someone with access to a view can download its packages even without feed permissions"
+     ], answer:[0,3,4,5],
+     hint:`Two statements describe things Azure Artifacts explicitly doesn't support.`,
+     why:`@Prerelease and @Release are suggestions you can rename or delete. You always publish to the feed (@Local) and promote afterwards, with Contributor or Owner. There's no demotion. Versions in views are kept by retention, and view access works independently of feed access, which is why you restrict both when needed.`},
+    {id:"vw4", type:"mc", title:"Why not put quality in the version?",
+     q:`A team proposes to skip views and instead publish <code>1.4.0-untested</code>, then republish the same bits as <code>1.4.0</code> once tests pass. What's the main argument for using views instead?`,
+     options:[
+       "Views compress packages, saving storage",
+       "Quality is only known after validation; promoting the same immutable version to a view avoids rebuilding or republishing different bits",
+       "SemVer doesn't allow prerelease labels",
+       "Views are required to publish to an Azure Artifacts feed"
+     ], answer:1,
+     hint:`Think about what changes between "built" and "validated": the bits, or our confidence in them?`,
+     why:`The version (nature and risk) is decided before validation, the quality after. Repackaging under a new version means the released bits are not the exact bits you tested. Promotion keeps the same immutable package and only changes which view shows it.`}
+  ]
+},
+/* ================================================================ 5 */
+{
+  group:"Azure Artifacts",
+  title:"Client configuration",
+  tag:"nuget.config · .npmrc · pip · Maven settings.xml",
+  intro:`Every package client needs to know <b>where</b> to get packages and <b>how</b> to authenticate. The <i>where</i> belongs in a config file that's committed with the code; the <i>how</i> (tokens) never does. Locally, credential helpers handle authentication; in pipelines, the authenticate tasks do.`,
+  sections:[
+    {h:"NuGet: nuget.config", file:"nuget.config (repository root)", lang:"xml", code:`<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />   <!-- ignore sources from user- and machine-level config files -->
+    <add key="shared" value="https://pkgs.dev.azure.com/contoso/Web/_packaging/shared/nuget/v3/index.json" />
+  </packageSources>
+</configuration>`,
+     p:`Locally, the <b>Azure Artifacts Credential Provider</b> signs you in for <code>dotnet</code>, <code>nuget.exe</code> and MSBuild. `},
+    {h:"Several sources? Package source mapping", p:`If you can't use a single feed, <b>package source mapping</b> pins package ID patterns to sources, a defence against dependency confusion. Every key in the mapping must match a key in <code>packageSources</code>.`, lang:"xml", code:`<packageSourceMapping>
+  <packageSource key="nuget.org">
+    <package pattern="*" />
+  </packageSource>
+  <packageSource key="shared">
+    <package pattern="Contoso.*" />   <!-- most specific pattern wins -->
+  </packageSource>
+</packageSourceMapping>`},
+    {h:"npm: .npmrc", file:".npmrc (project, committed)", lang:"ini", code:`; everything through the feed:
+registry=https://pkgs.dev.azure.com/contoso/Web/_packaging/shared/npm/registry/
+
+; or only one scope through the feed, the rest from npmjs:
+; @contoso:registry=https://pkgs.dev.azure.com/contoso/Web/_packaging/shared/npm/registry/`,
+     p:`Credentials go in your <b>user-level</b> <code>~/.npmrc</code> (the feed's <i>Connect to feed</i> page shows the lines) and never in the repository. In pipelines, <code>npmAuthenticate@0</code> adds them to the project <code>.npmrc</code> at build time.`},
+    {h:"Python and Maven", lang:"text", code:`pip    index URL: https://pkgs.dev.azure.com/ORG/PROJECT/_packaging/FEED/pypi/simple/
+       pipeline: PipAuthenticate@1 sets PIP_INDEX_URL (or only PIP_EXTRA_INDEX_URL
+                 when onlyAddExtraIndex: true, so pypi.org is consulted first)
+twine  pipeline: TwineAuthenticate@1 writes a .pypirc and exposes its path as $(PYPIRC_PATH)
+Maven  pom.xml <repository><id>shared</id><url>…/_packaging/shared/maven/v1</url>
+       settings.xml <server><id>shared</id> … credentials
+       → the <id> values must match; MavenAuthenticate@0 writes the server entries
+         into ~/.m2/settings.xml`}
+  ],
+  tip:`Commit the <i>source</i> (nuget.config, .npmrc, pom.xml), never the <i>secret</i>. Use <code>&lt;clear /&gt;</code> plus a single feed with upstreams for deterministic restores. If the scenario says "several sources, protect against dependency confusion", think <b>package source mapping</b> (NuGet) or <b>scoped registries</b> (npm).`,
+  exercises:[
+    {id:"cf1", type:"text", lang:"xml", title:"Write a single-feed nuget.config",
+     q:`Write a <code>nuget.config</code> that restores <b>only</b> from the project-scoped feed <code>shared</code> (organization <code>contoso</code>, project <code>Web</code>), ignoring any sources defined in user- or machine-level config files. Use any key name you like.`,
+     starter:`<?xml version="1.0" encoding="utf-8"?>
+`,
+     checks:[
+       {l:"Root element is <configuration>", t:a => a.root() === "configuration"},
+       {l:"<packageSources> sits inside <configuration>", t:a => a.has("configuration/packageSources")},
+       {l:"<clear /> inside <packageSources>", t:a => a.has("packageSources/clear")},
+       {l:"Exactly one <add> source", t:a => a.count("packageSources/add") === 1},
+       {l:"The source has a non-empty key", t:a => a.has("packageSources/add", {key:/\S/})},
+       {l:"…and points to the shared feed's NuGet v3 URL", t:a => a.has("packageSources/add", {value:new RegExp("^" + reEsc(FEED_NUGET) + "$", "i")})},
+       {l:"<clear /> comes before <add>", t:a => a.first("packageSources/clear") < a.first("packageSources/add")}
+     ],
+     hint:`Structure: <code>configuration → packageSources → clear, add</code>. The URL pattern is <code>https://pkgs.dev.azure.com/ORG/PROJECT/_packaging/FEED/nuget/v3/index.json</code>.`,
+     solution:`<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="shared" value="${FEED_NUGET}" />
+  </packageSources>
+</configuration>`,
+     why:`<code>&lt;clear /&gt;</code> removes sources inherited from higher-level config files (NuGet merges several), so the feed really is the only source. With nuget.org added as an upstream of the feed, public packages still restore, but through the feed, where they're saved and governed.`},
+    {id:"cf2", type:"text", lang:"ini", title:"Route one npm scope to the feed",
+     q:`Write the <b>project</b> <code>.npmrc</code> so that packages in the <code>@contoso</code> scope come from the <code>shared</code> feed (org <code>contoso</code>, project <code>Web</code>), while all other packages keep coming from the default public registry. The file is committed to Git.`,
+     starter:`; .npmrc
+`,
+     checks:[
+       {l:"A scoped registry line for @contoso", t:a => a.lines.some(l => /^@contoso:registry\s*=/i.test(l))},
+       {l:"…pointing to the shared feed's npm registry URL", t:a => a.lines.some(l => /^@contoso:registry\s*=\s*https:\/\/pkgs\.dev\.azure\.com\/contoso\/Web\/_packaging\/shared\/npm\/registry\/?$/i.test(l))},
+       {l:"The default registry is not overridden", t:a => !a.lines.some(l => /^registry\s*=/i.test(l))},
+       {l:"No credentials in a committed file", t:a => !/_authToken|_password|_auth\s*=|username\s*=/i.test(a.src)}
+     ],
+     hint:`The syntax is <code>@scope:registry=URL</code>. The npm endpoint of a feed ends in <code>/npm/registry/</code>.`,
+     solution:`; only the @contoso scope comes from the Azure Artifacts feed
+@contoso:registry=https://pkgs.dev.azure.com/contoso/Web/_packaging/shared/npm/registry/`,
+     why:`A scoped registry sends every <code>@contoso/*</code> request to the feed, so nobody can slip a public package with the same scoped name into your builds. The credentials for that URL live in the user-level <code>~/.npmrc</code> locally and are injected by <code>npmAuthenticate@0</code> in pipelines.`},
+    {id:"cf3", type:"mc", title:"Where does the token go?",
+     q:`A developer needs a personal access token to restore npm packages from the feed on her laptop. Where should the credential lines go?`,
+     options:[
+       "In the project .npmrc, committed so the whole team can use it",
+       "In her user-level ~/.npmrc, outside the repository",
+       "In package.json under publishConfig",
+       "In a pipeline variable called NPM_TOKEN that she reads locally"
+     ], answer:1,
+     hint:`The project file is committed. Secrets never are.`,
+     why:`npm merges the project and user <code>.npmrc</code> files. Keep the registry URL in the committed project file and the credentials in the user-level file, which never enters source control. In pipelines, <code>npmAuthenticate@0</code> provides credentials without any stored token.`},
+    {id:"cf4", type:"fill", title:"Maven and pip authentication",
+     q:`Complete the facts.`,
+     tpl:`In Maven, the &lt;server&gt; entry in settings.xml is matched to the &lt;repository&gt; in pom.xml by its [[0]] element.<br>
+MavenAuthenticate@0 writes the server entries into the [[1]] file in the agent user's .m2 folder.<br>
+PipAuthenticate@1 sets the [[2]] environment variable; with onlyAddExtraIndex: true it only sets [[3]], so pypi.org is consulted first.<br>
+TwineAuthenticate@1 exposes the path to its generated .pypirc in the [[4]] variable.`,
+     blanks:[["id","<id>"],["settings.xml"],["PIP_INDEX_URL"],["PIP_EXTRA_INDEX_URL"],["PYPIRC_PATH","$(PYPIRC_PATH)"]],
+     hint:`Maven matches servers and repositories by an identifier. pip has a primary index and extra indexes.`,
+     why:`Maven looks up credentials for a repository by matching <code>&lt;id&gt;</code> values, so the id in <code>pom.xml</code> must equal the feed name you pass to <code>MavenAuthenticate@0</code>, which writes <code>~/.m2/settings.xml</code>. <code>PipAuthenticate@1</code> sets <code>PIP_INDEX_URL</code> (or <code>PIP_EXTRA_INDEX_URL</code> only), and twine uploads with <code>--config-file $(PYPIRC_PATH)</code>.`},
+    {id:"cf5", type:"text", lang:"xml", title:"Package source mapping",
+     q:`Your company can't add upstreams yet, so <code>nuget.config</code> must list two sources: <code>nuget.org</code> (<code>https://api.nuget.org/v3/index.json</code>) and the <code>shared</code> feed. To block dependency confusion, map package IDs starting with <code>Contoso.</code> to the feed and everything else to nuget.org. Clear inherited sources too.`,
+     starter:`<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+</configuration>
+`,
+     checks:[
+       {l:"<packageSources> with <clear />", t:a => a.has("packageSources/clear")},
+       {l:"A source for https://api.nuget.org/v3/index.json", t:a => a.has("packageSources/add", {value:/^https:\/\/api\.nuget\.org\/v3\/index\.json$/i})},
+       {l:"A source for the shared feed", t:a => a.has("packageSources/add", {value:new RegExp("^" + reEsc(FEED_NUGET) + "$", "i")})},
+       {l:"<packageSourceMapping> inside <configuration>", t:a => a.has("configuration/packageSourceMapping")},
+       {l:"The feed's key is mapped to the pattern Contoso.*", t:a => { const k = a.keyOf(FEED_NUGET); return !!k && a.mapped(k).some(p => /^contoso\.\*$/i.test(p)); }},
+       {l:"nuget.org's key is mapped to the pattern *", t:a => { const k = a.keyOf("https://api.nuget.org/v3/index.json"); return !!k && a.mapped(k).includes("*"); }},
+       {l:"The feed doesn't also claim *", t:a => { const k = a.keyOf(FEED_NUGET); return !!k && !a.mapped(k).includes("*"); }}
+     ],
+     hint:`Each <code>&lt;packageSource key="…"&gt;</code> in the mapping must use the same key as an <code>&lt;add key="…"&gt;</code> under packageSources, and contains <code>&lt;package pattern="…" /&gt;</code> children.`,
+     solution:`<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+    <add key="shared" value="${FEED_NUGET}" />
+  </packageSources>
+  <packageSourceMapping>
+    <packageSource key="nuget.org">
+      <package pattern="*" />
+    </packageSource>
+    <packageSource key="shared">
+      <package pattern="Contoso.*" />
+    </packageSource>
+  </packageSourceMapping>
+</configuration>`,
+     why:`With package source mapping, NuGet only looks for a package in the sources its ID maps to, and the most specific pattern wins. <code>Contoso.Logging</code> can then only come from the feed, even if someone publishes a higher <code>Contoso.Logging</code> to nuget.org. The keys in the mapping must match the keys in packageSources.`}
+  ]
+},
+/* ================================================================ 6 */
+{
+  group:"Pipelines",
+  title:"Publish & consume in Azure Pipelines",
+  tag:"NuGetAuthenticate · npmAuthenticate · Twine · Maven · Universal Packages",
+  intro:`In Azure Pipelines, the <b>authenticate tasks</b> give package clients short-lived credentials for Azure Artifacts feeds (using the pipeline's build identity), so you never store a token. Then you run the normal client commands. For feeds in <b>another organization</b> or external registries, you add a <b>service connection</b> (typically with a PAT that has <i>Packaging: Read &amp; write</i>).`,
+  sections:[
+    {h:"Which task for which client", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Client</th><th>Task</th><th>Key inputs</th></tr>
+<tr><td>dotnet / nuget.exe / MSBuild</td><td><code>NuGetAuthenticate@1</code></td><td><code>nuGetServiceConnections</code> (only for feeds outside the org / external)</td></tr>
+<tr><td>dotnet (restore, pack, push)</td><td><code>DotNetCoreCLI@2</code></td><td><code>command</code>, <code>feedsToUse</code>, <code>vstsFeed</code>, <code>versioningScheme</code>, <code>nuGetFeedType</code>, <code>publishVstsFeed</code></td></tr>
+<tr><td>npm</td><td><code>npmAuthenticate@0</code></td><td><code>workingFile</code> (the .npmrc), <code>customEndpoint</code> (external)</td></tr>
+<tr><td>pip (install)</td><td><code>PipAuthenticate@1</code></td><td><code>artifactFeeds</code>, <code>onlyAddExtraIndex</code></td></tr>
+<tr><td>twine (publish)</td><td><code>TwineAuthenticate@1</code></td><td><code>artifactFeed</code> → use <code>$(PYPIRC_PATH)</code></td></tr>
+<tr><td>Maven / Gradle</td><td><code>MavenAuthenticate@0</code></td><td><code>artifactsFeeds</code>, <code>mavenServiceConnections</code></td></tr>
+<tr><td>Universal Packages</td><td><code>UniversalPackages@0</code></td><td><code>command</code>, <code>vstsFeedPublish</code>, <code>vstsFeedPackagePublish</code>, <code>versionOption</code></td></tr>
+</table></div>
+<p>Feed names for project-scoped feeds are written <code>PROJECT/FEED</code> (for example <code>Web/shared</code>); organization-scoped feeds use just the feed name.</p>`},
+    {h:"Pack and push a NuGet package", code:`steps:
+- task: DotNetCoreCLI@2
+  displayName: Pack
+  inputs:
+    command: pack
+    packagesToPack: 'src/**/*.csproj'
+    versioningScheme: byPrereleaseNumber     # X.Y.Z-ci-datetime
+    majorVersion: '2'
+    minorVersion: '1'
+    patchVersion: '0'
+
+- task: DotNetCoreCLI@2
+  displayName: Push
+  inputs:
+    command: push
+    packagesToPush: '$(Build.ArtifactStagingDirectory)/*.nupkg'
+    nuGetFeedType: internal
+    publishVstsFeed: 'Web/shared'`,
+     p:`<code>versioningScheme</code> options: <code>off</code> (version from the project), <code>byPrereleaseNumber</code> (X.Y.Z-ci-datetime), <code>byEnvVar</code> (with <code>versionEnvVar</code>), <code>byBuildNumber</code> (the build number must be a version). With plain CLI commands, run <code>NuGetAuthenticate@1</code> first and push with <code>-ApiKey az</code> (any non-empty value; the feed ignores it).`},
+    {h:"Universal Packages", code:`- task: UniversalPackages@0
+  inputs:
+    command: publish
+    publishDirectory: '$(Build.ArtifactStagingDirectory)'
+    vstsFeedPublish: 'Web/shared'
+    vstsFeedPackagePublish: 'fraud-model'   # lowercase letters, numbers, dashes
+    versionOption: patch                    # major | minor | patch | custom (+ versionPublish)
+    packagePublishDescription: 'Fraud detection model'`,
+     p:`From a terminal: <code>az artifacts universal publish</code> / <code>download</code> (Azure DevOps CLI extension).`}
+  ],
+  tip:`Publishing from a pipeline = authenticate task (or the built-in auth of <code>DotNetCoreCLI</code>/<code>UniversalPackages</code>) + <b>Feed Publisher (Contributor)</b> for the build identities. Feed in a different organization = PAT in the <i>target</i> org + service connection in the <i>pipeline's</i> org + the task's service-connection input.`,
+  exercises:[
+    {id:"pp1", type:"match", title:"Pick the task",
+     q:`Match each pipeline need to the task that handles it.`,
+     choices:["NuGetAuthenticate@1","npmAuthenticate@0","PipAuthenticate@1","TwineAuthenticate@1","MavenAuthenticate@0","UniversalPackages@0"],
+     rows:[
+       ["Run <code>nuget.exe push</code> to an Azure Artifacts feed from a script step","NuGetAuthenticate@1"],
+       ["Run <code>npm ci</code> against the registry in the repo's .npmrc","npmAuthenticate@0"],
+       ["<code>pip install</code> internal packages from a feed","PipAuthenticate@1"],
+       ["Upload wheels with <code>twine upload</code>","TwineAuthenticate@1"],
+       ["<code>mvn deploy</code> to a feed listed in pom.xml","MavenAuthenticate@0"],
+       ["Publish a folder of model files as a versioned package","UniversalPackages@0"]
+     ],
+     hint:`pip installs and twine uploads have different tasks.`,
+     why:`Each client has its own authenticate task. Pip (install) and twine (publish) are separate on purpose: <code>PipAuthenticate@1</code> sets index URLs, <code>TwineAuthenticate@1</code> writes a .pypirc. Universal Packages are both packed and published by <code>UniversalPackages@0</code>.`},
+    {id:"pp2", type:"text", lang:"yaml", title:"Pack and push with a CI version",
+     q:`Write the <code>steps</code> that:
+      <ul class="tips">
+        <li>pack <code>src/Contoso.Utils/Contoso.Utils.csproj</code> with <code>DotNetCoreCLI@2</code>, versioned automatically as <b>1.4.0-ci-&lt;date and time&gt;</b></li>
+        <li>push the resulting <code>.nupkg</code> files to the project-scoped feed <code>shared</code> in project <code>Web</code> of the same organization</li>
+      </ul>`,
+     starter:`steps:
+`,
+     checks:[
+       {l:"A DotNetCoreCLI@2 step with command: pack", t:a => a.item("**steps", {task:/^DotNetCoreCLI@2$/i, "inputs.command":"pack"})},
+       {l:"…packing the Contoso.Utils project", t:a => a.item("**steps", {"inputs.command":"pack", "inputs.packagesToPack":/Contoso\.Utils\.csproj$/i}) || a.item("**steps", {"inputs.command":"pack", "inputs.searchPatternPack":/Contoso\.Utils\.csproj$/i})},
+       {l:"versioningScheme: byPrereleaseNumber", t:a => a.item("**steps", {"inputs.command":"pack", "inputs.versioningScheme":"byPrereleaseNumber"})},
+       {l:"Major 1, minor 4, patch 0", t:a => [["majorVersion","requestedMajorVersion","1"],["minorVersion","requestedMinorVersion","4"],["patchVersion","requestedPatchVersion","0"]].every(([x, y, v]) => a.item("**steps", {"inputs.command":"pack", ["inputs." + x]:v}) || a.item("**steps", {"inputs.command":"pack", ["inputs." + y]:v}))},
+       {l:"A DotNetCoreCLI@2 step with command: push", t:a => a.item("**steps", {task:/^DotNetCoreCLI@2$/i, "inputs.command":"push"})},
+       {l:"push targets the internal feed Web/shared", t:a => a.item("**steps", {"inputs.command":"push", "inputs.publishVstsFeed":/^Web\/shared$/i}) || a.item("**steps", {"inputs.command":"push", "inputs.feedPublish":/^Web\/shared$/i})},
+       {l:"nuGetFeedType is internal (or left at its default)", t:a => !a.item("**steps", {"inputs.command":"push", "inputs.nuGetFeedType":/^(?!internal$)/i})},
+       {l:"Pack runs before push", t:a => a.first("**steps[].inputs.command", "pack") < a.first("**steps[].inputs.command", "push")}
+     ],
+     hint:`"Date and time" is the <code>byPrereleaseNumber</code> scheme, which needs <code>majorVersion</code>, <code>minorVersion</code> and <code>patchVersion</code>. For an internal push you need <code>publishVstsFeed</code> in <code>PROJECT/FEED</code> form.`,
+     solution:`steps:
+- task: DotNetCoreCLI@2
+  displayName: Pack
+  inputs:
+    command: pack
+    packagesToPack: 'src/Contoso.Utils/Contoso.Utils.csproj'
+    versioningScheme: byPrereleaseNumber
+    majorVersion: '1'
+    minorVersion: '4'
+    patchVersion: '0'
+- task: DotNetCoreCLI@2
+  displayName: Push
+  inputs:
+    command: push
+    packagesToPush: '$(Build.ArtifactStagingDirectory)/*.nupkg'
+    nuGetFeedType: internal
+    publishVstsFeed: 'Web/shared'`,
+     why:`<code>byPrereleaseNumber</code> ("Use the date and time") produces a SemVer prerelease like <code>1.4.0-ci-20261124-101500</code>, so every CI build gets a unique, sortable version below the eventual <code>1.4.0</code>. Packages go to <code>$(Build.ArtifactStagingDirectory)</code> by default, which is what the push step picks up. The build identities still need Feed Publisher (Contributor) on the feed.`},
+    {id:"pp3", type:"text", lang:"yaml", title:"Publish an npm package",
+     q:`The repository has a project <code>.npmrc</code> in its root that points to an Azure Artifacts feed in the <b>same organization</b>. Write the <code>steps</code> that authenticate and then run <code>npm ci</code> and <code>npm publish</code> in script steps.`,
+     starter:`steps:
+`,
+     checks:[
+       {l:"An npmAuthenticate@0 step", t:a => a.item("**steps", {task:/^npmAuthenticate@0$/i})},
+       {l:"…with workingFile pointing to the .npmrc", t:a => a.item("**steps", {task:/^npmAuthenticate@0$/i, "inputs.workingFile":/(^|[\/\\])\.npmrc$/})},
+       {l:"No customEndpoint (the feed is in this organization)", t:a => !a.item("**steps", {task:/^npmAuthenticate@0$/i, "inputs.customEndpoint":/\S/})},
+       {l:"A script step runs npm publish", t:a => a.item("**steps", {script:/\bnpm\s+publish\b/})},
+       {l:"Authentication happens before npm ci and npm publish", t:a => { const au = a.first("**steps[].task", /^npmAuthenticate@0$/i); return au < a.first("**steps[].script", /\bnpm\s+publish\b/) && au < a.first("**steps[].script", /\bnpm\s+ci\b/); }},
+       {l:"No token written into the pipeline", t:a => !/_authToken|_password/i.test(a.src)}
+     ],
+     hint:`<code>npmAuthenticate@0</code> needs <code>inputs.workingFile</code>. Script steps use the <code>script:</code> key.`,
+     solution:`steps:
+- task: NodeTool@0
+  inputs:
+    versionSpec: '20.x'
+- task: npmAuthenticate@0
+  inputs:
+    workingFile: .npmrc
+- script: npm ci
+  displayName: Install
+- script: npm publish
+  displayName: Publish`,
+     why:`<code>npmAuthenticate@0</code> adds credentials for the registries in the given <code>.npmrc</code> for the rest of the job, using the build identity. <code>customEndpoint</code> is only for registries outside the organization (a service connection). Remember to give the build identities Feed Publisher (Contributor) for the publish.`},
+    {id:"pp4", type:"text", lang:"yaml", title:"Upload Python packages with twine",
+     q:`Wheels have been built into <code>dist/</code>. Write the steps that authenticate twine for the project-scoped feed <code>shared</code> in project <code>Web</code> and upload everything in <code>dist/</code> with twine.`,
+     starter:`steps:
+`,
+     checks:[
+       {l:"A TwineAuthenticate@1 step", t:a => a.item("**steps", {task:/^TwineAuthenticate@1$/i})},
+       {l:"…with artifactFeed: Web/shared", t:a => a.item("**steps", {task:/^TwineAuthenticate@1$/i, "inputs.artifactFeed":/^Web\/shared$/i})},
+       {l:"A script runs twine upload", t:a => a.item("**steps", {script:/twine\s+upload/})},
+       {l:"…selecting the repository with -r shared", t:a => a.item("**steps", {script:/twine\s+upload[\s\S]*(-r|--repository)[\s=]+["']?shared\b/})},
+       {l:"…using --config-file $(PYPIRC_PATH)", t:a => a.item("**steps", {script:/twine\s+upload[\s\S]*--config-file[\s=]+["']?\$\(PYPIRC_PATH\)/})},
+       {l:"…uploading from dist/", t:a => a.item("**steps", {script:/twine\s+upload[\s\S]*\bdist\//})},
+       {l:"Authenticate before uploading", t:a => a.first("**steps[].task", /^TwineAuthenticate@1$/i) < a.first("**steps[].script", /twine\s+upload/)}
+     ],
+     hint:`<code>TwineAuthenticate@1</code> takes <code>artifactFeed</code> (singular). The upload command needs both <code>-r FEED_NAME</code> and <code>--config-file $(PYPIRC_PATH)</code>.`,
+     solution:`steps:
+- task: TwineAuthenticate@1
+  inputs:
+    artifactFeed: Web/shared
+- script: python -m twine upload -r shared --config-file $(PYPIRC_PATH) dist/*
+  displayName: Upload to feed`,
+     why:`<code>TwineAuthenticate@1</code> writes a .pypirc with a repository entry named after the feed and puts its path in <code>PYPIRC_PATH</code>. twine needs <code>--config-file</code> to read it and <code>-r</code> to pick the entry. <code>PipAuthenticate@1</code> is the install-side counterpart.`},
+    {id:"pp5", type:"lines", title:"Spot the errors: Universal Package",
+     q:`This step should publish a new patch version of a Universal Package. Click the <b>two</b> faulty lines.`,
+     code:[
+       "- task: UniversalPackages@0",
+       "  displayName: Publish model",
+       "  inputs:",
+       "    command: publish",
+       "    publishDirectory: '$(Build.ArtifactStagingDirectory)'",
+       "    vstsFeedPublish: 'Web/shared'",
+       "    vstsFeedPackagePublish: 'Fraud_Model'",
+       "    versionOption: increment",
+       "    packagePublishDescription: 'Fraud detection model'"
+     ], answer:[6,7],
+     hint:`Check the naming rule for Universal Package names and the allowed values of versionOption.`,
+     why:`Universal Package names must be lowercase and use only letters, numbers and dashes, so <code>fraud-model</code>, not <code>Fraud_Model</code>. <code>versionOption</code> accepts <code>major</code>, <code>minor</code>, <code>patch</code> or <code>custom</code> (with <code>versionPublish</code>); <code>patch</code> takes the latest version in the feed and bumps the patch number.`},
+    {id:"pp6", type:"text", lang:"sh", title:"Publish a Universal Package from the CLI",
+     q:`Write one <code>az</code> command (Azure DevOps CLI extension) that publishes the folder <code>./model</code> as Universal Package <code>fraud-model</code> version <code>1.2.0</code> to the <b>project-scoped</b> feed <code>shared</code> in project <code>Web</code> of organization <code>https://dev.azure.com/contoso</code>. Line continuations are fine.`,
+     starter:``,
+     checks:[
+       {l:"az artifacts universal publish", t:a => /^az\s+artifacts\s+universal\s+publish\b/i.test(a.cmd)},
+       {l:"--organization https://dev.azure.com/contoso", t:a => /\s--organization[\s=]+["']?https:\/\/dev\.azure\.com\/contoso\/?["']?(\s|$)/i.test(a.cmd)},
+       {l:"--project Web", t:a => /\s--project[\s=]+["']?Web["']?(\s|$)/i.test(a.cmd)},
+       {l:"--scope project (it's a project-scoped feed)", t:a => /\s--scope[\s=]+["']?project["']?(\s|$)/i.test(a.cmd)},
+       {l:"--feed shared", t:a => /\s--feed[\s=]+["']?shared["']?(\s|$)/i.test(a.cmd)},
+       {l:"--name fraud-model", t:a => /\s--name[\s=]+["']?fraud-model["']?(\s|$)/.test(a.cmd)},
+       {l:"--version 1.2.0", t:a => /\s--version[\s=]+["']?1\.2\.0["']?(\s|$)/.test(a.cmd)},
+       {l:"--path pointing at the model folder", t:a => /\s--path[\s=]+["']?(\.\/)?model\/?["']?(\s|$)/.test(a.cmd)}
+     ],
+     hint:`Flags: <code>--organization</code>, <code>--project</code>, <code>--scope</code>, <code>--feed</code>, <code>--name</code>, <code>--version</code>, <code>--path</code>. The scope defaults to organization.`,
+     solution:`az artifacts universal publish \\
+  --organization https://dev.azure.com/contoso \\
+  --project Web \\
+  --scope project \\
+  --feed shared \\
+  --name fraud-model \\
+  --version 1.2.0 \\
+  --path ./model`,
+     why:`For a project-scoped feed you pass <code>--scope project</code> and <code>--project</code>; without them the CLI looks for an organization-scoped feed. The matching download is <code>az artifacts universal download</code> with the same feed, name and version plus a target <code>--path</code>.`},
+    {id:"pp7", type:"mc", title:"Publishing to another organization",
+     q:`A pipeline in organization <b>contoso</b> must push NuGet packages to a feed in organization <b>fabrikam</b>. What's the documented setup?`,
+     options:[
+       "Give Contoso's Project Collection Build Service the Feed Publisher role on Fabrikam's feed",
+       "Create a PAT with Packaging (Read & write) in fabrikam, create a NuGet service connection (External Azure DevOps Server) in contoso, and reference it in NuGetAuthenticate@1's nuGetServiceConnections",
+       "Add Fabrikam's feed as an upstream source of a Contoso feed and push to the Contoso feed",
+       "Use System.AccessToken as the -ApiKey value"
+     ], answer:1,
+     hint:`Build identities belong to one organization. Something has to carry credentials for the other one.`,
+     why:`A build identity can't be granted roles in another organization. You create a PAT in the target organization, store it in a NuGet service connection in the pipeline's organization, and pass that connection to <code>NuGetAuthenticate@1</code>. Upstreams are read-only, so pushing to your own feed doesn't publish to theirs.`}
+  ]
+},
+/* ================================================================ 7 */
+{
+  group:"Pipelines",
+  title:"GitHub Packages from Actions",
+  tag:"GITHUB_TOKEN · permissions · npm · NuGet · ghcr.io",
+  intro:`<b>GitHub Packages</b> hosts packages next to your code. In a workflow, the built-in <code>GITHUB_TOKEN</code> can publish, install, delete and restore packages associated with the workflow's repository, as long as the workflow grants it <code>packages: write</code> (or <code>read</code>). Outside Actions, GitHub Packages only accepts a <b>personal access token (classic)</b>.`,
+  sections:[
+    {h:"Registries", lang:"text", code:`npm        https://npm.pkg.github.com             (package names must be scoped: @owner/name)
+NuGet      https://nuget.pkg.github.com/OWNER/index.json
+Maven      https://maven.pkg.github.com/OWNER/REPOSITORY
+RubyGems   https://rubygems.pkg.github.com/OWNER
+Containers ghcr.io/OWNER/IMAGE`},
+    {h:"Permissions model", after:`<ul class="tips">
+<li><b>Granular permissions</b> (Container, npm, NuGet, RubyGems): packages belong to a user or org and have their own access settings. A workflow in another repo needs to be added under the package's <b>Manage Actions access</b>.</li>
+<li><b>Repository-scoped</b> (Maven, Gradle): packages inherit the repository's permissions and visibility.</li>
+<li>PAT (classic) scopes: <code>read:packages</code> (install), <code>write:packages</code> (publish), <code>delete:packages</code> (delete).</li>
+<li>Most registries require authentication <b>even for public packages</b>; the Container registry allows anonymous pulls of public images.</li>
+</ul>`},
+    {h:"Publish an npm package from a workflow", code:`name: Publish package
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          registry-url: https://npm.pkg.github.com
+          scope: '@contoso'
+      - run: npm ci
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: \${{ secrets.GITHUB_TOKEN }}`,
+     p:`<code>setup-node</code> with <code>registry-url</code> writes an <code>.npmrc</code> that reads the token from <code>NODE_AUTH_TOKEN</code>. For NuGet: <code>dotnet nuget push "*.nupkg" --source https://nuget.pkg.github.com/OWNER/index.json --api-key \${{ secrets.GITHUB_TOKEN }}</code>. For images: <code>docker/login-action</code> with <code>registry: ghcr.io</code>, <code>username: \${{ github.actor }}</code>, <code>password: \${{ secrets.GITHUB_TOKEN }}</code>.`}
+  ],
+  tip:`"Publish from Actions without storing a secret" = <code>GITHUB_TOKEN</code> + <code>permissions: packages: write</code>. "Workflow can't read a package from another repo" = add the repo under the package's <b>Manage Actions access</b> (granular registries) or use a PAT (classic) with <code>read:packages</code>.`,
+  exercises:[
+    {id:"gh1", type:"text", lang:"yaml", title:"Publish to GitHub Packages on release",
+     q:`Write a workflow that publishes the npm package <code>@contoso/utils</code> to GitHub Packages whenever a <b>release is published</b>:
+      <ul class="tips">
+        <li>least-privilege token permissions: read contents, write packages</li>
+        <li>check out the code, set up Node with the GitHub Packages npm registry</li>
+        <li>run <code>npm ci</code>, then <code>npm publish</code> authenticated with the built-in token</li>
+      </ul>`,
+     starter:`name: Publish package
+`,
+     checks:[
+       {l:"Triggers on release: types [published]", t:a => a.h("on.release.types[]", "published") || a.h("on.release.types", "published")},
+       {l:"permissions: packages: write", t:a => a.h("permissions.packages", "write") || a.h("jobs.*.permissions.packages", "write")},
+       {l:"permissions: contents: read", t:a => a.h("permissions.contents", "read") || a.h("jobs.*.permissions.contents", "read")},
+       {l:"A job with runs-on", t:a => a.h("jobs.*.runs-on", /\S/)},
+       {l:"actions/checkout step", t:a => a.item("jobs.*.steps", {uses:/^actions\/checkout@v\d+/i})},
+       {l:"actions/setup-node with registry-url https://npm.pkg.github.com", t:a => a.item("jobs.*.steps", {uses:/^actions\/setup-node@v\d+/i, "with.registry-url":/^https:\/\/npm\.pkg\.github\.com\/?$/i})},
+       {l:"A step runs npm publish", t:a => a.item("jobs.*.steps", {run:/\bnpm\s+publish\b/})},
+       {l:"…with NODE_AUTH_TOKEN set to secrets.GITHUB_TOKEN", t:a => a.item("jobs.*.steps", {run:/\bnpm\s+publish\b/, "env.NODE_AUTH_TOKEN":/^\$\{\{\s*(secrets\.GITHUB_TOKEN|github\.token)\s*\}\}$/})},
+       {l:"npm ci runs before npm publish", t:a => a.first("jobs.*.steps[].run", /\bnpm\s+ci\b/) < a.first("jobs.*.steps[].run", /\bnpm\s+publish\b/)}
+     ],
+     hint:`<code>on: release: types: [published]</code>. Put <code>permissions</code> at the top level or on the job. The token goes into the <code>env</code> of the publish step as <code>NODE_AUTH_TOKEN</code>.`,
+     solution:`name: Publish package
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          registry-url: https://npm.pkg.github.com
+          scope: '@contoso'
+      - run: npm ci
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: \${{ secrets.GITHUB_TOKEN }}`,
+     why:`Declaring <code>permissions</code> restricts the <code>GITHUB_TOKEN</code> to exactly what's needed: reading the repo and writing packages. <code>setup-node</code> generates the <code>.npmrc</code> for the registry and scope, and the short-lived token replaces any stored PAT.`},
+    {id:"gh2", type:"fill", title:"Consume from GitHub Packages", mono:true,
+     q:`A developer installs <code>@contoso/utils</code> from GitHub Packages on her machine. Complete <code>package.json</code> and her user-level <code>~/.npmrc</code>.`,
+     tpl:`package.json:  "name": "[[0]]/utils"
+
+~/.npmrc:
+@contoso:registry=https://[[1]]
+//npm.pkg.github.com/:[[2]]=TOKEN
+
+The TOKEN is a personal access token (classic) with at least the [[3]] scope.`,
+     blanks:[["@contoso"],["npm.pkg.github.com","npm.pkg.github.com/"],["_authToken"],["read:packages"]],
+     hint:`GitHub Packages only supports scoped npm packages. Installing only needs read access.`,
+     why:`npm packages in GitHub Packages must be scoped to the owner (<code>@contoso/…</code>). The scope line routes <code>@contoso</code> packages to <code>npm.pkg.github.com</code>, and <code>_authToken</code> supplies the PAT (classic). <code>read:packages</code> is enough to install; publishing needs <code>write:packages</code>.`},
+    {id:"gh3", type:"multi", title:"GitHub Packages facts",
+     q:`Which statements are true? <i>Select all that apply.</i>`,
+     options:[
+       "npm packages in GitHub Packages must be scoped, e.g. @octocat/test",
+       "Public npm packages in GitHub Packages can be installed without any authentication",
+       "Public container images on ghcr.io can be pulled anonymously",
+       "Maven and Gradle packages inherit the permissions of their repository",
+       "GitHub Packages accepts fine-grained personal access tokens for all registries",
+       "In a workflow, GITHUB_TOKEN can publish packages associated with the workflow's repository"
+     ], answer:[0,2,3,5],
+     hint:`Containers are the exception to "authentication required". The docs are explicit about which token type GitHub Packages supports outside Actions.`,
+     why:`npm packages must be scoped; Maven/Gradle are repository-scoped; <code>GITHUB_TOKEN</code> works for packages tied to the workflow's repository. Most registries require auth even for public packages; only the Container registry allows anonymous pulls. GitHub Packages only supports PATs (classic).`},
+    {id:"gh4", type:"mc", title:"Access denied from another repo",
+     q:`The organization's npm package <code>@contoso/ui-kit</code> is published from repo <code>ui-kit</code>. A workflow in repo <code>web-shop</code> runs <code>npm ci</code> with <code>NODE_AUTH_TOKEN: \${{ secrets.GITHUB_TOKEN }}</code> and gets a 403 on that package. What's the cleanest fix?`,
+     options:[
+       "Make the web-shop repository public",
+       "In the package's settings, use Manage Actions access to add the web-shop repository",
+       "Add permissions: packages: admin to the workflow",
+       "Copy the package into web-shop's own package registry"
+     ], answer:1,
+     hint:`npm has granular package permissions, separate from the repositories.`,
+     why:`For registries with granular permissions, a workflow's <code>GITHUB_TOKEN</code> can only reach packages whose <b>Manage Actions access</b> list includes its repository. Adding <code>web-shop</code> there (read role) fixes it without a PAT. There's no <code>admin</code> value for the <code>packages</code> permission.`},
+    {id:"gh5", type:"lines", title:"Spot the errors: push to ghcr.io",
+     q:`This job should push an image to the GitHub Container registry. Click the <b>two</b> faulty lines.`,
+     code:[
+       "jobs:",
+       "  image:",
+       "    runs-on: ubuntu-latest",
+       "    permissions:",
+       "      contents: read",
+       "      packages: read",
+       "    steps:",
+       "      - uses: actions/checkout@v5",
+       "      - uses: docker/login-action@v3",
+       "        with:",
+       "          registry: docker.pkg.github.com",
+       "          username: ${{ github.actor }}",
+       "          password: ${{ secrets.GITHUB_TOKEN }}",
+       "      - run: |",
+       "          docker build -t ghcr.io/contoso/shop:1.4.0 .",
+       "          docker push ghcr.io/contoso/shop:1.4.0"
+     ], answer:[5,10],
+     hint:`Pushing is writing. And the login must target the same host the image is tagged for.`,
+     why:`Pushing needs <code>packages: write</code>. The Container registry host is <code>ghcr.io</code>, matching the image tag; <code>docker.pkg.github.com</code> is the old Docker registry endpoint that the Container registry replaced. Using <code>github.actor</code> and <code>GITHUB_TOKEN</code> for the login is correct.`}
+  ]
+},
+/* ================================================================ 8 */
+{
+  group:"Versioning",
+  title:"Semantic & calendar versioning",
+  tag:"MAJOR.MINOR.PATCH · prerelease · build metadata · CalVer",
+  intro:`<b>Semantic Versioning 2.0.0</b> (SemVer) encodes the <i>nature</i> of a change in the number: <code>MAJOR.MINOR.PATCH</code>. Consumers can then decide which updates are safe to take automatically. <b>Calendar Versioning</b> (CalVer) uses the release date instead, which suits products where time matters more than API compatibility.`,
+  sections:[
+    {h:"SemVer rules", lang:"text", code:`MAJOR  incompatible (breaking) API change         2.6.5 → 3.0.0   (minor and patch reset to 0)
+MINOR  new functionality, backward compatible     1.4.17 → 1.5.0  (patch resets to 0)
+PATCH  backward-compatible bug fix                1.0.0 → 1.0.1
+
+Prerelease   1.0.0-alpha, 1.0.0-beta.2, 1.0.0-rc.1   (hyphen + dot-separated identifiers)
+             lower precedence than 1.0.0; may be unstable
+Build meta   1.0.0+20261124.sha.5114f85               (plus sign; IGNORED for precedence)
+0.y.z        initial development: anything may change at any time
+No leading zeros in numeric parts: 1.02.0 is not valid. "v1.2.3" is a tag name, not a SemVer version.`},
+    {h:"Precedence", lang:"text", code:`1.0.0-alpha < 1.0.0-alpha.1 < 1.0.0-alpha.beta < 1.0.0-beta < 1.0.0-beta.2
+            < 1.0.0-beta.11 < 1.0.0-rc.1 < 1.0.0 < 1.0.1 < 1.1.0 < 2.0.0
+numeric identifiers compare as numbers (2 < 11), others in ASCII order,
+numeric < alphanumeric, and a longer set of identifiers wins if all earlier ones are equal`},
+    {h:"Calendar versioning", lang:"text", code:`YYYY.MM.DD     2026.11.24      daily or ad-hoc releases
+YY.0M          24.04           Ubuntu-style: year + zero-padded month
+YYYY.MINOR     2026.3          third release of 2026
+
+Choose SemVer when consumers depend on your API and need to know if an upgrade breaks them
+(libraries, SDKs, shared packages). Choose CalVer when releases are time-based and support
+windows matter more than compatibility (applications, OS releases, yearly products).
+Tip: tools that require SemVer reject leading zeros, so use 2026.1.5, not 2026.01.05.`}
+  ],
+  tip:`Exam questions often hand you a change and ask for the next version: <b>breaking → major</b>, <b>new backward-compatible feature → minor</b>, <b>fix → patch</b>, and the lower parts reset. Build metadata (<code>+…</code>) never affects ordering.`,
+  exercises:[
+    {id:"sv1", type:"match", title:"Which part do you bump?",
+     q:`The library is at <code>3.4.2</code>. Match each change to the SemVer part that must be incremented.`,
+     choices:["MAJOR","MINOR","PATCH"],
+     rows:[
+       ["Remove a public method that callers use","MAJOR"],
+       ["Add a new optional overload; existing calls keep working","MINOR"],
+       ["Fix a null-reference bug without changing the API","PATCH"],
+       ["Rename a required parameter in a public REST contract","MAJOR"],
+       ["Mark a method as deprecated (it still works) and add its replacement","MINOR"],
+       ["Improve performance of an internal function","PATCH"]
+     ],
+     hint:`Ask: does existing code break (major), gain something (minor), or just work better (patch)?`,
+     why:`Breaking changes (removals, renamed contracts) are major. New backward-compatible functionality, including deprecating something while adding its replacement, is minor (SemVer explicitly says deprecations bump minor). Fixes and internal improvements that don't change the API are patch.`},
+    {id:"sv2", type:"order", title:"Sort by precedence",
+     q:`Order these versions from <b>lowest</b> to <b>highest</b> precedence according to SemVer 2.0.0.`,
+     items:["1.0.0-alpha","1.0.0-alpha.1","1.0.0-beta.2","1.0.0-beta.11","1.0.0-rc.1","1.0.0","1.0.1"],
+     hint:`Prereleases sort below the release. Numeric identifiers compare numerically, so 2 &lt; 11.`,
+     why:`A prerelease is lower than its normal version, so all <code>1.0.0-*</code> come before <code>1.0.0</code>. <code>alpha</code> &lt; <code>alpha.1</code> because the longer identifier set wins; <code>beta.2</code> &lt; <code>beta.11</code> because numeric parts compare as numbers (a plain string sort would get this wrong); <code>beta</code> &lt; <code>rc</code> in ASCII order.`},
+    {id:"sv3", type:"fill", title:"Next version, please",
+     q:`Starting from <code>2.3.7</code>, type the version after each change (each line builds on the previous one).`,
+     tpl:`A bug fix is released → [[0]]<br>
+A backward-compatible feature is added → [[1]]<br>
+A breaking change is merged; the first release candidate is published → [[2]]<br>
+The release candidate is approved and released → [[3]]`,
+     blanks:[["2.3.8"],["2.4.0"],["3.0.0-rc.1","3.0.0-rc1"],["3.0.0"]],
+     hint:`Lower parts reset to 0 when a higher part changes. A release candidate is a prerelease of the coming version.`,
+     why:`2.3.7 → 2.3.8 (patch) → 2.4.0 (minor, patch resets) → 3.0.0-rc.1 (prerelease of the new major) → 3.0.0. Using <code>rc.1</code> (dot-separated) keeps rc.10 sorting after rc.9.`},
+    {id:"sv4", type:"multi", title:"Valid SemVer 2.0.0?",
+     q:`Which strings are valid SemVer 2.0.0 versions? <i>Select all that apply.</i>`,
+     options:[
+       "1.2.3",
+       "1.2",
+       "01.2.3",
+       "1.2.3-beta.1+sha.5114f85",
+       "v1.2.3",
+       "2026.11.24",
+       "2026.01.05",
+       "1.0.0+20261124"
+     ], answer:[0,3,5,7],
+     hint:`Exactly three numeric parts, no leading zeros, no prefix. Prerelease and build metadata are optional.`,
+     why:`<code>1.2</code> lacks a patch number, <code>01.2.3</code> and <code>2026.01.05</code> have leading zeros, and <code>v1.2.3</code> has a prefix (common as a Git tag, but not a SemVer version). <code>2026.11.24</code> is a valid version that happens to be CalVer, and prerelease plus build metadata is allowed.`},
+    {id:"sv5", type:"match", title:"SemVer or CalVer?",
+     q:`Pick the better versioning scheme for each product.`,
+     choices:["SemVer","CalVer"],
+     rows:[
+       ["A NuGet SDK used by 40 internal services","SemVer"],
+       ["An internal web app released every second Tuesday, with no external consumers","CalVer"],
+       ["An npm UI component library","SemVer"],
+       ["An operating-system image released twice a year with a fixed support window","CalVer"],
+       ["A REST client package whose consumers pin to compatible ranges","SemVer"]
+     ],
+     hint:`Who consumes it, and do they need to know if an upgrade breaks them?`,
+     why:`Anything consumed as a dependency (SDKs, libraries, client packages) benefits from SemVer, because version ranges like <code>^2.1.0</code> rely on it. Products released on a schedule, without API consumers, are easier to reason about by date: CalVer tells you how old a release is and when support ends.`}
+  ]
+},
+/* ================================================================ 9 */
+{
+  group:"Versioning",
+  title:"Dependency versioning",
+  tag:"ranges · pinning · lock files · central management",
+  intro:`Your <b>dependency strategy</b> decides how much a build can change without anyone touching the code. Ranges let you pick up fixes automatically; pinning and <b>lock files</b> make builds reproducible. Most teams combine them: ranges in the manifest, an exact resolution in a committed lock file, and a bot (Dependabot or Renovate) that proposes updates as pull requests.`,
+  sections:[
+    {h:"npm ranges", lang:"text", code:`1.4.2     exactly 1.4.2
+^1.4.2    >=1.4.2 <2.0.0     (npm's default when you npm install a package)
+~1.4.2    >=1.4.2 <1.5.0
+^0.4.2    >=0.4.2 <0.5.0     (caret is stricter below 1.0.0)
+1.x       >=1.0.0 <2.0.0
+>=1.4.2   anything newer, including new majors (risky)
+
+package-lock.json   exact resolved tree; commit it
+npm ci              installs exactly the lock file; fails if it doesn't match package.json`},
+    {h:"NuGet versions", lang:"text", code:`Version="6.0.0"           >= 6.0.0 (minimum; NuGet picks the lowest version that satisfies it)
+Version="[6.0.0]"         exactly 6.0.0
+Version="[6.0.0,7.0.0)"   >= 6.0.0 and < 7.0.0
+Version="6.*"             floating: highest 6.x available (not reproducible without a lock file)
+
+Lock file:  <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile> → packages.lock.json
+CI:         dotnet restore --locked-mode   (fails if the lock file would change)
+Central Package Management: Directory.Packages.props with
+            <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+            and <PackageVersion Include="…" Version="…" /> entries`},
+    {h:"Python", lang:"text", code:`requests==2.32.3   exact pin
+requests~=2.32.3   compatible release: >=2.32.3, ==2.32.*
+requests>=2.32     minimum only`}
+  ],
+  tip:`"Builds must be reproducible" = commit a <b>lock file</b> and use <code>npm ci</code> / <code>dotnet restore --locked-mode</code>. "Same version of a package across 30 projects in a repo" = <b>Central Package Management</b>. "Stay current without surprises" = ranges + lock file + automated update PRs.`,
+  exercises:[
+    {id:"dv1", type:"match", title:"Read the npm range",
+     q:`Match each npm range in <code>package.json</code> to the versions it allows.`,
+     choices:[">=1.4.2 <2.0.0",">=1.4.2 <1.5.0","only 1.4.2",">=0.4.2 <0.5.0",">=1.0.0 <2.0.0","any version >=1.4.2, including 2.x and later"],
+     rows:[
+       ["<code>^1.4.2</code>",">=1.4.2 <2.0.0"],
+       ["<code>~1.4.2</code>",">=1.4.2 <1.5.0"],
+       ["<code>1.4.2</code>","only 1.4.2"],
+       ["<code>^0.4.2</code>",">=0.4.2 <0.5.0"],
+       ["<code>1.x</code>",">=1.0.0 <2.0.0"],
+       ["<code>&gt;=1.4.2</code>","any version >=1.4.2, including 2.x and later"]
+     ],
+     hint:`Caret allows changes that don't modify the left-most non-zero part; tilde allows patch-level changes.`,
+     why:`<code>^</code> accepts minor and patch updates (but below 1.0.0 it only accepts patches, since 0.x minors may break). <code>~</code> accepts patch updates. A bare version is exact. <code>1.x</code> is any 1.*, and <code>&gt;=</code> has no ceiling, so it can pull in breaking majors.`},
+    {id:"dv2", type:"fill", title:"NuGet version notation", mono:true,
+     q:`Write the <code>Version</code> attribute value for each requirement.`,
+     tpl:`Exactly 6.0.0                              Version="[[0]]"
+At least 6.0.0 but lower than 7.0.0        Version="[[1]]"
+At least 6.0.0 (minimum version)           Version="[[2]]"`,
+     blanks:[["[6.0.0]"],["[6.0.0,7.0.0)","[6.0.0, 7.0.0)","[6.0,7.0)","[6.0, 7.0)","[6,7)"],["6.0.0","6.0"]],
+     hint:`Square bracket = inclusive, round bracket = exclusive. A bare version is a minimum.`,
+     why:`NuGet uses interval notation: <code>[6.0.0]</code> is exact, <code>[6.0.0,7.0.0)</code> includes 6.0.0 and excludes 7.0.0, and a bare <code>6.0.0</code> means "6.0.0 or higher", where NuGet resolves the lowest applicable version.`},
+    {id:"dv3", type:"text", lang:"xml", title:"Lock it down",
+     q:`Edit this project file so that NuGet <b>generates a lock file</b> (<code>packages.lock.json</code>) and <code>Newtonsoft.Json</code> is pinned to <b>exactly</b> 13.0.3.`,
+     starter:`<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>
+`,
+     checks:[
+       {l:"Root element is <Project>", t:a => a.root() === "project"},
+       {l:"RestorePackagesWithLockFile is true inside a PropertyGroup", t:a => a.text("PropertyGroup/RestorePackagesWithLockFile").some(v => /^true$/i.test(v))},
+       {l:"A PackageReference for Newtonsoft.Json", t:a => a.has("ItemGroup/PackageReference", {Include:/^Newtonsoft\.Json$/i})},
+       {l:"…pinned to exactly 13.0.3 with [13.0.3]", t:a => a.has("ItemGroup/PackageReference", {Include:/^Newtonsoft\.Json$/i, Version:/^\[\s*13\.0\.3\s*\]$/})}
+     ],
+     hint:`The lock file is switched on with an MSBuild property. A bare version is a minimum; exact needs brackets.`,
+     solution:`<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="[13.0.3]" />
+  </ItemGroup>
+</Project>`,
+     why:`<code>RestorePackagesWithLockFile</code> makes restore write <code>packages.lock.json</code> with the full resolved graph, including transitive packages. Commit it and restore in CI with <code>dotnet restore --locked-mode</code> so the build fails instead of silently resolving something different. <code>[13.0.3]</code> pins the direct reference itself.`},
+    {id:"dv4", type:"multi", title:"Dependency strategy",
+     q:`Which practices are sound? <i>Select all that apply.</i>`,
+     options:[
+       "Commit package-lock.json for an application and use npm ci in the pipeline",
+       "In a widely shared library, pin every dependency to one exact version",
+       "Let Dependabot or Renovate open pull requests for dependency updates",
+       "Use floating versions like 6.* in production builds without a lock file, to always get the newest fixes",
+       "Use Central Package Management to keep package versions consistent across many projects",
+       "Restore from a single feed with upstream sources so all dependencies flow through one governed place"
+     ], answer:[0,2,4,5],
+     hint:`Libraries are consumed alongside other libraries. Floating without a lock file means two builds of the same commit can differ.`,
+     why:`Applications should be reproducible: lock file plus <code>npm ci</code>. Libraries should declare compatible <i>ranges</i>, because exact pins cause conflicts when consumers combine libraries. Update bots keep you current through reviewed PRs, CPM keeps versions aligned, and a single feed with upstreams centralizes control. Floating versions without a lock file make builds non-deterministic.`}
+  ]
+},
+/* ================================================================ 10 */
+{
+  group:"Versioning",
+  title:"Versioning pipeline artifacts",
+  tag:"build number · counter · Rev · GitVersion · workflow artifacts",
+  intro:`Every run of a pipeline should produce output you can trace back: which version, which commit, which run. In Azure Pipelines the run's <b>build number</b> (set with <code>name:</code>) is that identity, and you can make it a real version with a <b>counter</b>. Tools like <b>GitVersion</b> derive the version from Git history instead.`,
+  sections:[
+    {h:"Build number format", code:`# default when name: is omitted:  $(Date:yyyyMMdd).$(Rev:r)   e.g. 20261124.3
+name: $(Date:yyyyMMdd)$(Rev:.r)           # 20261124.1, 20261124.2 …
+
+# a SemVer-shaped run number with a counter:
+variables:
+  major: 1
+  minor: 4
+  patch: $[counter(format('{0}.{1}', variables['major'], variables['minor']), 0)]
+name: $(major).$(minor).$(patch)          # 1.4.0, 1.4.1 … then 1.5.0 after a minor bump`,
+     p:`<code>$(Rev:r)</code> increments while the rest of the build number stays the same and restarts when it changes. <code>counter(prefix, seed)</code> is a runtime expression (<code>$[ ]</code>, defined in <code>variables</code>) that starts at <i>seed</i> and increments per run for the same prefix; a new prefix starts again at the seed. A script can also set the number: <code>echo "##vso[build.updatebuildnumber]1.4.7"</code>. Read it back as <code>$(Build.BuildNumber)</code>.`},
+    {h:"GitVersion", p:`<b>GitVersion</b> (GitTools extension for Azure Pipelines, <code>gittools/actions</code> for GitHub Actions) calculates a SemVer version from your Git history: tags, branch names and merge history, and commit messages such as <code>+semver: minor</code>. It outputs variables like <code>SemVer</code>, <code>FullSemVer</code> and <code>MajorMinorPatch</code> that later steps use for package versions and build numbers.`},
+    {h:"Artifacts per run", lang:"text", code:`Azure Pipelines  - publish: $(Build.ArtifactStagingDirectory)   (PublishPipelineArtifact@1)
+                   artifact: drop
+                 artifact names are unique per run; the run's build number versions them;
+                 they're kept as long as the run is retained (retention policies / "retain run")
+GitHub Actions   actions/upload-artifact@v4  name: drop  retention-days: 14
+                 v4 artifacts are immutable; the same name can't be uploaded twice in a run
+                 unless overwrite: true. github.run_number gives a per-workflow counter
+Images           tag with the version AND the commit SHA, e.g. shop:1.4.7 and shop:sha-5114f85`}
+  ],
+  tip:`"Build numbers like 1.4.0, 1.4.1 … that reset when the minor changes" = <code>counter()</code> keyed on major.minor, used in <code>name:</code>. "Version derived from Git tags/branches automatically" = <b>GitVersion</b>. "Change the build number from a script" = <code>##vso[build.updatebuildnumber]</code>.`,
+  exercises:[
+    {id:"pa1", type:"text", lang:"yaml", title:"A SemVer build number with a counter",
+     q:`Write the top of a pipeline so runs are numbered <code>2.1.0</code>, <code>2.1.1</code>, <code>2.1.2</code> … and the last part restarts at 0 whenever <code>major</code> or <code>minor</code> changes.
+      <ul class="tips">
+        <li>variables <code>major: 2</code>, <code>minor: 1</code></li>
+        <li>variable <code>patch</code> from a <code>counter</code> whose prefix combines major and minor, seed 0</li>
+        <li>the run name (build number) <code>major.minor.patch</code></li>
+      </ul>`,
+     starter:`trigger:
+- main
+
+`,
+     checks:[
+       {l:"variable major = 2", t:a => a.h("variables.major", "2") || a.item("variables", {name:"major", value:"2"})},
+       {l:"variable minor = 1", t:a => a.h("variables.minor", "1") || a.item("variables", {name:"minor", value:"1"})},
+       {l:"patch uses a $[counter(…)] runtime expression", t:a => { const v = patchVal(a); return /^\$\[\s*counter\(.*\)\s*\]$/.test(v); }},
+       {l:"…whose prefix references both major and minor", t:a => { const v = patchVal(a); const pre = v.replace(/,\s*\d+\s*\)\s*\]$/, ""); return /\bmajor\b/.test(pre) && /\bminor\b/.test(pre) && !/\$\(/.test(pre); }},
+       {l:"…with seed 0", t:a => /,\s*0\s*\)\s*\]$/.test(patchVal(a))},
+       {l:"name: $(major).$(minor).$(patch)", t:a => a.h("name", /^\$\(major\)\.\$\(minor\)\.\$\(patch\)$/)}
+     ],
+     hint:`Runtime expressions use <code>$[ … ]</code> and read variables with <code>variables['major']</code>. Build the prefix with <code>format('{0}.{1}', …)</code>.`,
+     solution:`trigger:
+- main
+
+variables:
+  major: 2
+  minor: 1
+  patch: $[counter(format('{0}.{1}', variables['major'], variables['minor']), 0)]
+
+name: $(major).$(minor).$(patch)`,
+     why:`The counter keeps a separate count per prefix value. While the prefix is <code>2.1</code>, each run gets the next number; bump <code>minor</code> to 2 and the new prefix <code>2.2</code> starts again at the seed, giving 2.2.0. Macro syntax <code>$(…)</code> isn't expanded inside a runtime expression, so the prefix must use <code>variables['…']</code>.`},
+    {id:"pa3", type:"fill", title:"Build number toolbox", mono:true,
+     q:`Complete the snippets.`,
+     tpl:`# default build number format when name: is omitted
+$(Date:yyyyMMdd).$([[0]])
+
+# set the build number from a script step
+echo "##vso[[[1]]]1.4.7"
+
+# read the current build number in a later step
+echo "Packing version $([[2]])"
+
+# GitHub Actions: per-workflow run counter
+version: 1.4.\${{ github.[[3]] }}`,
+     blanks:[["Rev:r"],["build.updatebuildnumber"],["Build.BuildNumber"],["run_number"]],
+     hint:`One token, one logging command, one predefined variable, one context property.`,
+     why:`<code>$(Rev:r)</code> is the revision token in the default format <code>$(Date:yyyyMMdd).$(Rev:r)</code>. The <code>##vso[build.updatebuildnumber]</code> logging command overrides the build number, and <code>Build.BuildNumber</code> reads it. In GitHub Actions, <code>github.run_number</code> increments with each run of a workflow.`},
+    {id:"pa4", type:"mc", title:"Versions from Git history",
+     q:`A team wants package versions computed automatically from Git: tags mark releases, feature branches get prerelease labels, and a commit message containing <code>+semver: minor</code> bumps the minor version. Which tool fits?`,
+     options:["GitVersion","Dependabot","The $(Rev:r) token","npm version patch in every build"], answer:0,
+     hint:`One tool derives SemVer from tags, branches and commit messages.`,
+     why:`GitVersion calculates a SemVer from the repository's history (tags, branch configuration, merges and <code>+semver:</code> commit messages) and exposes variables such as <code>SemVer</code> and <code>FullSemVer</code>. Dependabot updates dependencies; <code>$(Rev:r)</code> is just a counter.`},
+    {id:"pa5", type:"multi", title:"Workflow and pipeline artifacts",
+     q:`Which statements are true? <i>Select all that apply.</i>`,
+     options:[
+       "actions/upload-artifact@v4 artifacts are immutable; uploading the same name twice in a run fails unless overwrite: true",
+       "upload-artifact accepts retention-days to keep an artifact shorter than the repository default",
+       "Pipeline artifacts are versioned packages that other teams can consume from a feed",
+       "A pipeline artifact is kept as long as its pipeline run is retained",
+       "Tagging a container image only with latest gives good traceability"
+     ], answer:[0,1,3],
+     hint:`Artifacts belong to a run. Feeds hold packages.`,
+     why:`v4 workflow artifacts are immutable per name per run and support <code>retention-days</code>. Pipeline artifacts live and die with the run's retention. They aren't packages in a feed. <code>latest</code> moves with every push, so tag images with the version and the commit SHA.`}
+  ]
+},
+/* ================================================================ 11 */
+{
+  group:"Lifecycle",
+  title:"Package lifecycle & retention",
+  tag:"immutability · unlist · deprecate · delete · Recycle Bin · retention",
+  intro:`Package versions are <b>immutable</b>: once a version is published you can't change its contents or reuse its number, not even after deleting it. To retire a version you <b>unlist</b> (NuGet), <b>deprecate</b> (npm), <b>yank</b> (Cargo) or <b>delete</b> it. To keep storage under control, a feed can apply <b>retention policies</b>.`,
+  sections:[
+    {h:"Retiring a version in Azure Artifacts", after:`<div class="tablewrap"><table class="ref">
+<tr><th>Action</th><th>Where</th><th>Effect</th><th>Role</th></tr>
+<tr><td>Unlist</td><td>NuGet</td><td>Hidden from search; still installable by exact version</td><td>Contributor</td></tr>
+<tr><td>Deprecate</td><td>npm</td><td>Warning shown on view/install</td><td>Contributor</td></tr>
+<tr><td>Yank</td><td>Cargo</td><td>Not used for new dependencies; stays in the feed</td><td>Contributor</td></tr>
+<tr><td>Delete</td><td>All types</td><td>Moves to the Recycle Bin; not installable. Restore within 30 days</td><td>Owner</td></tr>
+<tr><td>Permanently delete</td><td>Recycle Bin</td><td>Gone now (stops counting toward storage)</td><td>Owner</td></tr>
+</table></div>
+<p>Careful: against an Azure Artifacts feed, <code>nuget.exe delete</code> <b>unlists</b> the package; it doesn't delete it. Deleted versions keep their number reserved forever.</p>`},
+    {h:"Retention policies", lang:"text", code:`Feed settings → Feed details → Enable package retention
+  Maximum number of versions per package
+  Days to keep recently downloaded packages
+
+A version is deleted only when BOTH are true:
+  - the package has more versions than the maximum, and
+  - this version hasn't been downloaded within the configured number of days
+Versions promoted to a view are exempt. The cleanup job runs once a day; deleted versions go
+to the Recycle Bin for 30 days and keep counting toward storage until they're purged.`},
+    {h:"GitHub Packages", p:`You can delete a version or a whole package (admin permission on the package or its repository) and restore it within <b>30 days</b>, as long as the namespace is still free. You can't delete a <b>public</b> package if any version has more than <b>5,000 downloads</b>; contact GitHub Support instead.`}
+  ],
+  tip:`"Fix a broken release" = publish a <b>new</b> version and unlist/deprecate the bad one; you can never overwrite. "Clean up thousands of CI packages but keep releases" = <b>retention policy</b> + <b>promote releases to a view</b>. "Storage still full after deleting" = purge the <b>Recycle Bin</b>.`,
+  exercises:[
+    {id:"lc1", type:"mc", title:"Broken release",
+     q:`<code>Contoso.Billing 2.1.0</code> was published to the feed with a serious bug. The fix is ready. What should you do?`,
+     options:[
+       "Delete 2.1.0, then publish the fixed build as 2.1.0 again",
+       "Publish the fix as 2.1.1 and unlist 2.1.0",
+       "Overwrite 2.1.0 with dotnet nuget push --force",
+       "Promote the fixed build to @Release under the version 2.1.0"
+     ], answer:1,
+     hint:`What does "immutable" mean for a version number that has been deleted?`,
+     why:`Azure Artifacts keeps every published version number reserved, even after deletion, so 2.1.0 can never contain different bits. Publish 2.1.1 with the fix and unlist (NuGet) or deprecate (npm) the bad version so new consumers don't pick it.`},
+    {id:"lc2", type:"match", title:"Pick the action",
+     q:`Match each goal to the action in Azure Artifacts.`,
+     choices:["Unlist","Deprecate","Yank","Delete","Restore from Recycle Bin","Permanently delete"],
+     rows:[
+       ["Hide an old NuGet version from search, while builds that reference it exactly keep working","Unlist"],
+       ["Show a warning to everyone installing an old npm version","Deprecate"],
+       ["Stop a Cargo crate version from being used for new dependencies","Yank"],
+       ["Make a version uninstallable, with a 30-day safety net","Delete"],
+       ["Undo a deletion from last week","Restore from Recycle Bin"],
+       ["Free the storage of deleted packages right away","Permanently delete"]
+     ],
+     hint:`Unlist, deprecate and yank are the per-ecosystem "soft" options.`,
+     why:`Unlist (NuGet), deprecate (npm) and yank (Cargo) discourage use without removing the version. Delete moves a version to the Recycle Bin, where it can be restored for 30 days; permanently deleting it frees the storage immediately.`},
+    {id:"lc3", type:"multi", title:"Retention policy facts",
+     q:`Which statements about Azure Artifacts retention policies are true? <i>Select all that apply.</i>`,
+     options:[
+       "A version is removed only if the package exceeds the maximum number of versions AND the version wasn't downloaded recently",
+       "Package versions promoted to a view are not deleted by retention",
+       "Retention deletes versions permanently, skipping the Recycle Bin",
+       "Only a Feed Owner can configure retention policies",
+       "The policy is evaluated instantly whenever a package is published",
+       "Retention policies are set per feed in Feed settings"
+     ], answer:[0,1,3,5],
+     hint:`Two statements get the timing and the destination of deleted versions wrong.`,
+     why:`Both conditions must hold, view versions are exempt, only Feed Owners configure it, and it's a feed setting. The cleanup job runs once a day, and retained-out versions are soft-deleted into the Recycle Bin (where they keep counting toward storage for 30 days).`},
+    {id:"lc5", type:"fill", title:"Lifecycle numbers and roles",
+     q:`Complete the facts.`,
+     tpl:`Deleted Azure Artifacts packages stay in the Recycle Bin for [[0]] days.<br>
+To delete packages or configure retention you need the Feed [[1]] role.<br>
+To unlist, deprecate or yank you need at least the Feed [[2]] (Contributor) role.<br>
+Against an Azure Artifacts feed, <code>nuget.exe delete</code> actually [[3]] the package.<br>
+A public GitHub package can't be deleted if any version has more than [[4]] downloads.`,
+     blanks:[["30"],["Owner"],["Publisher"],["unlists"],["5000","5,000"]],
+     hint:`Soft actions are Contributor-level, destructive ones Owner-level. One NuGet command doesn't do what its name says.`,
+     why:`The Recycle Bin keeps deleted versions for 30 days. Deleting and retention are Owner tasks, unlisting/deprecating/yanking is Feed Publisher (Contributor). <code>nuget.exe delete</code> is treated as an unlist by Azure Artifacts (use the UI or REST API to really delete). GitHub blocks deleting public packages with more than 5,000 downloads on any version.`}
+  ]
+},
+/* ================================================================ 12 */
+{
+  group:"Review",
+  title:"Mixed scenarios",
+  tag:"exam-style scenarios across the whole theme",
+  intro:`These scenarios mix tools, feeds, versioning and pipelines, the way the exam does. Look for the deciding phrase: a package type, "least privilege", "only validated", "deterministic", "without storing secrets".`,
+  sections:[
+    {h:"Quick decision table", lang:"text", code:`Need                                                  Answer
+Python / Universal Packages / cache public registries Azure Artifacts (upstream sources)
+Containers or RubyGems next to GitHub code            GitHub Packages
+Consumers only see validated versions                 Promote to @Release, consume FEED@Release
+Pipeline can restore but not push                     Feed Publisher (Contributor) for build identities
+Save public packages through the feed                 Collaborator or higher
+Deterministic restore                                 One feed + upstreams, <clear />, lock files
+Dependency confusion                                  Single feed / source mapping / npm scopes
+Publish to a feed in another org                      PAT in target org + service connection
+Publish from Actions without secrets                  GITHUB_TOKEN + permissions: packages: write
+CI versions below the coming release                  Prerelease labels (1.4.0-ci-…)
+Run numbers that reset per minor                      counter() keyed on major.minor
+Fix a bad release                                     New version + unlist/deprecate the old one
+Too much storage                                      Retention policy + views + purge Recycle Bin`}
+  ],
+  tip:`When two answers both "work", the exam wants the one with <b>least privilege</b>, <b>least administrative effort</b> and <b>no stored secrets</b>.`,
+  exercises:[
+    {id:"sc1", type:"mc", title:"Dependency confusion",
+     q:`Contoso's internal npm package <code>billing-utils</code> (unscoped, version 1.8.0) lives in an Azure Artifacts feed. An attacker publishes <code>billing-utils 9.0.0</code> to npmjs. Developers' <code>.npmrc</code> files list the internal feed <i>and</i> npmjs. Which change best protects the builds?`,
+     options:[
+       "Pin billing-utils to 1.8.0 in every package.json and keep both registries",
+       "Use only the internal feed in .npmrc, with npmjs as an upstream source, and leave Allow external versions off for billing-utils; ideally also move internal packages into an @contoso scope",
+       "Raise the internal package's version to 10.0.0",
+       "Ask npmjs to remove the package and keep the configuration"
+     ], answer:1,
+     hint:`Remove the race between two registries and let the feed decide where a name may come from.`,
+     why:`With one feed and npmjs as an upstream, every request goes through the feed. For a package name that has private versions in the feed, Azure Artifacts blocks new public versions from being saved; only a Feed Owner can switch on <b>Allow external versions</b> for that package. Scoping internal packages (<code>@contoso/…</code>) adds another layer. Pinning or bumping versions only fixes one package and one moment.`},
+    {id:"sc2", type:"multi", title:"Nightly vs stable consumers",
+     q:`A platform team publishes a NuGet SDK on every merge. Testers want every build; product teams must only get builds that passed the release checklist; and old nightly builds should disappear automatically. Which steps should you take? <i>Select all that apply.</i>`,
+     options:[
+       "Publish every build to the feed with a prerelease version such as 3.2.0-ci-…",
+       "Have testers consume the feed (@Local); promote checked builds to @Release, which product teams consume as feed@Release",
+       "Enable a retention policy on the feed; promoted versions are exempt",
+       "Create a second feed per team and copy packages between them manually",
+       "Give product teams Feed Owner so they can pick versions themselves"
+     ], answer:[0,1,2],
+     hint:`One feed, views for quality, retention for cleanup, and least privilege for consumers.`,
+     why:`Prerelease versions keep CI builds sorted below the next release, views separate quality levels without duplicating feeds, and retention cleans up CI builds while sparing promoted versions. Copying between feeds is manual effort, and consumers only need read access to the view.`},
+    {id:"sc3", type:"order", title:"From commit to consumer",
+     q:`Order the stages of a governed package flow in Azure DevOps.`,
+     items:[
+       "A merge to main triggers the pipeline; the counter-based build number becomes the package version",
+       "NuGetAuthenticate@1 / DotNetCoreCLI@2 restore dependencies through the feed (upstreams save public packages)",
+       "The package is packed and pushed to the feed by a build identity with Feed Publisher (Contributor)",
+       "Automated tests pass and a release stage promotes the version to @Release",
+       "Downstream teams restore it through the shared@Release view"
+     ],
+     hint:`Version → restore → publish → validate/promote → consume.`,
+     why:`The run's version identifies everything built in it; restoring through the feed keeps dependencies governed; publishing needs the Contributor role; promotion records quality; and consumers bound to @Release only ever see validated packages.`},
+    {id:"sc4", type:"text", lang:"yaml", title:"Restore only through the feed",
+     q:`Write a <code>DotNetCoreCLI@2</code> restore step for all <code>.csproj</code> files that selects the project-scoped feed <code>shared</code> in project <code>Web</code> <b>in the task</b> (no nuget.config) and does <b>not</b> add nuget.org as an extra source (the feed has nuget.org as an upstream).`,
+     starter:`steps:
+`,
+     checks:[
+       {l:"DotNetCoreCLI@2 with command: restore", t:a => a.item("**steps", {task:/^DotNetCoreCLI@2$/i, "inputs.command":"restore"})},
+       {l:"projects targets all .csproj files", t:a => a.item("**steps", {"inputs.command":"restore", "inputs.projects":/^\*\*\/\*\.csproj$/})},
+       {l:"feedsToUse is select (or left at its default)", t:a => !a.item("**steps", {"inputs.command":"restore", "inputs.feedsToUse":/^(?!select$)/i}) && !a.item("**steps", {"inputs.command":"restore", "inputs.selectOrConfig":/^(?!select$)/i})},
+       {l:"vstsFeed: Web/shared", t:a => a.item("**steps", {"inputs.command":"restore", "inputs.vstsFeed":/^Web\/shared$/i}) || a.item("**steps", {"inputs.command":"restore", "inputs.feedRestore":/^Web\/shared$/i})},
+       {l:"includeNuGetOrg: false (it defaults to true)", t:a => a.item("**steps", {"inputs.command":"restore", "inputs.includeNuGetOrg":"false"})}
+     ],
+     hint:`Inputs: <code>command</code>, <code>projects</code>, <code>feedsToUse</code>, <code>vstsFeed</code>, <code>includeNuGetOrg</code>. Watch the default of the last one.`,
+     solution:`steps:
+- task: DotNetCoreCLI@2
+  displayName: Restore
+  inputs:
+    command: restore
+    projects: '**/*.csproj'
+    feedsToUse: select
+    vstsFeed: 'Web/shared'
+    includeNuGetOrg: false`,
+     why:`<code>includeNuGetOrg</code> defaults to <code>true</code>, which would add nuget.org as a second source and bring back non-deterministic, ungoverned restores. With the feed as the only source, public packages arrive through its nuget.org upstream and are saved in the feed.`},
+    {id:"sc5", type:"mc", title:"Mixed estate",
+     q:`Code lives in GitHub. The company publishes Docker images, an npm design system and internal Python packages. Security wants packages <b>tied to GitHub repository permissions</b> where possible. Which combination fits with the least effort?`,
+     options:[
+       "Everything in Azure Artifacts, including the images",
+       "GitHub Packages for the images (ghcr.io) and the npm package; an Azure Artifacts feed for the Python packages",
+       "GitHub Packages for everything, publishing Python packages to the npm registry",
+       "Workflow artifacts for all three, downloaded by each consumer"
+     ], answer:1,
+     hint:`Which formats does each service support?`,
+     why:`GitHub Packages covers containers and npm and integrates with GitHub permissions and <code>GITHUB_TOKEN</code>. It has no Python registry, so Python packages go to Azure Artifacts. Azure Artifacts doesn't host container images, and workflow artifacts aren't a package registry.`},
+    {id:"sc7", type:"lines", title:"Review a package pipeline", prose:true,
+     q:`A team describes its package process. Click the <b>three</b> statements that are wrong or bad practice.`,
+     code:[
+       "CI builds publish prerelease versions like 2.4.0-ci-20261124-0915 to the feed.",
+       "When a release build fails validation, we delete 2.4.0 and publish the fixed build as 2.4.0 again.",
+       "Validated versions are promoted to @Release, and product teams consume shared@Release.",
+       "The pipeline's build identities have Feed Owner so publishing never fails.",
+       "A retention policy keeps the last 20 versions per package that weren't downloaded in 30 days.",
+       "Our nuget.config lists the feed, nuget.org and a MyGet feed so restores never miss a package.",
+       "We commit packages.lock.json and restore with --locked-mode in CI."
+     ], answer:[1,3,5],
+     hint:`Look for immutability, least privilege and deterministic restores.`,
+     why:`Version numbers can't be reused after deletion, so a fix needs 2.4.1. Build identities only need Feed Publisher (Contributor), not Owner. Listing several sources makes restores non-deterministic and bypasses the feed's governance: use one feed with upstream sources. The other practices are exactly what's recommended.`}
+  ]
+}
+];
+
+/* ===================================================================
+   MINI YAML PARSER (same as the Pipelines lab)
+   Turns YAML into a flat list of { path, value } entries, e.g.
+     body[0].type = textarea
+   =================================================================== */
+const toStr = t => t.reduce((s, x) => x[0] === "[" ? s + x : (s ? s + "." + x : x), "");
+
+function cleanVal(v){
+  v = (v || "").trim();
+  if (v[0] === "'"){ const m = v.match(/^'((?:[^']|'')*)'/); if (m) return m[1].replace(/''/g, "'"); }
+  if (v[0] === '"'){ const m = v.match(/^"((?:[^"\\]|\\.)*)"/); if (m) return m[1]; }
+  const ci = v.search(/(^|\s)#/);
+  return (ci >= 0 ? v.slice(0, ci) : v).trim();
+}
+
+function splitFlow(inner){
+  const out = []; let cur = "", depth = 0, q = null;
+  for (const ch of inner){
+    if (q){ cur += ch; if (ch === q) q = null; continue; }
+    if (ch === "'" || ch === '"'){ q = ch; cur += ch; continue; }
+    if ("[{(".includes(ch)) depth++;
+    if ("]})".includes(ch)) depth--;
+    if (ch === "," && depth === 0){ out.push(cur); cur = ""; continue; }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur);
+  return out.map(s => s.trim()).filter(Boolean);
+}
+
+function parseYaml(text){
+  const lines = text.replace(/\r/g, "").split("\n");
+  const entries = [], errors = [];
+  const root = {col:-1, gt:[], it:[], kids:null};
+  const stack = [root], counters = new Map();
+  const top = () => stack[stack.length - 1];
+  const add = (gt, it, value, line) => entries.push({gt, it, gen:toStr(gt), idx:toStr(it), value, line});
+  let flagged = -1;
+  const sibling = (parent, col, ln, kind) => {
+    if (parent.kind && parent.kind !== kind && flagged !== ln){
+      flagged = ln;
+      errors.push(`Line ${ln}: this ${kind === "list" ? "list item" : "key"} sits at the same level as ${kind === "list" ? "keys" : "\"- \" list items"} under the same parent. Check the indentation.`);
+    }
+    parent.kind = parent.kind || kind;
+    if (parent.kids === null) parent.kids = col;
+    else if (parent.kids !== col && flagged !== ln)
+      errors.push(`Line ${ln}: indented ${col} spaces, but its siblings use ${parent.kids}. Items at the same level must line up exactly.`);
+  };
+  let lastScalar = null;
+
+  for (let i = 0; i < lines.length; i++){
+    const raw = lines[i], ln = i + 1;
+    if (!raw.trim() || /^\s*#/.test(raw)) continue;
+    if (/^ *\t/.test(raw)){ errors.push(`Line ${ln}: a tab is used for indentation. YAML only allows spaces.`); continue; }
+    const lineCol = raw.match(/^ */)[0].length;
+    let col = lineCol, rest = raw.slice(col).replace(/\s+$/, "");
+    if (lastScalar && col > lastScalar.col && (flagged = ln))
+      errors.push(`Line ${ln}: indented under "${lastScalar.key}" (line ${lastScalar.ln}), but that key already has a value on its own line.`);
+    lastScalar = null;
+
+    let dashNode = null;
+    while (/^-(\s|$)/.test(rest)){
+      while (stack.length > 1 && (top().col > col || (top().dash && top().col === col))) stack.pop();
+      const parent = top();
+      sibling(parent, col, ln, "list");
+      const n = counters.get(parent) ?? 0; counters.set(parent, n + 1);
+      dashNode = {col, gt:[...parent.gt, "[]"], it:[...parent.it, `[${n}]`], kids:null, dash:true};
+      stack.push(dashNode);
+      const m = rest.match(/^-\s*/)[0].length;
+      col += m; rest = rest.slice(m);
+    }
+    if (!rest) continue;
+
+    const km = /^['"]/.test(rest) ? null : rest.match(/^(.+?)\s*:(?:\s+(.*))?$/);
+    if (!km){
+      if (dashNode) add(dashNode.gt, dashNode.it, cleanVal(rest), ln);
+      else errors.push(`Line ${ln}: "${rest.slice(0, 40)}" is not a "key: value" pair or a "- item". Check for a missing colon or a missing space after it.`);
+      continue;
+    }
+
+    const key = cleanVal(km[1]) || km[1];
+    while (stack.length > 1 && top().col >= col) stack.pop();
+    const parent = top();
+    sibling(parent, col, ln, "map");
+    const gt = [...parent.gt, key], it = [...parent.it, key];
+    const rawVal = (km[2] || "").trim();
+
+    if (/^[|>][-+]?\d*\s*(#.*)?$/.test(rawVal)){
+      const body = []; let j = i + 1;
+      for (; j < lines.length; j++){
+        const l = lines[j];
+        if (!l.trim()){ body.push(""); continue; }
+        if (l.match(/^ */)[0].length > lineCol) body.push(l); else break;
+      }
+      while (body.length && !body[body.length - 1].trim()) body.pop();
+      const ind = body.filter(x => x.trim()).map(x => x.match(/^ */)[0].length);
+      const min = ind.length ? Math.min(...ind) : 0;
+      if (!body.length) errors.push(`Line ${ln}: "${key}: ${rawVal}" starts a multi-line block, but no indented lines follow.`);
+      add(gt, it, body.map(x => x.slice(min)).join("\n"), ln);
+      i = j - 1;
+      continue;
+    }
+
+    const quoted = /^['"]/.test(rawVal);
+    const v = cleanVal(rawVal);
+    if (v === "" && !quoted){
+      stack.push({col, gt, it, kids:null});
+      add(gt, it, "", ln);
+    } else if (!quoted && /^\[.*\]$/.test(v)){
+      add(gt, it, "", ln);
+      splitFlow(v.slice(1, -1)).forEach((x, k) => add([...gt, "[]"], [...it, `[${k}]`], cleanVal(x), ln));
+      lastScalar = {col, key, ln};
+    } else if (!quoted && /^\{.*\}$/.test(v)){
+      add(gt, it, "", ln);
+      splitFlow(v.slice(1, -1)).forEach(pair => {
+        const pm = pair.match(/^(.+?)\s*:\s*(.*)$/);
+        if (pm) add([...gt, cleanVal(pm[1])], [...it, cleanVal(pm[1])], cleanVal(pm[2]), ln);
+      });
+      lastScalar = {col, key, ln};
+    } else {
+      add(gt, it, v, ln);
+      lastScalar = {col, key, ln};
+    }
+  }
+  return {entries, errors};
+}
+
+function globRe(p){
+  if (p instanceof RegExp) return p;
+  return new RegExp("^" + p.split(/(\*\*|\*|\[\]\?)/).map(s =>
+    s === "**" ? ".*" :
+    s === "*" ? "[^.\\[\\]]*" :
+    s === "[]?" ? "(\\[\\])?" :
+    s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("") + "$", "i");
+}
+const valMatch = (v, w) => w === undefined ? true : w instanceof RegExp ? w.test(v) : String(v).toLowerCase() === String(w).toLowerCase();
+
+function makeApi(entries, src){
+  const find = (p, w) => { const re = globRe(p); return entries.filter(e => re.test(e.gen) && valMatch(e.value, w)); };
+  return {
+    src, entries,
+    h: (p, w) => find(p, w).length > 0,
+    count: (p, w) => find(p, w).length,
+    first: (p, w) => Math.min(Infinity, ...find(p, w).map(e => e.line)),
+    item(listPath, conds){
+      const re = globRe(listPath + "[]"), groups = new Map();
+      for (const e of entries){
+        for (let n = 1; n <= e.gt.length; n++){
+          if (e.gt[n - 1] !== "[]" || !re.test(toStr(e.gt.slice(0, n)))) continue;
+          const k = toStr(e.it.slice(0, n));
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push({rel:toStr(e.gt.slice(n)), value:e.value});
+        }
+      }
+      return [...groups.values()].some(list =>
+        Object.entries(conds).every(([rp, w]) => { const r = globRe(rp); return list.some(x => r.test(x.rel) && valMatch(x.value, w)); }));
+    }
+  };
+}
+
+/* ===================================================================
+   MINI XML PARSER (enough for nuget.config and project files)
+   =================================================================== */
+function parseXml(text){
+  const src = text.replace(/<!--[\s\S]*?-->/g, m => m.replace(/[^\n]/g, " "));
+  const tags = [], errors = [], stack = [];
+  const lineOf = i => src.slice(0, i).split("\n").length;
+  const re = /<(\/?)([A-Za-z_][\w:.-]*)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/g;
+  let matched = 0, m;
+  while ((m = re.exec(src))){
+    matched++;
+    const [all, close, name, attrStr, self] = m;
+    if (close){
+      const top = stack[stack.length - 1];
+      if (attrStr.trim() || self) errors.push(`Line ${lineOf(m.index)}: a closing tag can't have attributes or a slash at the end.`);
+      if (!top || top.name.toLowerCase() !== name.toLowerCase()){
+        errors.push(`Line ${lineOf(m.index)}: </${name}> doesn't match the open element ${top ? "<" + top.name + "> (line " + top.line + ")" : "(none is open)"}.`);
+        continue;
+      }
+      stack.pop();
+      top.text = top.kids ? "" : src.slice(top.end, m.index).trim();
+      continue;
+    }
+    const attrs = {};
+    for (const a of attrStr.matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) attrs[a[1].toLowerCase()] = a[2] !== undefined ? a[2] : a[3];
+    const parent = stack[stack.length - 1] || null;
+    if (parent) parent.kids++;
+    else if (tags.some(t => !t.parent)) errors.push(`Line ${lineOf(m.index)}: <${name}> is a second root element. XML allows only one.`);
+    const node = {name, attrs, parent, path:[...stack.map(s => s.name), name].join("/").toLowerCase(), line:lineOf(m.index), order:tags.length, end:m.index + all.length, kids:0, text:""};
+    tags.push(node);
+    if (!self) stack.push(node);
+  }
+  const lt = (src.match(/</g) || []).length, decl = (src.match(/<\?[\s\S]*?\?>/g) || []).length;
+  if (lt - decl !== matched) errors.push("Some tags are malformed: check for unquoted attribute values, a missing > or a stray <.");
+  stack.forEach(s => errors.push(`<${s.name}> opened on line ${s.line} is never closed (use <${s.name} /> for an empty element).`));
+  return {tags, errors};
+}
+
+function makeXmlApi(tags, src){
+  const pathOk = (t, p) => { p = p.toLowerCase(); return t.path === p || t.path.endsWith("/" + p); };
+  const find = (p, attrs) => tags.filter(t => pathOk(t, p) && Object.entries(attrs || {}).every(([k, w]) => {
+    const v = t.attrs[k.toLowerCase()]; return v !== undefined && valMatch(v.trim(), w);
+  }));
+  const api = {
+    src, tags,
+    root: () => { const r = tags.find(t => !t.parent); return r ? r.name.toLowerCase() : ""; },
+    has: (p, a) => find(p, a).length > 0,
+    count: (p, a) => find(p, a).length,
+    first: (p, a) => Math.min(Infinity, ...find(p, a).map(t => t.order)),
+    text: p => find(p).map(t => t.text),
+    keyOf: url => { const t = find("packageSources/add", {value:new RegExp("^" + url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i")})[0]; return t ? t.attrs.key : null; },
+    mapped: key => tags.filter(t => pathOk(t, "packageSourceMapping/packageSource/package") && t.parent && (t.parent.attrs.key || "").toLowerCase() === String(key).toLowerCase()).map(t => (t.attrs.pattern || "").trim())
+  };
+  return api;
+}
+
+/* ===================================================================
+   CHECKING (pure functions, no DOM: also used by the self-test)
+   =================================================================== */
+const norm = s => String(s).trim().replace(/\s+/g, " ").toLowerCase();
+const sameSet = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+
+// Returns {ok, results:[{l, ok, sub?}], marks}  (marks drive per-item coloring)
+function grade(ex, ans){
+  switch (ex.type){
+    case "mc": {
+      const ok = ans === ex.answer;
+      return {ok, results:[{l: ans === null || ans === undefined ? "Pick an answer first." : ok ? "Correct!" : "Not quite. Read the hint and try again.", ok}]};
+    }
+    case "multi": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = [];
+      if (ok) r.push({l:"Correct! You found exactly the right options.", ok:true});
+      else {
+        r.push({l: missing ? `${missing} correct option${missing > 1 ? "s" : ""} not selected` : "All correct options selected", ok: !missing});
+        r.push({l: extra ? `${extra} selected option${extra > 1 ? "s are" : " is"} wrong` : "No wrong options selected", ok: !extra});
+      }
+      return {ok, results:r};
+    }
+    case "order": {
+      const seq = ans || [];
+      const marks = seq.map((it, pos) => it === pos);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.items.length;
+      return {ok, marks, results:[{l: ok ? "Correct order!" : `${right}/${ex.items.length} items are in the right position.`, ok}]};
+    }
+    case "match": {
+      const sel = ans || [];
+      const marks = ex.rows.map((r, i) => sel[i] === r[1]);
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.rows.length;
+      return {ok, marks, results:[{l: ok ? "All matches correct!" : `${right}/${ex.rows.length} matches correct.`, ok}]};
+    }
+    case "fill": {
+      const vals = ans || [];
+      const marks = ex.blanks.map((acc, i) => acc.some(a => norm(a) === norm(vals[i] || "")));
+      const right = marks.filter(Boolean).length;
+      const ok = right === ex.blanks.length;
+      return {ok, marks, results:[{l: ok ? "All blanks correct!" : `${right}/${ex.blanks.length} blanks correct.`, ok}]};
+    }
+    case "lines": {
+      const sel = ans || [];
+      const missing = ex.answer.filter(i => !sel.includes(i)).length;
+      const extra = sel.filter(i => !ex.answer.includes(i)).length;
+      const ok = missing === 0 && extra === 0;
+      const r = ok ? [{l:"Correct! You spotted exactly the right lines.", ok:true}] : [
+        {l: missing ? `${missing} line${missing > 1 ? "s" : ""} still to find` : "You found every faulty line", ok: !missing},
+        {l: extra ? `${extra} selected line${extra > 1 ? "s are" : " is"} actually fine` : "No correct lines selected by mistake", ok: !extra}];
+      return {ok, results:r};
+    }
+    case "text": {
+      const text = String(ans || "").replace(/\r/g, "");
+      const results = [];
+      let api;
+      if (ex.lang === "yaml"){
+        const p = parseYaml(text);
+        results.push({l:"Valid YAML structure: spaces only, aligned siblings, key: value pairs", ok: p.errors.length === 0 && p.entries.length > 0, sub:p.errors});
+        api = makeApi(p.entries, text.replace(/^\s*#.*$/gm, ""));
+      } else if (ex.lang === "xml"){
+        const p = parseXml(text);
+        results.push({l:"Well-formed XML: every element closed, attribute values quoted", ok: p.errors.length === 0 && p.tags.length > 0, sub:p.errors});
+        api = makeXmlApi(p.tags, text);
+      } else {
+        const lines = text.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#") && !l.startsWith(";"));
+        const cmd = lines.join(" ").replace(/\s*[\\`]\s+/g, " ").replace(/\s+/g, " ").trim();
+        api = {src:text, lines, cmd};
+      }
+      for (const c of ex.checks){
+        let ok = false;
+        try { ok = !!c.t(api); } catch (e) { ok = false; }
+        results.push({l:c.l, ok});
+      }
+      return {ok: results.every(r => r.ok), results};
+    }
+  }
+  return {ok:false, results:[]};
+}
+
+// The model answer for each exercise, in the same shape grade() expects.
+function modelAnswer(ex){
+  switch (ex.type){
+    case "mc": return ex.answer;
+    case "multi": case "lines": return ex.answer.slice();
+    case "order": return ex.items.map((_, i) => i);
+    case "match": return ex.rows.map(r => r[1]);
+    case "fill": return ex.blanks.map(b => b[0]);
+    case "text": return ex.solution;
+  }
+}
+
+// Deterministic shuffle so the starting order is stable between visits.
+function scramble(id, n){
+  let seed = 0; for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (a.every((v, i) => v === i)) a.reverse();
+  return a;
+}
+
+const ALL_EX = MODULES.flatMap(m => m.exercises);
+
+/* ===================================================================
+   HIGHLIGHTER (tiny, dependency-free)
+   =================================================================== */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function commentAt(v){
+  let q = null;
+  for (let i = 0; i < v.length; i++){
+    const ch = v[i];
+    if (q){ if (ch === q) q = null; continue; }
+    if ((ch === "'" || ch === '"') && (i === 0 || /\s/.test(v[i - 1]))){ q = ch; continue; }
+    if (ch === "#" && (i === 0 || /\s/.test(v[i - 1]))) return i;
+  }
+  return -1;
+}
+function hlValue(v){
+  const ci = commentAt(v);
+  const body = ci >= 0 ? v.slice(0, ci) : v, comment = ci >= 0 ? v.slice(ci) : "";
+  const t = body.trim();
+  let out;
+  if (/^(['"]).*\1$/.test(t)) out = `<span class="ts">${esc(body)}</span>`;
+  else if (/^[|>][-+]?\d*$/.test(t)) out = `<span class="tk">${esc(body)}</span>`;
+  else if (/^(true|false|none|null|~|-?\d+(\.\d+)?)$/i.test(t)) out = `<span class="tn">${esc(body)}</span>`;
+  else out = esc(body);
+  return out + (comment ? `<span class="tc">${esc(comment)}</span>` : "");
+}
+function hlYaml(code){
+  let blockCol = -1;
+  return code.split("\n").map(line => {
+    const ind = line.match(/^ */)[0].length;
+    if (blockCol >= 0){
+      if (!line.trim() || ind > blockCol) return esc(line);
+      blockCol = -1;
+    }
+    const [, sp, dash, rest] = line.match(/^(\s*)((?:-\s+|-$)*)(.*)$/);
+    if (rest.startsWith("#")) return esc(sp + dash) + `<span class="tc">${esc(rest)}</span>`;
+    let out = esc(sp) + (dash ? `<span class="tdash">${esc(dash)}</span>` : "");
+    const km = /^['"]/.test(rest) ? null : rest.match(/^(.+?)(\s*:)(\s+.*)?$/);
+    if (km){
+      out += `<span class="tk">${esc(km[1])}</span>${esc(km[2])}`;
+      if (km[3]){
+        const lead = km[3].match(/^\s*/)[0], val = km[3].slice(lead.length);
+        out += lead + hlValue(val);
+        if (/^[|>][-+]?\d*\s*(#.*)?$/.test(val.trim())) blockCol = ind;
+      }
+    } else out += hlValue(rest);
+    return out;
+  }).join("\n");
+}
+function hlSh(code){
+  return code.split("\n").map(line => {
+    const m = line.match(/^(\s*)(#.*)$/);
+    if (m) return esc(m[1]) + `<span class="tc">${esc(m[2])}</span>`;
+    const ci = line.search(/\s#\s/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, c = ci >= 0 ? line.slice(ci) : "";
+    return esc(body).replace(/^(\s*)(git|gh|az|dotnet|nuget|npm|npx|pip|python|twine|mvn|docker)\b/, '$1<span class="tk">$2</span>').replace(/(\s)(--?[\w-]+)/g, '$1<span class="tt">$2</span>')
+      + (c ? `<span class="tc">${esc(c)}</span>` : "");
+  }).join("\n");
+}
+function hlText(code){
+  // highlight AB#123, #123, @mentions and trailing comments in plain text blocks
+  return code.split("\n").map(line => {
+    const ci = line.search(/\s{2,}(?=\S)/);
+    const body = ci >= 0 ? line.slice(0, ci) : line, rest = ci >= 0 ? line.slice(ci) : "";
+    const h = s => esc(s).replace(/(AB#\d+|(?:^|(?<=\s))[!#]\d+|@[\w-]+(?:\/[\w-]+)?)/g, '<span class="td">$1</span>');
+    return h(body) + (rest ? `<span class="tc">${esc(rest)}</span>` : "");
+  }).join("\n");
+}
+function hlXml(code){
+  return esc(code).replace(/(&lt;!--[\s\S]*?--&gt;)|(&lt;[\/?]?[\w:.-]+)|(\/?\??&gt;)|("[^"\n]*")|([\w:.-]+)(?==")/g,
+    (m, c, t, e, s, a) => c ? `<span class="tc">${c}</span>` : t ? `<span class="tk">${t}</span>` : e ? `<span class="tk">${e}</span>` : s ? `<span class="ts">${s}</span>` : `<span class="tt">${a}</span>`);
+}
+function hlIni(code){
+  return code.split("\n").map(line => {
+    if (/^\s*[;#]/.test(line)) return `<span class="tc">${esc(line)}</span>`;
+    const m = line.match(/^([^=]+)=(.*)$/);
+    return m ? `<span class="tk">${esc(m[1])}</span>=<span class="ts">${esc(m[2])}</span>` : esc(line);
+  }).join("\n");
+}
+function highlight(code, lang){
+  if (lang === "xml") return hlXml(code);
+  if (lang === "ini") return hlIni(code);
+  if (lang === "text") return hlText(code);
+  if (lang === "sh") return hlSh(code);
+  return hlYaml(code);
+}
+function codeBlock(code, lang){
+  return `<div class="codewrap"><pre><code>${highlight(code, lang || "yaml")}</code></pre><button class="copy">Copy</button></div>`;
+}
+
+/* ===================================================================
+   UI
+   =================================================================== */
+const KIND = {mc:"Single choice", multi:"Select all that apply", order:"Put in order", match:"Match", fill:"Fill in the blanks", lines:"Spot the error", text:"Write it"};
+
+function startApp(){
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem("az400:lab:packages:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v){ try { localStorage.setItem("az400:lab:packages:" + k, JSON.stringify(v)); } catch {} }
+  };
+  let done = store.get("done", []).filter(id => ALL_EX.some(e => e.id === id));
+  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const $ = s => document.querySelector(s);
+  const state = {};   // exercise id → current answer
+  const modDone = m => m.exercises.filter(e => done.includes(e.id)).length;
+
+  function renderNav(){
+    let html = "", lastGroup = "";
+    MODULES.forEach((m, i) => {
+      if (m.group !== lastGroup){ html += `<div class="group">${m.group}</div>`; lastGroup = m.group; }
+      const n = modDone(m), all = n === m.exercises.length;
+      const cls = [i === current ? "active" : "", all ? "done" : ""].join(" ");
+      html += `<button class="${cls}" data-i="${i}"><span class="num">${all ? "✓" : i + 1}</span>${m.title}<span class="cnt">${n}/${m.exercises.length}</span></button>`;
+    });
+    $("#nav").innerHTML = html;
+    $("#bar").style.width = (done.length / ALL_EX.length * 100) + "%";
+    $("#ptext").textContent = `${done.length} of ${ALL_EX.length} exercises completed`;
+  }
+
+  /* ---------- per-type input rendering ---------- */
+  function bodyHtml(ex){
+    const sid = ex.id;
+    switch (ex.type){
+      case "mc": case "multi":
+        return `<div class="opts">${ex.options.map((o, i) =>
+          `<label class="opt" data-i="${i}"><input type="${ex.type === "mc" ? "radio" : "checkbox"}" name="${sid}" value="${i}"><span>${o}</span></label>`).join("")}</div>`;
+      case "order":
+        return `<ol class="order" id="ol-${sid}"></ol>`;
+      case "match":
+        return `<table class="match">${ex.rows.map((r, i) =>
+          `<tr data-i="${i}"><td>${r[0]}</td><td><select aria-label="Answer ${i + 1}"><option value="">— choose —</option>${ex.choices.map(c => `<option>${esc(c)}</option>`).join("")}</select></td></tr>`).join("")}</table>`;
+      case "fill": {
+        let k = 0;
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => {
+          const w = Math.max(6, ...ex.blanks[+n].map(b => b.length)) + 2;
+          k++; return `<input data-b="${n}" size="${w}" aria-label="Blank ${+n + 1}" autocomplete="off" spellcheck="false">`;
+        });
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines":
+        return `<div class="lines${ex.prose ? " prose" : ""}">${ex.code.map((l, i) =>
+          `<div class="ln" data-i="${i}" role="button" tabindex="0"><span class="no">${i + 1}</span><span>${esc(l) || " "}</span></div>`).join("")}</div>`;
+      case "text":
+        return `<textarea class="${ex.lang === "yaml" || ex.lang === "xml" ? "" : "short"}" spellcheck="false" aria-label="Answer editor"></textarea>
+          <p class="edhelp">${ex.lang === "yaml" || ex.lang === "xml" ? "Tab / Shift+Tab indent by 2 spaces · Enter keeps the indentation · " : ""}Ctrl+Enter checks your answer · your draft is saved automatically</p>`;
+    }
+  }
+
+  function solutionHtml(ex){
+    switch (ex.type){
+      case "mc": return `<p><b>Answer:</b> ${ex.options[ex.answer]}</p>`;
+      case "multi": return `<ul class="tips">${ex.answer.map(i => `<li>${ex.options[i]}</li>`).join("")}</ul>`;
+      case "order": return `<ol class="tips">${ex.items.map(t => `<li>${t}</li>`).join("")}</ol>`;
+      case "match": return `<div class="tablewrap"><table class="ref">${ex.rows.map(r => `<tr><td>${r[0]}</td><td><b>${esc(r[1])}</b></td></tr>`).join("")}</table></div>`;
+      case "fill": {
+        const html = ex.tpl.replace(/\[\[(\d+)\]\]/g, (_, n) => `<b><u>${esc(ex.blanks[+n][0])}</u></b>`);
+        return `<div class="fill${ex.mono ? " mono" : ""}">${html}</div>`;
+      }
+      case "lines": return `<p>Faulty line${ex.answer.length > 1 ? "s" : ""}: ${ex.answer.map(i => `<b>${i + 1}</b>`).join(", ")}</p>`;
+      case "text": return codeBlock(ex.solution, ex.lang || "text");
+    }
+  }
+
+  function wireExercise(ex, root){
+    const id = ex.id;
+    const q = s => root.querySelector(s);
+    const draftKey = "draft:" + id;
+
+    if (ex.type === "mc"){
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => { state[id] = +inp.value; clearMarks(); });
+      state[id] = null;
+    }
+    if (ex.type === "multi"){
+      state[id] = [];
+      root.querySelectorAll("input").forEach(inp => inp.onchange = () => {
+        state[id] = [...root.querySelectorAll("input:checked")].map(x => +x.value); clearMarks();
+      });
+    }
+    if (ex.type === "order"){
+      state[id] = scramble(id, ex.items.length);
+      const ol = q(".order");
+      let dragFrom = null;
+      const draw = (marks) => {
+        ol.innerHTML = state[id].map((it, pos) =>
+          `<li draggable="true" data-pos="${pos}" class="${marks ? (marks[pos] ? "right" : "wrong") : ""}"><span class="pos">${pos + 1}</span><span class="txt">${ex.items[it]}</span>
+            <span class="mv"><button class="btn small" data-mv="-1" ${pos === 0 ? "disabled" : ""} aria-label="Move up">↑</button><button class="btn small" data-mv="1" ${pos === ex.items.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button></span></li>`).join("");
+      };
+      const move = (from, to) => {
+        const a = state[id]; const [x] = a.splice(from, 1); a.splice(to, 0, x); draw();
+      };
+      ol.onclick = e => {
+        const b = e.target.closest("button[data-mv]"); if (!b) return;
+        const pos = +b.closest("li").dataset.pos, to = pos + +b.dataset.mv;
+        if (to >= 0 && to < ex.items.length) move(pos, to);
+      };
+      ol.addEventListener("dragstart", e => { const li = e.target.closest("li"); if (li){ dragFrom = +li.dataset.pos; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", ""); } catch {} } });
+      ol.addEventListener("dragover", e => { if (dragFrom !== null) e.preventDefault(); });
+      ol.addEventListener("drop", e => { e.preventDefault(); const li = e.target.closest("li"); if (li && dragFrom !== null) move(dragFrom, +li.dataset.pos); dragFrom = null; });
+      ol.addEventListener("dragend", () => { dragFrom = null; });
+      root._draw = draw;
+      draw();
+    }
+    if (ex.type === "match"){
+      state[id] = ex.rows.map(() => "");
+      root.querySelectorAll("select").forEach((s, i) => s.onchange = () => { state[id][i] = s.value; s.closest("tr").className = ""; });
+    }
+    if (ex.type === "fill"){
+      state[id] = ex.blanks.map(() => "");
+      root.querySelectorAll(".fill input").forEach(inp => {
+        inp.oninput = () => { state[id][+inp.dataset.b] = inp.value; inp.className = ""; };
+        inp.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); check(); } };
+      });
+    }
+    if (ex.type === "lines"){
+      state[id] = [];
+      const toggle = el => {
+        const i = +el.dataset.i, a = state[id];
+        if (a.includes(i)) a.splice(a.indexOf(i), 1); else a.push(i);
+        root.querySelectorAll(".ln").forEach(l => l.className = "ln" + (a.includes(+l.dataset.i) ? " sel" : ""));
+      };
+      root.querySelectorAll(".ln").forEach(el => {
+        el.onclick = () => toggle(el);
+        el.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(el); } };
+      });
+    }
+    if (ex.type === "text"){
+      const ed = q("textarea");
+      const saved = store.get(draftKey, null);
+      ed.value = saved !== null ? saved : ex.starter;
+      state[id] = ed.value;
+      const save = () => { state[id] = ed.value; store.set(draftKey, ed.value); };
+      const insert = t => {
+        ed.focus();
+        if (!document.execCommand || !document.execCommand("insertText", false, t)){
+          const s = ed.selectionStart, en = ed.selectionEnd;
+          ed.value = ed.value.slice(0, s) + t + ed.value.slice(en);
+          ed.selectionStart = ed.selectionEnd = s + t.length;
+          save();
+        }
+      };
+      ed.addEventListener("input", save);
+      ed.addEventListener("keydown", e => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(); return; }
+        if (ex.lang !== "yaml" && ex.lang !== "xml") return;
+        if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); insert("  "); return; }
+        if (e.key === "Tab" && e.shiftKey){
+          e.preventDefault();
+          const s = ed.selectionStart, ls = ed.value.lastIndexOf("\n", s - 1) + 1;
+          const n = ed.value.slice(ls, ls + 2).match(/^ {0,2}/)[0].length;
+          if (n){ ed.value = ed.value.slice(0, ls) + ed.value.slice(ls + n); ed.selectionStart = ed.selectionEnd = Math.max(ls, s - n); save(); }
+          return;
+        }
+        if (e.key === "Enter" && !e.shiftKey && !e.altKey){
+          const before = ed.value.slice(0, ed.selectionStart);
+          const line = before.slice(before.lastIndexOf("\n") + 1);
+          let ind = line.match(/^ */)[0].length;
+          const dm = line.slice(ind).match(/^(-\s+)+/);
+          if (ex.lang === "yaml" && dm && /:/.test(line)) ind += dm[0].length;
+          if (ex.lang === "yaml" && !/^\s*#/.test(line) && /(:|:\s*[|>][-+]?)\s*$/.test(line)) ind += 2;
+          if (ex.lang === "xml" && /<[A-Za-z][^<>]*[^/]>\s*$/.test(line) && !/<\//.test(line)) ind += 2;
+          e.preventDefault();
+          insert("\n" + " ".repeat(ind));
+        }
+      });
+    }
+
+    function clearMarks(){
+      root.querySelectorAll(".opt").forEach(o => o.classList.remove("right", "wrong"));
+    }
+
+    function check(){
+      const g = grade(ex, state[id]);
+      // per-item coloring
+      if (ex.type === "mc" || ex.type === "multi"){
+        clearMarks();
+        const sel = ex.type === "mc" ? (state[id] === null ? [] : [state[id]]) : state[id];
+        sel.forEach(i => root.querySelector(`.opt[data-i="${i}"]`).classList.add(
+          (ex.type === "mc" ? i === ex.answer : ex.answer.includes(i)) ? "right" : "wrong"));
+      }
+      if (ex.type === "order") root._draw(g.marks);
+      if (ex.type === "match") root.querySelectorAll(".match tr").forEach((tr, i) => tr.className = g.marks[i] ? "right" : "wrong");
+      if (ex.type === "fill") root.querySelectorAll(".fill input").forEach(inp => inp.className = g.marks[+inp.dataset.b] ? "right" : "wrong");
+      if (ex.type === "lines") root.querySelectorAll(".ln").forEach(l => {
+        const i = +l.dataset.i, sel = state[id].includes(i);
+        l.className = "ln" + (sel ? (ex.answer.includes(i) ? " right" : " wrong") : "");
+      });
+      q(".results").innerHTML = g.results.map(r =>
+        `<li class="${r.ok ? "pass" : "fail"}">${r.ok ? "✔" : "✘"} ${esc(r.l)}${(r.sub || []).map(s => `<span class="sub">↳ ${esc(s)}</span>`).join("")}</li>`).join("") +
+        (ex.type === "text" ? `<li class="${g.ok ? "pass" : "fail"}"><b>${g.results.filter(r => r.ok).length}/${g.results.length} checks passed${g.ok ? ". Nice work! 🎉" : ""}</b></li>` : "");
+      if (g.ok){
+        q(".why").style.display = "block";
+        if (!done.includes(id)){ done.push(id); store.set("done", done); renderNav(); }
+        root.classList.add("solved");
+      }
+    }
+
+    q(".checkBtn").onclick = check;
+    q(".hintBtn").onclick = () => { const h = q(".hint"); h.style.display = h.style.display === "block" ? "none" : "block"; };
+    q(".solBtn").onclick = e => {
+      const s = q(".solution"), show = s.style.display !== "block";
+      s.style.display = show ? "block" : "none";
+      q(".why").style.display = show || root.classList.contains("solved") ? "block" : "none";
+      e.target.textContent = show ? "Hide solution" : "Show solution";
+    };
+    q(".resetBtn").onclick = () => {
+      if (ex.type === "text") store.set(draftKey, null);
+      const fresh = document.createElement("section");
+      root.replaceWith(fresh);
+      buildExercise(ex, fresh);
+    };
+  }
+
+  function buildExercise(ex, el){
+    const n = ALL_EX.indexOf(ex) + 1;
+    el.className = "exercise" + (done.includes(ex.id) ? " solved" : "");
+    el.id = "ex-" + ex.id;
+    el.innerHTML = `
+      <h3>🧪 ${n}. ${ex.title} <span class="kind">${KIND[ex.type]}</span> <span class="badge">Completed</span></h3>
+      <div>${ex.q}</div>
+      ${bodyHtml(ex)}
+      <div class="btns">
+        <button class="btn primary checkBtn">Check my answer</button>
+        <button class="btn hintBtn">Hint</button>
+        <button class="btn solBtn">Show solution</button>
+        <button class="btn resetBtn">Reset</button>
+      </div>
+      <div class="hint">💡 ${ex.hint}</div>
+      <ul class="results"></ul>
+      <div class="solution"><p class="solhead">Model answer</p>${solutionHtml(ex)}</div>
+      <div class="why"><b>Why:</b> ${ex.why}</div>`;
+    wireExercise(ex, el);
+  }
+
+  function renderModule(){
+    const m = MODULES[current];
+    const sections = m.sections.map(s => `
+        <h3>${s.h}</h3>
+        ${s.p ? `<p>${s.p}</p>` : ""}
+        ${s.file ? `<div class="file">${s.file}</div>` : ""}
+        ${s.code ? codeBlock(s.code, s.lang) : ""}
+        ${s.after || ""}`).join("");
+
+    $("#content").innerHTML = `
+      <span class="tag">Module ${current + 1} of ${MODULES.length} · ${m.tag}</span>
+      <h2>${m.title}</h2>
+      <p class="lead">${m.intro}</p>
+      ${sections}
+      ${m.tip ? `<div class="note exam">🎯 <b>AZ-400 exam tip:</b> ${m.tip}</div>` : ""}
+      <h3 style="margin-top:36px">Exercises (${m.exercises.length})</h3>
+      <div id="exlist"></div>
+      <div class="navfoot">
+        <button class="btn" id="prevBtn" ${current === 0 ? "disabled" : ""}>← Previous</button>
+        <button class="btn" id="nextBtn" ${current === MODULES.length - 1 ? "disabled" : ""}>Next →</button>
+      </div>`;
+    const list = $("#exlist");
+    m.exercises.forEach(ex => { const el = document.createElement("section"); list.appendChild(el); buildExercise(ex, el); });
+    $("#prevBtn").onclick = () => go(current - 1);
+    $("#nextBtn").onclick = () => go(current + 1);
+    renderNav();
+    window.scrollTo(0, 0);
+  }
+
+  function go(i){
+    if (i < 0 || i >= MODULES.length) return;
+    current = i; store.set("current", i);
+    if (side.classList.contains("open")) showMenu(false);
+    renderModule();
+  }
+
+  $("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+  const side = $("#side"), menu = $("#menuBtn");
+  function showMenu(open) {
+    side.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", String(open));
+    if (open) $("#hideMenu").focus();
+    else menu.focus({preventScroll: true});
+  }
+  menu.onclick = () => showMenu(true);
+  $("#hideMenu").onclick = () => showMenu(false);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && side.classList.contains("open")) showMenu(false);
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.classList.contains("copy")) return;
+    const text = e.target.previousElementSibling.innerText;
+    navigator.clipboard?.writeText(text).then(() => { e.target.textContent = "Copied!"; setTimeout(() => e.target.textContent = "Copy", 1200); });
+  });
+  $("#themeBtn").onclick = () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark"; store.set("theme", root.dataset.theme);
+  };
+  $("#resetAllBtn").onclick = () => {
+    if (!confirm("Reset all progress and saved drafts for this lab?")) return;
+    done = []; store.set("done", done);
+    ALL_EX.filter(e => e.type === "text").forEach(e => store.set("draft:" + e.id, null));
+    renderModule();
+  };
+  const t = store.get("theme", null); if (t) document.documentElement.dataset.theme = t;
+
+  renderModule();
+}
+
+if (typeof document !== "undefined" && document.getElementById("content")) startApp();
+</script>
+</body>
+</html>

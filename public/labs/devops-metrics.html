@@ -1,0 +1,1408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps Metrics &amp; Dashboards Practice Lab</title>
+<style>
+:root{
+  --bg:#f6f8fc; --panel:#ffffff; --text:#15213a; --muted:#5d6678; --line:#e1e5ec;
+  --accent:#365df4; --accent-soft:#edf1ff; --ok:#127a3c; --ok-soft:#e5f5eb; --bad:#b42318; --bad-soft:#fdecea;
+  --warn:#a35200; --warn-soft:#fdf1e3;
+  --code-bg:#0f1720; --code-text:#d6dde8;
+  --k:#7cc4ff; --s:#f2b880; --c:#7d8a9c; --d:#d7a6ff; --n:#9fe3a8; --t:#6fd6c9;
+  --s1:#2f8f5b; --s2:#d99a2b; --s3:#2f7fd1; --s4:#9aa4b2; --s5:#c2453a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+    --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+    --warn:#f0b450; --warn-soft:#2b2112;
+    --code-bg:#0a0d12;
+    --s1:#46b97a; --s2:#e8b04a; --s3:#4ea1f3; --s4:#6b7585; --s5:#ff7b72;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --panel:#161b22; --text:#e3e8ef; --muted:#9aa4b2; --line:#2a313c;
+  --accent:#4ea1f3; --accent-soft:#16283c; --ok:#4cc27a; --ok-soft:#13281c; --bad:#ff7b72; --bad-soft:#2d1615;
+  --warn:#f0b450; --warn-soft:#2b2112;
+  --code-bg:#0a0d12;
+  --s1:#46b97a; --s2:#e8b04a; --s3:#4ea1f3; --s4:#6b7585; --s5:#ff7b72;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code,pre,textarea{font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:18px;margin:0 8px 4px}
+aside .sub{color:var(--muted);font-size:13px;margin:0 8px 14px}
+.progress{height:6px;background:var(--line);border-radius:4px;margin:0 8px 6px;overflow:hidden}
+.progress>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+.progtext{font-size:12px;color:var(--muted);margin:0 8px 14px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--text);
+  padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button:hover{background:var(--accent-soft)}
+nav button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav .num{flex:0 0 24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+nav button.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+nav .cnt{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400}
+nav .group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+.sidefoot{margin:18px 8px 0;display:grid;gap:10px;justify-items:start}
+.sidefoot a{font-size:13px;color:var(--accent)}
+.theme{font-size:13px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;cursor:pointer}
+main{padding:32px 40px 80px;max-width:980px;width:100%}
+.tag{display:inline-block;font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:20px;margin-bottom:8px}
+h2{font-size:28px;margin:0 0 8px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:8px 0}
+.lead{color:var(--muted);font-size:17px}
+:not(pre)>code{background:var(--accent-soft);padding:1px 6px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+.codewrap{position:relative;margin:12px 0}
+pre{background:var(--code-bg);color:var(--code-text);padding:16px 18px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.55;margin:0}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;background:#ffffff1a;color:#cfd8e3;border:0;border-radius:6px;padding:4px 9px;cursor:pointer}
+.copy:hover{background:#ffffff33}
+.tk{color:var(--k)} .ts{color:var(--s)} .tc{color:var(--c);font-style:italic} .td{color:var(--d)} .tn{color:var(--n)} .tt{color:var(--t)}
+ul.tips,ol.tips{padding-left:20px} .tips li{margin:4px 0}
+table.ref{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+table.ref th,table.ref td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.ref th{background:var(--accent-soft);font-weight:600}
+.tablewrap{overflow-x:auto}
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15px}
+.note.exam{border-left-color:var(--warn);background:var(--warn-soft)}
+.exercise{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.exercise h3{margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exercise h3 .kind{font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 9px}
+.exercise h3 .badge{font-size:12px;background:var(--ok);color:#fff;border-radius:20px;padding:2px 10px;display:none}
+.exercise.solved h3 .badge{display:inline-block}
+.exercise.solved{border-color:var(--ok)}
+textarea{width:100%;min-height:220px;background:var(--code-bg);color:var(--code-text);border:1px solid var(--line);border-radius:10px;
+  padding:14px;font-size:14px;line-height:1.55;resize:vertical;tab-size:2;outline:none;white-space:pre;overflow:auto;margin-top:10px}
+textarea:focus{border-color:var(--accent)}
+.edhelp{font-size:12px;color:var(--muted);margin:4px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.results{list-style:none;padding:0;margin:10px 0}
+.results li{padding:6px 12px;border-radius:7px;margin:4px 0;font-size:14px}
+.results li.pass{background:var(--ok-soft);color:var(--ok)}
+.results li.fail{background:var(--bad-soft);color:var(--bad)}
+.hint{display:none;background:var(--accent-soft);padding:10px 14px;border-radius:8px;font-size:15px;margin:8px 0}
+.solution{display:none;margin:8px 0}
+.explain{display:none;border-left:3px solid var(--ok);background:var(--ok-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:15px}
+.explain b.h{color:var(--ok)}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer;font-size:15px}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin-top:5px;flex:0 0 auto}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fields{display:grid;gap:10px;margin:12px 0}
+.field{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:15px}
+.field label{min-width:240px;flex:1 1 240px}
+.field input{width:140px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px}
+.field .unit{color:var(--muted);font-size:14px;min-width:60px}
+.field.pass input{border-color:var(--ok);background:var(--ok-soft)}
+.field.fail input{border-color:var(--bad);background:var(--bad-soft)}
+table.match{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+table.match td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+table.match td:first-child{width:58%}
+table.match select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px}
+table.match tr.pass select{border-color:var(--ok);background:var(--ok-soft)}
+table.match tr.fail select{border-color:var(--bad);background:var(--bad-soft)}
+table.match .ans{display:block;font-size:12px;color:var(--ok);margin-top:3px}
+.fig{margin:14px 0;overflow-x:auto}
+.fig svg{display:block;width:100%;max-width:680px;height:auto;min-width:420px}
+.fig .grid{stroke:var(--line);stroke-width:1}
+.fig .axis{stroke:var(--muted);stroke-width:1}
+.fig .axl{fill:var(--muted);font-size:11px;font-family:system-ui,sans-serif}
+.fig .hov{fill:transparent}
+.fig .hov:hover{fill:var(--text);fill-opacity:.08}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.figcap{font-size:13px;color:var(--muted);margin-top:4px}
+.navfoot{display:flex;justify-content:space-between;margin-top:30px}
+.menu{display:none}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;inset:0 30% 0 0;z-index:5;transform:translateX(-105%);transition:transform .2s;height:100vh}
+  aside.open{transform:none;box-shadow:0 0 40px #0006}
+  main{padding:16px 16px 60px}
+  .menu{display:inline-block;margin-bottom:12px}
+  h2{font-size:23px}
+  .field label{min-width:0}
+  table.match td{display:block;width:100% !important;border:0;padding:4px 0}
+  table.match tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}
+}
+
+.lab-links{display:flex;align-items:center;justify-content:space-between;margin:0 8px 12px}
+.lab-links a{color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}
+.lab-links a:hover{text-decoration:underline}
+h2{line-height:1.28;letter-spacing:-.025em}
+main{min-width:0;overflow-wrap:anywhere}
+main input,main select{max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:820px){
+  aside:not(.open){visibility:hidden}
+  aside{width:min(330px,90%);height:100dvh}
+  .lab-links .menu{margin:0}
+  nav button,.btn,.theme{min-height:40px}
+  .btn.small{min-height:32px}
+  input,select,textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="lab-links">
+      <a href="../#/labs" target="_top">← All labs</a>
+      <button class="btn menu" id="hideMenu">Close</button>
+    </div>
+    <h1>DevOps Metrics Lab</h1>
+    <p class="sub">AZ-400 · 1.2 Metrics, dashboards &amp; queries</p>
+    <div class="progress"><div id="bar"></div></div>
+    <p class="progtext" id="progtext"></p>
+    <nav id="nav"></nav>
+    <div class="sidefoot">
+      <button class="theme" id="themeBtn">Toggle theme</button>
+      <a href="../#/labs/azure-pipelines" target="_top">Open the Azure Pipelines Practice Lab</a>
+      <a href="../#/labs/bicep" target="_top">Open the Bicep Practice Lab</a>
+    </div>
+  </aside>
+  <main>
+    <button class="btn menu" id="menuBtn" aria-controls="side" aria-expanded="false">☰ Modules</button>
+    <div id="content"></div>
+  </main>
+</div>
+
+<script>
+/* ===================================================================
+   HELPERS (defined first: the module data below calls the chart helpers)
+   =================================================================== */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ---- tiny SVG chart kit ------------------------------------------ */
+function frame(o){
+  const W = o.w || 640, H = o.h || 300, m = {l:46, r:14, t:14, b:42};
+  const sx = x => m.l + (x - o.xMin) / (o.xMax - o.xMin) * (W - m.l - m.r);
+  const sy = y => H - m.b - (y / o.yMax) * (H - m.t - m.b);
+  let g = "";
+  for (let y = 0; y <= o.yMax; y += o.yStep)
+    g += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${sy(y)}" y2="${sy(y)}"/><text class="axl" x="${m.l - 6}" y="${sy(y) + 4}" text-anchor="end">${y}</text>`;
+  for (let x = o.xMin; x <= o.xMax; x += o.xStep)
+    g += `<text class="axl" x="${sx(x)}" y="${H - m.b + 16}" text-anchor="middle">${x}</text>`;
+  g += `<line class="axis" x1="${m.l}" x2="${W - m.r}" y1="${sy(0)}" y2="${sy(0)}"/>`;
+  g += `<text class="axl" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${esc(o.xLabel || "")}</text>`;
+  g += `<text class="axl" transform="translate(12 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${esc(o.yLabel || "")}</text>`;
+  return {W, H, m, sx, sy, g};
+}
+const legend = items => `<div class="legend">${items.map(i => `<span><i style="background:${i.color}${i.dash ? ";height:2px" : ""}"></i>${esc(i.name)}</span>`).join("")}</div>`;
+
+/* Cumulative flow diagram. series = bottom → top, each with per-day band heights. */
+function cfdChart(o){
+  const n = o.days.length, yMax = o.yMax;
+  const f = frame({xMin:o.days[0], xMax:o.days[n - 1], yMax, xStep:1, yStep:o.yStep || 5, xLabel:"Day", yLabel:"Work items (cumulative)"});
+  const cum = []; let base = new Array(n).fill(0);
+  o.series.forEach(s => { const top = base.map((b, i) => b + s.values[i]); cum.push({s, bottom:base, top}); base = top; });
+  let shapes = "";
+  cum.forEach(c => {
+    const pts = c.top.map((v, i) => `${f.sx(o.days[i])},${f.sy(v)}`).concat(c.bottom.map((v, i) => `${f.sx(o.days[i])},${f.sy(v)}`).reverse());
+    shapes += `<polygon points="${pts.join(" ")}" style="fill:${c.s.color};fill-opacity:.85;stroke:var(--panel);stroke-width:1"/>`;
+  });
+  const colW = (f.sx(o.days[1]) - f.sx(o.days[0]));
+  let hov = "";
+  o.days.forEach((d, i) => {
+    const tip = `Day ${d}\n` + o.series.slice().reverse().map(s => `${s.name}: ${s.values[i]}`).join("\n");
+    hov += `<rect class="hov" x="${f.sx(d) - colW / 2}" y="${f.m.t}" width="${colW}" height="${f.H - f.m.t - f.m.b}"><title>${esc(tip)}</title></rect>`;
+  });
+  return `<div class="fig"><svg viewBox="0 0 ${f.W} ${f.H}" role="img" aria-label="${esc(o.title)}">${f.g}${shapes}${hov}</svg>
+    ${legend(o.series.slice().reverse())}<div class="figcap">${o.caption || ""}</div></div>`;
+}
+
+/* Scatter (control chart): points {x, y, label}; draws mean line and ±1 standard deviation band. */
+function scatterChart(o){
+  const f = frame({xMin:o.xMin, xMax:o.xMax, yMax:o.yMax, xStep:o.xStep, yStep:o.yStep, xLabel:o.xLabel, yLabel:o.yLabel});
+  const ys = o.points.map(p => p.y), mean = ys.reduce((a, b) => a + b, 0) / ys.length;
+  const sd = Math.sqrt(ys.reduce((a, b) => a + (b - mean) ** 2, 0) / ys.length);
+  const lo = Math.max(0, mean - sd), hi = mean + sd;
+  let s = `<rect x="${f.m.l}" y="${f.sy(hi)}" width="${f.W - f.m.l - f.m.r}" height="${f.sy(lo) - f.sy(hi)}" style="fill:var(--s3);fill-opacity:.15"/>`;
+  s += `<line x1="${f.m.l}" x2="${f.W - f.m.r}" y1="${f.sy(mean)}" y2="${f.sy(mean)}" style="stroke:var(--s2);stroke-width:2"/>`;
+  o.points.forEach(p => {
+    s += `<circle cx="${f.sx(p.x)}" cy="${f.sy(p.y)}" r="5" style="fill:var(--s3);stroke:var(--panel);stroke-width:1.5"><title>${esc(p.label)}: ${p.y} days</title></circle>`;
+    if (p.tag) s += `<text class="axl" x="${f.sx(p.x) + 8}" y="${f.sy(p.y) + 4}">${esc(p.tag)}</text>`;
+  });
+  return `<div class="fig"><svg viewBox="0 0 ${f.W} ${f.H}" role="img" aria-label="${esc(o.title)}">${f.g}${s}</svg>
+    ${legend([{name:"Completed item", color:"var(--s3)"}, {name:"Average", color:"var(--s2)", dash:1}, {name:"±1 standard deviation", color:"color-mix(in srgb, var(--s3) 25%, transparent)"}])}
+    <div class="figcap">${o.caption || ""}</div></div>`;
+}
+
+/* Line chart: lines {name, color, pts:[[x,y]...], dash} */
+function lineChart(o){
+  const f = frame(o);
+  let s = "";
+  o.lines.forEach(l => {
+    s += `<polyline points="${l.pts.map(p => `${f.sx(p[0])},${f.sy(p[1])}`).join(" ")}" style="fill:none;stroke:${l.color};stroke-width:2.5${l.dash ? ";stroke-dasharray:6 5" : ""}"/>`;
+    if (!l.dash) l.pts.forEach(p => s += `<circle cx="${f.sx(p[0])}" cy="${f.sy(p[1])}" r="3.5" style="fill:${l.color}"><title>${esc(l.name)}, day ${p[0]}: ${p[1]}</title></circle>`);
+  });
+  return `<div class="fig"><svg viewBox="0 0 ${f.W} ${f.H}" role="img" aria-label="${esc(o.title)}">${f.g}${s}</svg>
+    ${legend(o.lines)}<div class="figcap">${o.caption || ""}</div></div>`;
+}
+
+const table = (head, rows) => `<div class="tablewrap"><table class="ref"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+
+/* ===================================================================
+   MODULE DATA
+   Exercise types:
+     mc     { options:[], answer: index }
+     multi  { options:[], answer: [indexes] }
+     num    { fields:[{l, a, tol, unit}] }
+     match  { items:[{l, a}], options:[] }       a = exact option text
+     code   { lang:"wiql"|"odata", starter, checks:[{l, r | t}], solution }
+   Every exercise: id, q (question HTML), optional fig (HTML), hint, explain.
+   WIQL area paths use a backslash, written as \\ inside template literals.
+   =================================================================== */
+const MODULES = [
+/* ================================================================ 1 */
+{
+  group:"Flow of work",
+  title:"Flow & DORA metrics",
+  tag:"lead time · cycle time · DORA",
+  intro:`Flow metrics tell you how fast work moves from idea to done. <b>DORA metrics</b> tell you how fast and how safely changes reach production. The exam expects you to know both families and to keep their start and end points apart.`,
+  sections:[
+    {h:"Lead time vs cycle time in Azure Boards", lang:"text", code:`State:      New ──────► Active ──────► Resolved ──────► Closed
+Category:   Proposed    In Progress    Resolved         Completed
+
+            |◄──────────────── Lead time ────────────────►|
+                        |◄─────────── Cycle time ─────────►|`,
+     p:`Azure Boards calculates <b>lead time</b> from the moment a work item is <b>created</b> until it enters a <b>Completed</b> state category. <b>Cycle time</b> starts when the item <b>first</b> enters an <b>In Progress</b> (or Resolved) state category and also ends at Completed. Calculations use <i>state categories</i>, so they work across processes (Agile, Scrum, CMMI, Basic) and custom states.`},
+    {h:"The DORA metrics", after: table(["Metric","What it measures","Family"],[
+      ["<b>Deployment frequency</b>","How often you successfully deploy to production","Throughput"],
+      ["<b>Lead time for changes</b>","Time from a commit to that change running in production","Throughput"],
+      ["<b>Change failure rate</b>","% of production deployments that cause a failure needing remediation (rollback, hotfix, patch)","Stability"],
+      ["<b>Time to restore service</b>","How long it takes to recover from a failure in production (DORA's newer reports call it <i>failed deployment recovery time</i>)","Stability"]
+    ]) + `<p>DORA's 2024 report also added a fifth metric, <b>rework rate</b> (unplanned deployments made to fix user-facing problems). The four above are the core set the exam asks about.</p>`},
+    {h:"WIP, throughput and Little's Law", p:`<b>Throughput</b> is the number of items finished per unit of time. <b>Work in progress (WIP)</b> is the number of items started but not finished. For a stable system, <b>Little's Law</b> links them: <code>average cycle time = average WIP ÷ average throughput</code>. Lowering WIP is the cheapest way to shorten cycle time.`}
+  ],
+  tip:`"Lead time" means different things in different places. In the Azure Boards <b>Lead Time widget</b> it starts at <b>work item creation</b>. In DORA, <b>lead time for changes</b> starts at <b>commit</b>. Read the question to see which one is meant.`,
+  exercises:[
+    {id:"flow-timeline", type:"num",
+     q:`User Story <b>#412</b> (Agile process) has this state history. Work out the values the Lead Time and Cycle Time widgets will show for it, in whole days.`,
+     fig: table(["Date","State","State category"],[["2026-03-02","New (created)","Proposed"],["2026-03-09","Active","In Progress"],["2026-03-13","Resolved","Resolved"],["2026-03-16","Closed","Completed"]]),
+     fields:[{l:"Lead time", a:14, tol:0, unit:"days"},{l:"Cycle time", a:7, tol:0, unit:"days"}],
+     hint:`Lead time runs from creation to Completed. Cycle time runs from the first In Progress state to Completed.`,
+     explain:`Lead time = 03-02 → 03-16 = <b>14 days</b>. Cycle time = 03-09 (first Active) → 03-16 (Closed) = <b>7 days</b>. Resolved does not stop either clock: only the <b>Completed</b> category does.`},
+    {id:"flow-reactivated", type:"num",
+     q:`Bug <b>#77</b> was started, pushed back to the backlog, then picked up again. Using the Azure Boards definitions, what are its lead time and cycle time?`,
+     fig: table(["Date","State","State category"],[["Apr 1","New (created)","Proposed"],["Apr 3","Active","In Progress"],["Apr 4","New","Proposed"],["Apr 10","Active","In Progress"],["Apr 12","Resolved","Resolved"],["Apr 15","Closed","Completed"]]),
+     fields:[{l:"Lead time", a:14, tol:0, unit:"days"},{l:"Cycle time", a:12, tol:0, unit:"days"}],
+     hint:`Cycle time starts the <b>first</b> time the item enters an In Progress category, not the last time.`,
+     explain:`Lead time = Apr 1 → Apr 15 = <b>14 days</b>. Cycle time starts at the <b>first</b> entry into In Progress (Apr 3), so it is Apr 3 → Apr 15 = <b>12 days</b>. Pushing work back and forth inflates cycle time, which is exactly what you want the metric to reveal.`},
+    {id:"flow-dora-match", type:"match",
+     q:`Match each description to the DORA metric it defines.`,
+     items:[
+       {l:"Median time from a commit being merged to it running in production", a:"Lead time for changes"},
+       {l:"Number of successful production deployments per day/week", a:"Deployment frequency"},
+       {l:"6 of 40 production deployments last month caused an incident or rollback", a:"Change failure rate"},
+       {l:"After a bad release, how long until users had a working service again", a:"Time to restore service"}
+     ],
+     options:["Deployment frequency","Lead time for changes","Change failure rate","Time to restore service","Cycle time","Mean time between failures"],
+     hint:`Two metrics are about speed (how often, how long from commit), two about stability (how often it breaks, how fast you recover).`,
+     explain:`The four DORA keys: <b>deployment frequency</b> and <b>lead time for changes</b> describe throughput; <b>change failure rate</b> and <b>time to restore service</b> describe stability. Cycle time is a Boards flow metric, and MTBF is a reliability metric that is not part of DORA.`},
+    {id:"flow-dora-calc", type:"num",
+     q:`In October your team made <b>24</b> production deployments. <b>3</b> of them caused an incident that needed a rollback or hotfix. Service was restored after <b>40</b>, <b>80</b> and <b>60</b> minutes. Calculate the change failure rate and the mean time to restore.`,
+     fields:[{l:"Change failure rate", a:12.5, tol:0.05, unit:"%"},{l:"Mean time to restore", a:60, tol:0, unit:"minutes"}],
+     hint:`CFR = failed deployments ÷ total deployments. Mean time = sum ÷ count.`,
+     explain:`CFR = 3 ÷ 24 = <b>12.5 %</b>. Mean time to restore = (40 + 80 + 60) ÷ 3 = <b>60 minutes</b>. Note that CFR counts <i>deployments that caused a failure</i>, not the number of incidents or bugs.`},
+    {id:"flow-diagnose", type:"mc",
+     q:`Over three months the team's <b>lead time</b> rose from 12 to 25 days, while <b>cycle time</b> stayed flat at about 5 days. What is the most likely explanation?`,
+     options:[
+       "Developers are working more slowly",
+       "Work items wait longer in the backlog before anyone starts them",
+       "The test stage of the pipeline has become slower",
+       "More deployments are failing in production"
+     ], answer:1,
+     hint:`Lead time = waiting time + cycle time. Which part changed?`,
+     explain:`Lead time minus cycle time is the time an item waits <b>before</b> work starts. Cycle time (the active part, which includes development and testing) is flat, so the extra 13 days are queue time in the backlog. Fixes include tighter backlog prioritisation, limiting intake or splitting work, not making developers faster.`},
+    {id:"flow-little", type:"num",
+     q:`A team has on average <b>30</b> items in progress and finishes about <b>10</b> items per week. Using Little's Law, what is the average cycle time? If they cap WIP at <b>15</b> with the same throughput, what does it become?`,
+     fields:[{l:"Average cycle time now", a:3, tol:0, unit:"weeks"},{l:"Average cycle time with WIP 15", a:1.5, tol:0, unit:"weeks"}],
+     hint:`Cycle time = WIP ÷ throughput.`,
+     explain:`30 ÷ 10 = <b>3 weeks</b>; 15 ÷ 10 = <b>1.5 weeks</b>. This is why WIP limits on the Kanban board shorten cycle time without anyone working faster.`}
+  ]
+},
+/* ================================================================ 2 */
+{
+  group:"Flow of work",
+  title:"Reading flow charts",
+  tag:"CFD · control charts",
+  intro:`The <b>Cumulative Flow Diagram</b> (CFD) and the <b>Lead Time / Cycle Time control charts</b> are the main visual flow reports in Azure Boards. You need to be able to read them, not just name them.`,
+  sections:[
+    {h:"Anatomy of a CFD", after:`<ul class="tips">
+      <li>Each coloured <b>band</b> is a board column or state. The bottom band is Done/Closed.</li>
+      <li><b>Vertical</b> thickness of a band on a given day = the number of items in that state (its WIP).</li>
+      <li><b>Horizontal</b> distance between the top of a band and the Done line ≈ how long items take to get through (approximate cycle or lead time).</li>
+      <li>The <b>slope</b> of the Done band = throughput.</li>
+    </ul>`},
+    {h:"Patterns to recognise", after: table(["Pattern","Meaning"],[
+      ["A band that keeps getting <b>wider</b>","Items arrive in that column faster than they leave: a <b>bottleneck</b>"],
+      ["Bands rising in <b>parallel</b>","Stable, predictable flow"],
+      ["A <b>flat</b> Done band","Nothing is being finished"],
+      ["The top (backlog) line rising steeply","Scope is growing faster than work is completed"],
+      ["Bands that <b>shrink</b> to nothing","A column is starved: upstream is not feeding it"]
+    ])},
+    {h:"Lead Time and Cycle Time widgets", p:`Both are <b>control charts</b>: every dot is one completed work item, plotted on its completion date (x) against the days it took (y). The chart adds a <b>rolling average</b> line and a <b>standard deviation</b> band. A tight band means predictable delivery; dots far above the band are outliers worth investigating (blocked items, oversized stories). You can scope the widgets to a team, a backlog level, and filter by swimlane or field values.`}
+  ],
+  tip:`If a question asks "which chart shows where work is piling up?", the answer is the <b>Cumulative Flow Diagram</b>. If it asks "how predictable is our delivery time?", it is the <b>Cycle Time</b> (or Lead Time) widget.`,
+  exercises:[
+    {id:"cfd-read", type:"num",
+     q:`Read the CFD below (hover a day to see exact values). How many items are in the <b>Active</b> column on <b>day 10</b>? What is the team's throughput (items closed per day)?`,
+     fig: cfdChart({title:"Cumulative flow diagram", days:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], yMax:50, series:[
+        {name:"Closed",   color:"var(--s1)", values:[4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]},
+        {name:"Resolved", color:"var(--s2)", values:[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]},
+        {name:"Active",   color:"var(--s3)", values:[4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]},
+        {name:"New",      color:"var(--s4)", values:[10,10,10,10,10,10,10,10,10,10,10,10,10,10,10]}
+      ], caption:"Bands from bottom to top: Closed, Resolved, Active, New."}),
+     fields:[{l:"Items in Active on day 10", a:13, tol:1, unit:"items"},{l:"Throughput", a:1, tol:0.2, unit:"items/day"}],
+     hint:`WIP = the vertical thickness of the Active band at day 10. Throughput = how much the Closed band grows per day.`,
+     explain:`On day 10 the Active band runs from 15 to 28, so it holds <b>13</b> items. The Closed band grows from 4 to 18 over 14 days: <b>1 item per day</b>.`},
+    {id:"cfd-bottleneck", type:"mc",
+     q:`Looking at the same CFD, which statement is correct?`,
+     options:[
+       "New is the bottleneck, because it is the largest band at the start",
+       "Active is the bottleneck: items enter it about twice as fast as they leave, so the band keeps widening",
+       "Resolved is the bottleneck, because it is the thinnest band",
+       "There is no bottleneck, because the Closed band keeps rising"
+     ], answer:1,
+     hint:`Look for the band whose thickness keeps growing.`,
+     explain:`New and Resolved stay a constant thickness. <b>Active</b> grows from 4 to 18 items, because about 2 items/day are pulled in and only 1/day moves on. That is the bottleneck. A WIP limit on Active (and helping move items to Resolved) would fix it. A rising Closed band only shows some throughput, not that flow is healthy.`},
+    {id:"cfd-little", type:"num",
+     q:`On <b>day 15</b> of the same CFD, how many items are in progress (Active + Resolved)? With the throughput you found, roughly how long will a newly started item take to reach Closed?`,
+     fields:[{l:"Items in progress on day 15", a:20, tol:1, unit:"items"},{l:"Approximate cycle time", a:20, tol:2, unit:"days"}],
+     hint:`Little's Law: cycle time ≈ WIP ÷ throughput.`,
+     explain:`Active 18 + Resolved 2 = <b>20</b> items. At 1 item/day, a new item waits behind 20 others: about <b>20 days</b>. On day 1 it was only 6 items (≈ 6 days). The widening band is turning into longer cycle times.`},
+    {id:"control-chart", type:"mc",
+     q:`The Cycle Time widget for the last 8 weeks is shown below. What should the team take away from it?`,
+     fig: scatterChart({title:"Cycle time control chart", xMin:0, xMax:56, xStep:7, yMax:30, yStep:5, xLabel:"Completion day", yLabel:"Cycle time (days)",
+       points:[{x:3,y:3,label:"#501"},{x:6,y:4,label:"#507"},{x:10,y:2,label:"#512"},{x:13,y:5,label:"#515"},{x:17,y:4,label:"#520"},{x:20,y:3,label:"#523"},{x:24,y:26,label:"#498",tag:"#498"},{x:27,y:5,label:"#530"},{x:31,y:4,label:"#533"},{x:35,y:3,label:"#537"},{x:38,y:6,label:"#540"},{x:42,y:4,label:"#544"},{x:45,y:22,label:"#502",tag:"#502"},{x:49,y:5,label:"#550"},{x:52,y:3,label:"#553"}],
+       caption:"Each dot is a completed user story. Hover a dot for its ID."}),
+     options:[
+       "Delivery is unpredictable for every item, so the team should stop estimating",
+       "Most items finish in 2 to 6 days; #498 and #502 are outliers that inflate the average and should be investigated (blocked? too big?)",
+       "The rolling average is the best number to promise customers, because outliers are rare",
+       "The chart shows lead time, so the outliers were waiting in the backlog"
+     ], answer:1,
+     hint:`Look at where most of the dots are, and at what the two high dots do to the average line and the band.`,
+     explain:`Most dots sit between 2 and 6 days, but two outliers drag the average up and widen the standard deviation band. Investigate them first, for example as blocked items or stories that should have been split. Promising the average is risky when the distribution is skewed; percentiles (e.g. "85 % of items finish within N days") are more honest. This is a <b>Cycle Time</b> chart, so backlog waiting time is not included.`}
+  ]
+},
+/* ================================================================ 3 */
+{
+  group:"Dashboards & queries",
+  title:"Dashboards & widgets",
+  tag:"team / project dashboards · widget catalog",
+  intro:`Azure DevOps <b>dashboards</b> are customisable pages of <b>widgets</b>. A dashboard is either a <b>team dashboard</b> (owned by a team, often using that team's context) or a <b>project dashboard</b> (not tied to a team, with its own permissions).`,
+  sections:[
+    {h:"Widgets you should know", after: table(["Area","Widgets","Data source"],[
+      ["Flow (Analytics)","<b>Cumulative Flow Diagram</b>, <b>Lead Time</b>, <b>Cycle Time</b>","Analytics"],
+      ["Planning (Analytics)","<b>Velocity</b>, <b>Burndown</b>, <b>Burnup</b>, <b>Sprint Burndown</b>","Analytics"],
+      ["Sprint","<b>Sprint Overview</b>, <b>Sprint Capacity</b>","Team sprint data"],
+      ["Queries","<b>Chart for work items</b>, <b>Query tile</b>, <b>Query results</b>","A saved shared query"],
+      ["Pipelines &amp; tests","<b>Build history</b>, <b>Deployment status</b>, <b>Release pipeline overview</b>, <b>Test results trend</b>, <b>Test results trend (Advanced)</b>, <b>Requirements quality</b>, <b>Chart for test plans</b>","Pipelines / test data"],
+      ["Other","<b>Markdown</b>, <b>Embedded webpage</b>, <b>Pull request</b>, <b>Code tile</b>, <b>Assigned to me</b>","Various"]
+    ])},
+    {h:"Burndown vs Sprint Burndown", p:`<b>Sprint Burndown</b> covers one team's single sprint. <b>Burndown</b> and <b>Burnup</b> can cover <b>several teams</b>, any backlog level and any time period (a release, a quarter), and can burn down by count or by summing a field such as Story Points or Remaining Work.`},
+    {h:"Rules that come up in questions", after:`<ul class="tips">
+      <li><b>Chart for work items</b>, <b>Query tile</b> and <b>Query results</b> need a <b>shared</b> query (not one in My Queries). Charts need a <b>flat list</b> query.</li>
+      <li><b>Query tile</b> shows a single count and supports <b>conditional colour rules</b> (e.g. turn red when the count &gt; 0).</li>
+      <li>Analytics-based widgets need the user to have the <b>View analytics</b> permission.</li>
+    </ul>`}
+  ],
+  tip:`Exam questions often describe a stakeholder need and give four widget names. Look for the keyword: "where is work piling up" → CFD; "how much do we finish per sprint" → Velocity; "will we finish the release" → Burndown/Burnup; "how long do items take" → Lead/Cycle Time.`,
+  exercises:[
+    {id:"widget-match", type:"match",
+     q:`Pick the best widget for each stakeholder request.`,
+     items:[
+       {l:"Release manager: show remaining story points for the 3 teams working on release 4.0 across 5 sprints", a:"Burndown"},
+       {l:"Scrum master: how many story points does my team usually finish per sprint?", a:"Velocity"},
+       {l:"Delivery lead: in which board column is work piling up?", a:"Cumulative Flow Diagram"},
+       {l:"QA lead: a big number that turns red when there are active Severity 1 bugs", a:"Query tile"},
+       {l:"Customer success: how many days, from request to done, do our user stories take?", a:"Lead Time"},
+       {l:"Engineering manager: pass rate and duration trend of tests across recent pipeline runs", a:"Test results trend (Advanced)"}
+     ],
+     options:["Burndown","Sprint Burndown","Velocity","Cumulative Flow Diagram","Query tile","Query results","Lead Time","Cycle Time","Test results trend (Advanced)","Build history"],
+     hint:`Watch the scope words: "3 teams … 5 sprints", "from request" (creation) vs "from start".`,
+     explain:`Multi-team and multi-sprint scope → <b>Burndown</b> (Sprint Burndown is one team, one sprint). Story points per sprint → <b>Velocity</b>. Piling up → <b>CFD</b>. A single coloured number → <b>Query tile</b>. "From request" means from creation → <b>Lead Time</b>. Test pass rate + duration trends → <b>Test results trend (Advanced)</b>.`},
+    {id:"dash-project", type:"mc",
+     q:`The CTO wants one dashboard that summarises delivery across the whole project. It should not belong to any single team, and only a small group should be allowed to edit it. What do you create?`,
+     options:[
+       "A team dashboard on the largest team, with the CTO added as team admin",
+       "A project dashboard, with its dashboard permissions restricted to the editors' group",
+       "A Power BI report, because Azure DevOps dashboards are always team-scoped",
+       "A Wiki page with embedded query results"
+     ], answer:1,
+     hint:`Dashboards can be scoped to a team or to the project.`,
+     explain:`<b>Project dashboards</b> are not owned by a team and have their own permission settings, so you can control who may edit. Team dashboards are managed by team admins and belong to one team. Power BI is an option for rich reporting, but Azure DevOps dashboards are not always team-scoped.`},
+    {id:"dash-chart-prereq", type:"multi",
+     q:`You want to add a pie chart of active bugs by Severity to a team dashboard with the <b>Chart for work items</b> widget. Which conditions must be true? (Select all that apply.)`,
+     options:[
+       "The query is a flat list of work items",
+       "The query is saved under Shared Queries",
+       "You have permission to edit that dashboard",
+       "The query is a tree of work items, so Severity can be rolled up",
+       "Power BI Desktop is installed",
+       "The Analytics view for bugs has been published"
+     ], answer:[0,1,2],
+     hint:`Think about which query types support charts, and where a dashboard widget can read the query from.`,
+     explain:`Work item charts only work on <b>flat list</b> queries, and dashboard query widgets need a <b>shared</b> query so everyone who sees the dashboard can run it. You also need edit permission on the dashboard. Power BI and Analytics views are unrelated to this widget.`},
+    {id:"dash-sprint", type:"mc",
+     q:`During sprint planning a team wants to see, on its dashboard, whether the planned work fits each member's available hours for the sprint. Which widget fits best?`,
+     options:["Velocity","Sprint Capacity","Burnup","Cycle Time"], answer:1,
+     hint:`The question is about available hours per person in one sprint.`,
+     explain:`<b>Sprint Capacity</b> compares planned Remaining Work with the capacity set on the sprint's Capacity page, per person and per activity. Velocity looks backwards across sprints; Burnup and Cycle Time are about completion and flow.`}
+  ]
+},
+/* ================================================================ 4 */
+{
+  group:"Dashboards & queries",
+  title:"Work item queries & charts",
+  tag:"flat · tree · direct links · macros",
+  intro:`Work item <b>queries</b> are saved filters over work items. They feed backlogs views, bulk edits, dashboard widgets, charts, alerts and Excel. There are three query types, and you build them in the query editor or write them in <b>WIQL</b> (next module).`,
+  sections:[
+    {h:"Query types", after: table(["Type","Returns","Typical use"],[
+      ["<b>Flat list of work items</b>","A single list","Bug lists, triage, counts, <b>charts</b>"],
+      ["<b>Work items and direct links</b>","Items plus their linked items, for any link type","Dependencies, stories <i>with</i> or <i>without</i> linked tests or related items"],
+      ["<b>Tree of work items</b>","A parent/child hierarchy (multiple levels)","Epic → Feature → Story roll-ups, finding orphans"]
+    ])},
+    {h:"Useful macros and operators", after: table(["Macro / operator","Example"],[
+      ["<code>@Me</code>","Assigned To = @Me"],
+      ["<code>@Today</code>, <code>@Today - 7</code>","Changed Date &gt;= @Today - 7"],
+      ["<code>@StartOfDay</code>, <code>@StartOfWeek</code>, <code>@StartOfMonth</code>, <code>@StartOfYear</code>","Created Date &gt;= @StartOfMonth"],
+      ["<code>@CurrentIteration</code>","Iteration Path = @CurrentIteration (the team's current sprint)"],
+      ["<code>@Project</code>","Team Project = @Project"],
+      ["<b>Under</b> / <b>Not Under</b>","Area Path Under Fabrikam\\Web (includes child areas)"],
+      ["<b>Was Ever</b>","Assigned To Was Ever Sam (history, not just the current value)"],
+      ["<b>In</b>","State In Active, Resolved"],
+      ["<b>Contains</b> on Tags","Tags Contains security"]
+    ])},
+    {h:"Charts on queries", p:`From a <b>flat list</b> query you can open <b>Charts</b> and build pie, bar, column, stacked bar, pivot table and <b>trend</b> charts (line, area, stacked area over a time range). Pin a chart to a dashboard, or add it with the <b>Chart for work items</b> widget. Tree and direct-links queries cannot be charted.`}
+  ],
+  tip:`"Show all stories that have no test case" → <b>work items and direct links</b> query with the "do not have" option (in WIQL: <code>MODE (DoesNotContain)</code>). "Show features with all their child stories" → <b>tree</b> query.`,
+  exercises:[
+    {id:"query-type", type:"match",
+     q:`Choose the query type for each requirement.`,
+     items:[
+       {l:"All active bugs in the Web area, to show as a pie chart by Severity", a:"Flat list of work items"},
+       {l:"Each Epic with its Features and their User Stories, to review the hierarchy", a:"Tree of work items"},
+       {l:"User Stories that have no linked Test Case", a:"Work items and direct links"},
+       {l:"Work items that have a Predecessor link to an item owned by another team", a:"Work items and direct links"}
+     ],
+     options:["Flat list of work items","Tree of work items","Work items and direct links"],
+     hint:`Hierarchy (parent/child) → tree. Any other link type, or "has/does not have a link" → direct links. Charts → flat.`,
+     explain:`Charts require a <b>flat list</b>. Parent/child roll-ups use a <b>tree</b>. Questions about specific link types (Tested By, Predecessor/Successor, Related), including items <i>without</i> a link, use <b>work items and direct links</b>.`},
+    {id:"query-chart-grey", type:"mc",
+     q:`A colleague built a "Features and their stories" query and complains that the <b>Charts</b> tab won't let them create a chart. What do you tell them?`,
+     options:[
+       "Charts need the Analytics extension to be installed",
+       "Charts are only available for flat list queries; make a flat list copy of the query to chart it",
+       "Charts only work for queries in My Queries",
+       "Charts are limited to 1,000 items, so add a filter"
+     ], answer:1,
+     hint:`Which query type supports charts?`,
+     explain:`Work item charts are only supported on <b>flat list</b> queries. A tree query must be saved as a flat list variant (e.g. filter to User Stories) before it can be charted. Analytics is built into Azure DevOps Services, and dashboard query widgets need <b>shared</b> queries, not My Queries.`},
+    {id:"query-macros", type:"match",
+     q:`Choose the macro that makes each query work for anyone and keep working over time, without editing it.`,
+     items:[
+       {l:"My open tasks, for whoever runs the query", a:"@Me"},
+       {l:"Items in my team's sprint, rolling over automatically each sprint", a:"@CurrentIteration"},
+       {l:"Bugs created in the last 14 days", a:"@Today - 14"},
+       {l:"Items closed since the 1st of this month", a:"@StartOfMonth"},
+       {l:"Restrict the query to the project you run it in", a:"@Project"}
+     ],
+     options:["@Me","@CurrentIteration","@Today - 14","@StartOfMonth","@Project","@Follows"],
+     hint:`Each macro is evaluated when the query runs.`,
+     explain:`<b>@Me</b> resolves to the current user, <b>@CurrentIteration</b> to the team's current sprint, <b>@Today - 14</b> to a rolling date, <b>@StartOfMonth</b> to the first day of the current month, and <b>@Project</b> to the current project. @Follows returns items you follow.`},
+    {id:"query-operators", type:"match",
+     q:`Pick the operator for each filter clause.`,
+     items:[
+       {l:"Area Path: Fabrikam\\Web and all of its child areas", a:"Under"},
+       {l:"Assigned To: every bug that Sam has <i>ever</i> been assigned, even if reassigned since", a:"Was Ever"},
+       {l:"State: Active or Resolved", a:"In"},
+       {l:"Tags: the tag 'hotfix'", a:"Contains"},
+       {l:"Area Path: everything except Fabrikam\\Legacy and its children", a:"Not Under"}
+     ],
+     options:["=","Under","Not Under","Was Ever","In","Contains"],
+     hint:`Paths are hierarchical. History needs a special operator.`,
+     explain:`<b>Under</b>/<b>Not Under</b> match a tree path including its children. <b>Was Ever</b> searches field history. <b>In</b> matches a list of values. Tags are matched with <b>Contains</b> (or Does Not Contain).`}
+  ]
+},
+/* ================================================================ 5 */
+{
+  group:"Dashboards & queries",
+  title:"WIQL hands-on",
+  tag:"SELECT · FROM workitems / workitemLinks · MODE",
+  intro:`<b>WIQL</b> (Work Item Query Language) is the SQL-like text behind every saved query. You can see it with the <b>WIQL Editor</b> marketplace extension, use it with the REST API (<code>POST …/_apis/wit/wiql</code>) and the <code>az boards query --wiql</code> command. It is the precise way to express a query.`,
+  sections:[
+    {h:"Flat query", lang:"wiql", code:`SELECT [System.Id], [System.Title], [System.State], [System.AssignedTo]
+FROM workitems
+WHERE [System.TeamProject] = @project
+  AND [System.WorkItemType] = 'Bug'
+  AND [System.State] <> 'Closed'
+  AND [System.CreatedDate] >= @Today - 30
+  AND [System.AreaPath] UNDER 'Fabrikam\\Web'
+ORDER BY [Microsoft.VSTS.Common.Priority] ASC, [System.CreatedDate] DESC`,
+     p:`Fields use their <b>reference names</b> in square brackets. Strings use single quotes. Macros start with <code>@</code>.`},
+    {h:"Common field reference names", after: table(["Field","Reference name"],[
+      ["ID, Title, State, Work Item Type","<code>System.Id</code>, <code>System.Title</code>, <code>System.State</code>, <code>System.WorkItemType</code>"],
+      ["Assigned To, Tags","<code>System.AssignedTo</code>, <code>System.Tags</code>"],
+      ["Area Path, Iteration Path","<code>System.AreaPath</code>, <code>System.IterationPath</code>"],
+      ["Created / Changed Date","<code>System.CreatedDate</code>, <code>System.ChangedDate</code>"],
+      ["Priority, Severity","<code>Microsoft.VSTS.Common.Priority</code>, <code>Microsoft.VSTS.Common.Severity</code>"],
+      ["Closed Date, Activated Date","<code>Microsoft.VSTS.Common.ClosedDate</code>, <code>Microsoft.VSTS.Common.ActivatedDate</code>"],
+      ["Story Points, Remaining Work","<code>Microsoft.VSTS.Scheduling.StoryPoints</code>, <code>Microsoft.VSTS.Scheduling.RemainingWork</code>"]
+    ])},
+    {h:"Link queries", lang:"wiql", code:`SELECT [System.Id], [System.Title]
+FROM workitemLinks
+WHERE ([Source].[System.WorkItemType] = 'Feature')
+  AND ([System.Links.LinkType] = 'System.LinkTypes.Hierarchy-Forward')
+  AND ([Target].[System.WorkItemType] = 'User Story')
+MODE (Recursive)`,
+     p:`Link queries select <code>FROM workitemLinks</code> and filter on <code>[Source]</code>, <code>[Target]</code> and <code>[System.Links.LinkType]</code>. The <b>MODE</b> decides the query type: <code>Recursive</code> = tree (needs the Hierarchy-Forward link type); <code>MustContain</code> = only sources that have a matching link; <code>MayContain</code> = all sources, with links where present; <code>DoesNotContain</code> = sources <b>without</b> a matching link.`},
+    {h:"Link type reference names", after: table(["Link","Forward reference name"],[
+      ["Parent → Child","<code>System.LinkTypes.Hierarchy-Forward</code>"],
+      ["Related","<code>System.LinkTypes.Related</code>"],
+      ["Successor / Predecessor","<code>System.LinkTypes.Dependency-Forward</code> / <code>-Reverse</code>"],
+      ["Tested By (requirement → test case)","<code>Microsoft.VSTS.Common.TestedBy-Forward</code>"]
+    ])}
+  ],
+  tip:`Bug Severity values in the Agile and CMMI processes are text: <code>'1 - Critical'</code>, <code>'2 - High'</code>, <code>'3 - Medium'</code>, <code>'4 - Low'</code>. Priority is an integer (1–4).`,
+  exercises:[
+    {id:"wiql-flat", type:"code", lang:"wiql",
+     q:`Write a flat WIQL query that returns the <b>ID</b> and <b>Title</b> of <b>Bugs</b> in the <b>current project</b> that are in state <b>Active</b> and have Severity <b>'1 - Critical'</b> or <b>'2 - High'</b>, sorted by Severity (most severe first).`,
+     starter:`SELECT
+FROM
+WHERE
+`,
+     checks:[
+       {l:"SELECT includes [System.Id] and [System.Title]", r:/SELECT[\s\S]*\[System\.Id\][\s\S]*FROM/i, also:/SELECT[\s\S]*\[System\.Title\][\s\S]*FROM/i},
+       {l:"FROM workitems (a flat query)", r:/FROM\s+workitems\b/i},
+       {l:"[System.TeamProject] = @project", r:/\[System\.TeamProject\]\s*=\s*@project\b/i},
+       {l:"[System.WorkItemType] = 'Bug'", r:/\[System\.WorkItemType\]\s*=\s*'Bug'/i},
+       {l:"[System.State] = 'Active'", r:/\[System\.State\]\s*=\s*'Active'/i},
+       {l:"Severity is '1 - Critical' or '2 - High' (IN list or OR)", r:/\[Microsoft\.VSTS\.Common\.Severity\]\s*IN\s*\(\s*'(1 - Critical|2 - High)'\s*,\s*'(1 - Critical|2 - High)'\s*\)|\[Microsoft\.VSTS\.Common\.Severity\]\s*=\s*'(1 - Critical|2 - High)'[\s\S]*\bOR\b[\s\S]*\[Microsoft\.VSTS\.Common\.Severity\]\s*=\s*'(1 - Critical|2 - High)'/i},
+       {l:"ORDER BY [Microsoft.VSTS.Common.Severity] (ascending)", r:/ORDER\s+BY\s+\[Microsoft\.VSTS\.Common\.Severity\](\s+ASC)?\s*(,|$)/i}
+     ],
+     hint:`Severity's reference name is <code>Microsoft.VSTS.Common.Severity</code>. Use <code>IN ('1 - Critical', '2 - High')</code>. '1 - Critical' sorts before '2 - High', so ascending order puts the most severe first.`,
+     solution:`SELECT [System.Id], [System.Title], [Microsoft.VSTS.Common.Severity]
+FROM workitems
+WHERE [System.TeamProject] = @project
+  AND [System.WorkItemType] = 'Bug'
+  AND [System.State] = 'Active'
+  AND [Microsoft.VSTS.Common.Severity] IN ('1 - Critical', '2 - High')
+ORDER BY [Microsoft.VSTS.Common.Severity] ASC`,
+     explain:`A flat query uses <code>FROM workitems</code>. <code>IN (…)</code> is the compact way to match several values. If you use <code>OR</code> instead, wrap the two severity clauses in parentheses so the <code>AND</code>s still apply to both.`},
+    {id:"wiql-fix", type:"code", lang:"wiql",
+     q:`This query should list the bugs assigned to <b>whoever runs it</b> that changed in the <b>last 7 days</b>, but it fails. Fix the three mistakes.`,
+     starter:`SELECT [System.Id], [System.Title], [System.State]
+FROM workitems
+WHERE [System.TeamProject] = @project
+  AND [System.WorkItemType] = Bug
+  AND [System.AssignedTo] = 'me'
+  AND [System.ChangedDate] >= Today - 7
+ORDER BY [System.ChangedDate] DESC
+`,
+     checks:[
+       {l:"Work item type value is quoted: 'Bug'", r:/\[System\.WorkItemType\]\s*=\s*'Bug'/i},
+       {l:"Assigned To uses the @Me macro", r:/\[System\.AssignedTo\]\s*=\s*@Me\b/i},
+       {l:"No literal 'me' string left", t:s => !/=\s*'me'/i.test(s)},
+       {l:"Changed Date uses @Today - 7", r:/\[System\.ChangedDate\]\s*>=?\s*@Today\s*-\s*7\b/i},
+       {l:"No bare Today without @", t:s => !/(^|[^@\w])Today\b/i.test(s)},
+       {l:"Still a flat query ordered by Changed Date", r:/FROM\s+workitems[\s\S]*ORDER\s+BY\s+\[System\.ChangedDate\]/i}
+     ],
+     hint:`String values need single quotes. "Whoever runs it" and "today" are macros, and macros start with <code>@</code>.`,
+     solution:`SELECT [System.Id], [System.Title], [System.State]
+FROM workitems
+WHERE [System.TeamProject] = @project
+  AND [System.WorkItemType] = 'Bug'
+  AND [System.AssignedTo] = @Me
+  AND [System.ChangedDate] >= @Today - 7
+ORDER BY [System.ChangedDate] DESC`,
+     explain:`<code>Bug</code> must be the string <code>'Bug'</code>. <code>'me'</code> would look for a user literally called "me". <code>@Me</code> resolves to the current user. <code>@Today - 7</code> is the rolling date macro. Without <code>@</code>, <code>Today</code> is a syntax error.`},
+    {id:"wiql-tree", type:"code", lang:"wiql",
+     q:`Write a <b>tree</b> query that returns every <b>Feature</b> with its child <b>User Stories</b> (parent/child links, all levels).`,
+     starter:`SELECT [System.Id], [System.Title], [System.State]
+FROM
+WHERE
+`,
+     checks:[
+       {l:"FROM workitemLinks", r:/FROM\s+workitemLinks\b/i},
+       {l:"[Source].[System.WorkItemType] = 'Feature'", r:/\[Source\]\.\[System\.WorkItemType\]\s*=\s*'Feature'/i},
+       {l:"Link type System.LinkTypes.Hierarchy-Forward", r:/\[System\.Links\.LinkType\]\s*=\s*'System\.LinkTypes\.Hierarchy-Forward'/i},
+       {l:"[Target].[System.WorkItemType] = 'User Story'", r:/\[Target\]\.\[System\.WorkItemType\]\s*=\s*'User Story'/i},
+       {l:"MODE (Recursive)", r:/MODE\s*\(\s*Recursive\s*\)/i}
+     ],
+     hint:`Tree queries are link queries in <code>Recursive</code> mode over the <b>Hierarchy-Forward</b> (parent → child) link type.`,
+     solution:`SELECT [System.Id], [System.Title], [System.State]
+FROM workitemLinks
+WHERE ([Source].[System.WorkItemType] = 'Feature')
+  AND ([System.Links.LinkType] = 'System.LinkTypes.Hierarchy-Forward')
+  AND ([Target].[System.WorkItemType] = 'User Story')
+MODE (Recursive)`,
+     explain:`<code>Source</code> is the top level (Feature), <code>Target</code> the children (User Story). <code>MODE (Recursive)</code> makes it a tree query, and it only works with the hierarchy link type.`},
+    {id:"wiql-notests", type:"code", lang:"wiql",
+     q:`Quality wants a list of <b>User Stories</b> in the current project that have <b>no linked Test Case</b> through a <b>Tested By</b> link. Write the WIQL.`,
+     starter:`SELECT [System.Id], [System.Title]
+FROM workitemLinks
+WHERE
+`,
+     checks:[
+       {l:"FROM workitemLinks", r:/FROM\s+workitemLinks\b/i},
+       {l:"[Source].[System.WorkItemType] = 'User Story'", r:/\[Source\]\.\[System\.WorkItemType\]\s*=\s*'User Story'/i},
+       {l:"Source limited to the current project", r:/\[Source\]\.\[System\.TeamProject\]\s*=\s*@project\b/i},
+       {l:"Link type Microsoft.VSTS.Common.TestedBy-Forward", r:/\[System\.Links\.LinkType\]\s*=\s*'Microsoft\.VSTS\.Common\.TestedBy-Forward'/i},
+       {l:"[Target].[System.WorkItemType] = 'Test Case'", r:/\[Target\]\.\[System\.WorkItemType\]\s*=\s*'Test Case'/i},
+       {l:"MODE (DoesNotContain)", r:/MODE\s*\(\s*DoesNotContain\s*\)/i}
+     ],
+     hint:`It is a direct-links query. "Does not have a link" is <code>MODE (DoesNotContain)</code>. The Tested By forward link goes from the requirement to the test case.`,
+     solution:`SELECT [System.Id], [System.Title]
+FROM workitemLinks
+WHERE ([Source].[System.TeamProject] = @project
+       AND [Source].[System.WorkItemType] = 'User Story')
+  AND ([System.Links.LinkType] = 'Microsoft.VSTS.Common.TestedBy-Forward')
+  AND ([Target].[System.WorkItemType] = 'Test Case')
+MODE (DoesNotContain)`,
+     explain:`<code>DoesNotContain</code> returns the source items that have <b>no</b> link matching the link and target filters: stories without test coverage. With <code>MustContain</code> you would get the stories that <i>do</i> have test cases.`},
+    {id:"wiql-sprint", type:"code", lang:"wiql",
+     q:`Write a flat query for all <b>User Stories and Bugs</b> in the team's <b>current sprint</b>, in the area <b>Fabrikam\\Web</b> or any of its child areas, tagged <b>security</b>.`,
+     starter:`SELECT [System.Id], [System.Title], [System.State], [System.Tags]
+FROM workitems
+WHERE [System.TeamProject] = @project
+`,
+     checks:[
+       {l:"Work item type IN ('User Story', 'Bug')", r:/\[System\.WorkItemType\]\s*IN\s*\(\s*'(User Story|Bug)'\s*,\s*'(User Story|Bug)'\s*\)|\[System\.WorkItemType\]\s*=\s*'(User Story|Bug)'[\s\S]*\bOR\b[\s\S]*\[System\.WorkItemType\]\s*=\s*'(User Story|Bug)'/i},
+       {l:"[System.IterationPath] = @CurrentIteration", r:/\[System\.IterationPath\]\s*=\s*@CurrentIteration\b/i},
+       {l:"[System.AreaPath] UNDER 'Fabrikam\\Web'", r:/\[System\.AreaPath\]\s*UNDER\s*'Fabrikam\\Web'/i},
+       {l:"[System.Tags] CONTAINS 'security'", r:/\[System\.Tags\]\s*CONTAINS\s*'security'/i}
+     ],
+     hint:`Use <code>@CurrentIteration</code>, <code>UNDER</code> for the area path (one backslash between levels) and <code>CONTAINS</code> for tags.`,
+     solution:`SELECT [System.Id], [System.Title], [System.State], [System.Tags]
+FROM workitems
+WHERE [System.TeamProject] = @project
+  AND [System.WorkItemType] IN ('User Story', 'Bug')
+  AND [System.IterationPath] = @CurrentIteration
+  AND [System.AreaPath] UNDER 'Fabrikam\\Web'
+  AND [System.Tags] CONTAINS 'security'`,
+     explain:`<code>@CurrentIteration</code> resolves against the team context, so the query rolls over to the next sprint by itself. <code>UNDER</code> includes child area paths; <code>=</code> would match only the Web node itself.`}
+  ]
+},
+/* ================================================================ 6 */
+{
+  group:"Analytics & reporting",
+  title:"Analytics, OData & Power BI",
+  tag:"Analytics views · OData · Power BI",
+  intro:`<b>Analytics</b> is the reporting data store of Azure DevOps. It powers the Analytics widgets, the in-context reports (such as the <b>Analytics</b> tab of a pipeline) and external tools like <b>Power BI</b> through an <b>OData</b> endpoint. Reading Analytics needs the <b>View analytics</b> permission.`,
+  sections:[
+    {h:"Three ways to get Analytics into Power BI", after: table(["Option","Data","When to use"],[
+      ["<b>Analytics views</b> + the Power BI Data Connector (<i>Azure DevOps (Boards only)</i>)","Work tracking (Boards) data only","Simple work item reports; views are defined in Boards → Analytics views (fields, filters, history and granularity) and can be shared"],
+      ["<b>OData queries</b> in Power BI (OData feed with a written query)","Any entity set: work items, pipelines, tests…","Recommended for anything non-trivial: filter and aggregate on the server"],
+      ["<b>OData feed</b> connector on whole entity sets","Any entity set","Quick exploration only; pulls lots of data"]
+    ])},
+    {h:"The endpoint", lang:"text", code:`https://analytics.dev.azure.com/{organization}/{project}/_odata/v4.0-preview/{EntitySet}?{query options}`,
+     p:`Query options: <code>$filter</code>, <code>$select</code>, <code>$orderby</code>, <code>$top</code>, <code>$expand</code> and <code>$apply</code> (with <code>filter()</code>, <code>groupby()</code>, <code>aggregate()</code>). Operators are words: <code>eq ne gt ge lt le and or not</code>.`},
+    {h:"Entity sets you should recognise", after: table(["Entity set","Use it for"],[
+      ["<code>WorkItems</code>","Current state of work items, incl. <code>LeadTimeDays</code> and <code>CycleTimeDays</code> for completed items"],
+      ["<code>WorkItemSnapshot</code>","One row per work item per day: trends, burndown, CFD-style history"],
+      ["<code>WorkItemBoardSnapshot</code>","Daily snapshots including board column: cumulative flow"],
+      ["<code>WorkItemRevisions</code>, <code>WorkItemLinks</code>","Change history, links between items"],
+      ["<code>Areas</code>, <code>Iterations</code>, <code>Teams</code>, <code>Users</code>, <code>Dates</code>","Dimensions to filter and group by"],
+      ["<code>PipelineRuns</code>","Pipeline run outcomes and durations: pass rate, duration trends"],
+      ["<code>TestRuns</code>, <code>TestResultsDaily</code>","Test outcomes, pass rate, duration and flaky counts per day"]
+    ])},
+    {h:"Example: completed stories with lead and cycle time", lang:"odata", code:`https://analytics.dev.azure.com/fabrikam/web/_odata/v4.0-preview/WorkItems?
+  $filter=WorkItemType eq 'User Story'
+      and StateCategory eq 'Completed'
+      and CompletedDateSK ge 20260901
+  &$select=WorkItemId,Title,CompletedDateSK,LeadTimeDays,CycleTimeDays`,
+     p:`Fields ending in <code>SK</code> are surrogate keys; date SKs are integers in <code>YYYYMMDD</code> form. Always <code>$select</code> only the columns you need and aggregate on the server.`}
+  ],
+  tip:`Analytics views only support <b>Boards</b> data. If the report needs <b>pipeline</b> or <b>test</b> data, the answer is an <b>OData query</b>.`,
+  exercises:[
+    {id:"odata-entity", type:"match",
+     q:`Which entity set answers each question?`,
+     items:[
+       {l:"How many bugs were active on each day of the last 90 days?", a:"WorkItemSnapshot"},
+       {l:"Average cycle time of user stories closed this quarter", a:"WorkItems"},
+       {l:"Pass rate of the 'web-ci' pipeline over the last 30 days", a:"PipelineRuns"},
+       {l:"Daily count of passed, failed and flaky test results for a pipeline", a:"TestResultsDaily"}
+     ],
+     options:["WorkItems","WorkItemSnapshot","PipelineRuns","TestResultsDaily","Iterations"],
+     hint:`"Each day over time" needs a snapshot. Current state with computed durations needs the main entity.`,
+     explain:`Day-by-day history comes from <b>WorkItemSnapshot</b>. <b>WorkItems</b> holds the current state and exposes <code>CycleTimeDays</code>/<code>LeadTimeDays</code>. Pipeline outcomes live in <b>PipelineRuns</b>; daily test outcome aggregates in <b>TestResultsDaily</b>.`},
+    {id:"odata-leadtime", type:"code", lang:"odata",
+     q:`Complete the query so it returns <b>User Stories</b> in the <b>Completed</b> state category, completed on or after <b>1 October 2026</b>, with only <code>WorkItemId</code>, <code>Title</code>, <code>LeadTimeDays</code> and <code>CycleTimeDays</code>.`,
+     starter:`https://analytics.dev.azure.com/fabrikam/web/_odata/v4.0-preview/WorkItems?
+  $filter=
+  &$select=
+`,
+     checks:[
+       {l:"Queries the WorkItems entity set", r:/\/WorkItems\?/},
+       {l:"$filter on WorkItemType eq 'User Story'", r:/\$filter=[\s\S]*WorkItemType\s+eq\s+'User Story'/},
+       {l:"StateCategory eq 'Completed'", r:/StateCategory\s+eq\s+'Completed'/},
+       {l:"Completed on/after 2026-10-01 (CompletedDateSK ge 20261001 or CompletedDate ge 2026-10-01Z)", r:/CompletedDateSK\s+ge\s+20261001\b|CompletedDate\s+ge\s+2026-10-01(T00:00:00)?Z/},
+       {l:"Conditions joined with 'and'", r:/'User Story'[\s\S]*\band\b[\s\S]*'Completed'|'Completed'[\s\S]*\band\b[\s\S]*'User Story'/},
+       {l:"$select lists WorkItemId, Title, LeadTimeDays, CycleTimeDays", t:s => { const m = s.match(/\$select=([^&]*)/); return !!m && ["WorkItemId","Title","LeadTimeDays","CycleTimeDays"].every(f => new RegExp("\\b" + f + "\\b").test(m[1])); }}
+     ],
+     hint:`OData compares with <code>eq</code> and <code>ge</code>, strings in single quotes, and joins conditions with <code>and</code>. A date SK looks like <code>20261001</code>.`,
+     solution:`https://analytics.dev.azure.com/fabrikam/web/_odata/v4.0-preview/WorkItems?
+  $filter=WorkItemType eq 'User Story'
+      and StateCategory eq 'Completed'
+      and CompletedDateSK ge 20261001
+  &$select=WorkItemId,Title,LeadTimeDays,CycleTimeDays`,
+     explain:`Filtering on <code>StateCategory</code> rather than <code>State</code> keeps the query process-agnostic. <code>LeadTimeDays</code> and <code>CycleTimeDays</code> are calculated by Analytics with the same definitions as the widgets. Load this into Power BI to build a lead/cycle time report.`},
+    {id:"odata-groupby", type:"code", lang:"odata",
+     q:`Write the query part that counts <b>open Bugs</b> (state category not Completed) <b>grouped by Severity</b>, using <code>$apply</code>.`,
+     starter:`https://analytics.dev.azure.com/fabrikam/web/_odata/v4.0-preview/WorkItems?
+  $apply=
+`,
+     checks:[
+       {l:"Uses $apply=filter(...)", r:/\$apply=\s*filter\(/},
+       {l:"Filters WorkItemType eq 'Bug'", r:/filter\([^)]*WorkItemType\s+eq\s+'Bug'/},
+       {l:"Excludes completed work: StateCategory ne 'Completed'", r:/filter\([^)]*StateCategory\s+ne\s+'Completed'/},
+       {l:"Then groupby((Severity), ...)", r:/\)\s*\/\s*groupby\(\s*\(\s*Severity\s*\)\s*,/},
+       {l:"aggregate($count as <name>)", r:/aggregate\(\s*\$count\s+as\s+\w+\s*\)/}
+     ],
+     hint:`Transformations are chained with <code>/</code>: <code>$apply=filter(…)/groupby((Field), aggregate($count as Count))</code>.`,
+     solution:`https://analytics.dev.azure.com/fabrikam/web/_odata/v4.0-preview/WorkItems?
+  $apply=filter(WorkItemType eq 'Bug' and StateCategory ne 'Completed')
+    /groupby((Severity), aggregate($count as Count))`,
+     explain:`<code>$apply</code> runs on the server, so Power BI receives a handful of rows (one per Severity) instead of every bug. That is the pattern Microsoft recommends for Analytics: filter and aggregate before you download.`},
+    {id:"odata-pipeline", type:"code", lang:"odata",
+     q:`Write a <b>PipelineRuns</b> query for pipeline <b>web-ci</b> with runs completed since <b>1 November 2026</b>, returning one row with <code>TotalCount</code> (the number of runs), <code>SucceededCount</code> and <code>FailedCount</code> (sums of those fields).`,
+     starter:`https://analytics.dev.azure.com/fabrikam/web/_odata/v4.0-preview/PipelineRuns?
+  $apply=
+`,
+     checks:[
+       {l:"Queries PipelineRuns", r:/\/PipelineRuns\?/},
+       {l:"filter on Pipeline/PipelineName eq 'web-ci'", r:/filter\([\s\S]*Pipeline\/PipelineName\s+eq\s+'web-ci'/},
+       {l:"filter on completion date since 2026-11-01", r:/CompletedDateSK\s+ge\s+20261101\b|CompletedDate\s+ge\s+2026-11-01(T00:00:00)?Z/},
+       {l:"aggregate(...) step", r:/\)\s*\/\s*aggregate\(/},
+       {l:"$count as TotalCount", r:/\$count\s+as\s+TotalCount\b/},
+       {l:"SucceededCount with sum as SucceededCount", r:/SucceededCount\s+with\s+sum\s+as\s+SucceededCount\b/},
+       {l:"FailedCount with sum as FailedCount", r:/FailedCount\s+with\s+sum\s+as\s+FailedCount\b/}
+     ],
+     hint:`Navigation properties use a slash: <code>Pipeline/PipelineName</code>. Aggregating a field: <code>Field with sum as Alias</code>.`,
+     solution:`https://analytics.dev.azure.com/fabrikam/web/_odata/v4.0-preview/PipelineRuns?
+  $apply=filter(
+      Pipeline/PipelineName eq 'web-ci'
+      and CompletedDate ge 2026-11-01Z
+    )
+    /aggregate(
+      $count as TotalCount,
+      SucceededCount with sum as SucceededCount,
+      FailedCount with sum as FailedCount
+    )`,
+     explain:`Each run row has 0/1 outcome counters (<code>SucceededCount</code>, <code>FailedCount</code>, <code>PartiallySucceededCount</code>, <code>CanceledCount</code>), so summing them gives the totals. Pass rate = SucceededCount ÷ TotalCount. This is the same data behind the pipeline's <b>Pipeline pass rate</b> report.`},
+    {id:"powerbi-choice", type:"mc",
+     q:`Leadership wants a Power BI report that combines <b>work item lead time</b> with the <b>pass rate of the release pipeline</b>. A colleague has already built an Analytics view for user stories. What is the right way to get the data?`,
+     options:[
+       "Add the pipeline fields to the Analytics view",
+       "Use OData queries in Power BI: one on WorkItems (or reuse the view) and one on PipelineRuns",
+       "Export both to Excel from a work item query",
+       "Use the Velocity widget's Power BI export"
+     ], answer:1,
+     hint:`What data can Analytics views contain?`,
+     explain:`Analytics views (and the <i>Azure DevOps (Boards only)</i> connector) support <b>work tracking data only</b>. Pipeline data has to come from an <b>OData query</b> on <code>PipelineRuns</code>. Power BI can then relate the two datasets.`}
+  ]
+},
+/* ================================================================ 7 */
+{
+  group:"Metrics by area",
+  title:"Project planning metrics",
+  tag:"velocity · capacity · burndown · forecast",
+  intro:`Planning metrics help a team commit realistically and help stakeholders see whether a release will land. In Azure Boards they come from the sprint backlog (capacity, sprint burndown), the backlog <b>Forecast</b> tool and the Analytics widgets (Velocity, Burndown, Burnup).`,
+  sections:[
+    {h:"The key planning metrics", after: table(["Metric","Definition","Where"],[
+      ["<b>Velocity</b>","Sum of Story Points (or Effort/Size, or a count) of backlog items completed per sprint","Velocity widget / in-context report; shows Planned, Completed, Completed late, Incomplete"],
+      ["<b>Capacity</b>","Available hours per person per day × working days − days off, per activity","Sprint → Capacity; Sprint Capacity widget"],
+      ["<b>Sprint burndown</b>","Remaining Work (or points/count) over the sprint vs the ideal trend","Sprint → Analytics; Sprint Burndown widget"],
+      ["<b>Burndown / burnup</b>","Remaining or completed work against total scope over any period, with a projected completion","Burndown and Burnup widgets"],
+      ["<b>Forecast</b>","Draws sprint lines on the product backlog for a velocity you enter","Backlog → Forecast"]
+    ])},
+    {h:"GitHub equivalent", p:`<b>GitHub Projects</b> has <b>Insights</b>: configurable current and historical charts over project items, including a default burn-up chart. Iteration fields give sprint-like planning.`}
+  ],
+  tip:`A team's velocity is not a productivity score and should not be compared across teams: teams estimate on different scales. Use it to plan that team's own sprints.`,
+  exercises:[
+    {id:"plan-velocity", type:"num",
+     q:`The Velocity widget shows completed story points of <b>18, 25, 21, 24, 22</b> for the last five sprints. What is the average velocity, and how many sprints should you forecast for a remaining scope of <b>110</b> points?`,
+     fields:[{l:"Average velocity", a:22, tol:0, unit:"points"},{l:"Sprints needed for 110 points", a:5, tol:0, unit:"sprints"}],
+     hint:`Average = sum ÷ 5. Then divide the scope by the average and round up.`,
+     explain:`(18 + 25 + 21 + 24 + 22) ÷ 5 = <b>22</b>. 110 ÷ 22 = <b>5 sprints</b>. Entering 22 in the backlog <b>Forecast</b> tool draws the same five sprint lines on the backlog.`},
+    {id:"plan-capacity", type:"num",
+     q:`A 10-working-day sprint. Ana (Development) is available 6 h/day. Ben (Development) is available 6 h/day but takes 2 days off. Chloe (Testing) is available 4 h/day. What is the team's total capacity, and what is the Development capacity?`,
+     fields:[{l:"Total capacity", a:148, tol:0, unit:"hours"},{l:"Development capacity", a:108, tol:0, unit:"hours"}],
+     hint:`Capacity per person = hours/day × (working days − days off).`,
+     explain:`Ana 6 × 10 = 60, Ben 6 × 8 = 48, Chloe 4 × 10 = 40. Total = <b>148 h</b>; Development = 60 + 48 = <b>108 h</b>. The capacity bars on the sprint backlog compare this with the Remaining Work of tasks per person and per activity.`},
+    {id:"plan-burndown", type:"num",
+     q:`This is the Sprint Burndown (Remaining Work, hours) on day 6 of a 10-day sprint. If the team keeps its average burn rate so far, how much work will be left on day 10?`,
+     fig: lineChart({title:"Sprint burndown", xMin:0, xMax:10, xStep:1, yMax:120, yStep:20, xLabel:"Sprint day", yLabel:"Remaining work (h)",
+       lines:[{name:"Ideal trend", color:"var(--s4)", dash:1, pts:[[0,120],[10,0]]},
+              {name:"Remaining work", color:"var(--s3)", pts:[[0,120],[1,113],[2,105],[3,97],[4,88],[5,80],[6,72]]}],
+       caption:"Hover the points for exact values."}),
+     fields:[{l:"Average burn rate so far", a:8, tol:0, unit:"h/day"},{l:"Projected remaining on day 10", a:40, tol:0, unit:"hours"}],
+     hint:`Burn rate = (start − now) ÷ days elapsed.`,
+     explain:`(120 − 72) ÷ 6 = <b>8 h/day</b>. Four days left: 72 − 4 × 8 = <b>40 h</b> unfinished. The team should talk to the product owner now about dropping or splitting scope, not on the last day.`},
+    {id:"plan-completed-late", type:"mc",
+     q:`In the Velocity widget, sprint 14 shows a large <b>Completed late</b> segment. What does that mean?`,
+     options:[
+       "Items that were completed after the sprint's end date",
+       "Items completed in the sprint but added after sprint planning",
+       "Items whose Story Points were changed after completion",
+       "Items that were re-opened after being closed"
+     ], answer:0,
+     hint:`The segments compare completion with the sprint dates.`,
+     explain:`<b>Completed late</b> is work assigned to that sprint that reached a completed state <b>after</b> the sprint ended, often because the board was updated late. It makes velocity look lower in the sprint and is a signal to close items on time.`}
+  ]
+},
+/* ================================================================ 8 */
+{
+  group:"Metrics by area",
+  title:"Development metrics",
+  tag:"PR cycle time · build success · churn · debt",
+  intro:`Development metrics describe how code moves from a developer's branch to the main branch, and how healthy it is when it gets there.`,
+  sections:[
+    {h:"What to measure", after: table(["Metric","What it tells you","Where to get it"],[
+      ["<b>Pull request cycle time</b> (open → merge) and review time","How long changes wait for review; long waits raise lead time for changes","Pull request data via REST API, GitHub or Power BI; Pull request widget for a live list"],
+      ["<b>Build success rate</b> (CI pass rate)","How often the main/PR builds are green","Pipeline → <b>Analytics</b> tab: <b>Pipeline pass rate</b> report (includes top failing tasks); Build history widget; PipelineRuns in OData"],
+      ["<b>Code churn</b>","Lines added/changed/deleted over time; high churn late in a release signals risk","GitHub → Insights → <b>Code frequency</b>; git history"],
+      ["<b>Technical debt</b>","Estimated remediation effort, maintainability, code smells, duplication","Static analysis in the pipeline, e.g. <b>SonarQube Server / SonarQube Cloud</b>, published as a quality gate"]
+    ])},
+    {h:"Use medians for durations", p:`Durations such as PR cycle time are skewed: a few PRs stay open for days. The <b>median</b> (or a percentile such as P85) describes the typical case better than the mean.`}
+  ],
+  tip:`"Which report shows the top failing tasks in a pipeline?" → the <b>Pipeline pass rate</b> report on the pipeline's <b>Analytics</b> tab.`,
+  exercises:[
+    {id:"dev-pr-median", type:"num",
+     q:`Five pull requests merged this week were open for <b>4, 30, 6, 52</b> and <b>8</b> hours. What are the median and mean PR cycle times?`,
+     fields:[{l:"Median", a:8, tol:0, unit:"hours"},{l:"Mean", a:20, tol:0, unit:"hours"}],
+     hint:`Sort the values first for the median.`,
+     explain:`Sorted: 4, 6, <b>8</b>, 30, 52 → median <b>8 h</b>. Mean = 100 ÷ 5 = <b>20 h</b>. Two slow PRs more than double the mean, so report the median and look at the outliers separately.`},
+    {id:"dev-build-rate", type:"num",
+     q:`The <code>web-ci</code> pipeline ran <b>40</b> times last month: <b>30</b> succeeded, <b>4</b> partially succeeded, <b>5</b> failed and <b>1</b> was canceled. Using pass rate = succeeded ÷ all runs, what is the pass rate? What is the failure rate (failed ÷ all runs)?`,
+     fields:[{l:"Pass rate", a:75, tol:0.05, unit:"%"},{l:"Failure rate", a:12.5, tol:0.05, unit:"%"}],
+     hint:`Divide by 40 for both.`,
+     explain:`30 ÷ 40 = <b>75 %</b>; 5 ÷ 40 = <b>12.5 %</b>. Partially succeeded runs (e.g. a task with <code>continueOnError</code>) are not passes. Track them, because they often hide failing tests.`},
+    {id:"dev-tools", type:"match",
+     q:`Pick where each development metric comes from.`,
+     items:[
+       {l:"Weekly lines added and deleted in a GitHub repository", a:"GitHub Insights: Code frequency"},
+       {l:"Technical debt ratio and maintainability rating, with a quality gate on PRs", a:"SonarQube analysis in the pipeline"},
+       {l:"Pass rate trend and the tasks that fail most often in a pipeline", a:"Pipeline pass rate report (Analytics tab)"},
+       {l:"The latest runs of a pipeline, as coloured bars on a dashboard", a:"Build history widget"},
+       {l:"Merged and opened PRs and issues in a GitHub repo over the past week", a:"GitHub Insights: Pulse"}
+     ],
+     options:["GitHub Insights: Code frequency","GitHub Insights: Pulse","SonarQube analysis in the pipeline","Pipeline pass rate report (Analytics tab)","Build history widget","Velocity widget"],
+     hint:`GitHub's repository Insights tab has several pages: Pulse, Contributors, Traffic, Commits, Code frequency…`,
+     explain:`<b>Code frequency</b> charts additions and deletions per week (churn). <b>Pulse</b> summarises recent PR and issue activity. Technical debt needs a static analysis tool such as <b>SonarQube</b>. The <b>Pipeline pass rate</b> report shows pass-rate trends and top failing tasks. <b>Build history</b> is the dashboard widget for recent runs.`}
+  ]
+},
+/* ================================================================ 9 */
+{
+  group:"Metrics by area",
+  title:"Testing metrics",
+  tag:"pass rate · duration · flaky · coverage",
+  intro:`Test metrics tell you whether your automated safety net is trustworthy: are tests passing, how long do they take, which ones are flaky, and is coverage moving the right way?`,
+  sections:[
+    {h:"Metrics and where they live", after: table(["Metric","Source in Azure DevOps"],[
+      ["<b>Test pass rate</b> (passed ÷ executed)","Run summary <b>Tests</b> tab; pipeline <b>Analytics</b> tab → test reports; <b>Test results trend</b> widgets; <code>TestResultsDaily</code> in OData"],
+      ["<b>Test duration</b>","Test results trend (Advanced) widget; test analytics"],
+      ["<b>Flaky tests</b>","<b>Flaky test management</b> (Project settings → Test management): system detection, mark flaky manually, optionally exclude flaky tests from the pass percentage"],
+      ["<b>Top failing tests</b>","<b>Test failures</b> report on the pipeline's Analytics tab"],
+      ["<b>Code coverage</b>","Publish results with <code>PublishCodeCoverageResults@2</code> → Code Coverage tab; PR <b>diff coverage</b> status check"],
+      ["<b>Manual test progress</b>","Test Plans → <b>Progress report</b>; <b>Chart for test plans</b> widget; <b>Requirements quality</b> widget"]
+    ])}
+  ],
+  tip:`Flaky tests erode trust in the pipeline. The exam answer is usually: <b>enable flaky test detection</b>, exclude flaky tests from the pass percentage so they do not block the build, and fix or quarantine them.`,
+  exercises:[
+    {id:"test-passrate", type:"num",
+     q:`A pipeline run produced <b>500</b> test results: <b>456</b> passed, <b>24</b> failed and <b>20</b> were not executed. Pass rate is calculated over executed tests only. What is the pass rate? How many tests were executed?`,
+     fields:[{l:"Executed tests", a:480, tol:0, unit:"tests"},{l:"Pass rate", a:95, tol:0.05, unit:"%"}],
+     hint:`Executed = total − not executed.`,
+     explain:`Executed = 500 − 20 = <b>480</b>. Pass rate = 456 ÷ 480 = <b>95 %</b>. Dividing by all 500 (91.2 %) would penalise the run for tests that never ran.`},
+    {id:"test-flaky", type:"mc",
+     q:`A UI test fails about 1 run in 15 without any code change, and it keeps blocking PR builds. Developers have started re-queuing builds until they turn green. What should you do first?`,
+     options:[
+       "Delete the test so the build is stable",
+       "Enable flaky test detection, mark the test as flaky so it doesn't affect the pass percentage, and create a bug to fix it",
+       "Add a retry loop in the pipeline that re-runs the whole stage three times",
+       "Lower the branch policy so PRs can merge with failed builds"
+     ], answer:1,
+     hint:`You want to keep the signal while removing the noise.`,
+     explain:`Azure DevOps <b>flaky test management</b> detects or lets you mark flaky tests and can exclude them from the pass percentage, so they stop blocking builds while staying visible. Track the fix as a bug. Deleting the test loses coverage; re-running whole stages hides the problem; weakening branch policies affects every change.`},
+    {id:"test-where", type:"match",
+     q:`Where do you look for each testing question?`,
+     items:[
+       {l:"Which tests failed most often in the 'web-ci' pipeline over the last 14 days?", a:"Test failures report (pipeline Analytics tab)"},
+       {l:"Pass rate and test duration trend across builds, on the team dashboard", a:"Test results trend (Advanced) widget"},
+       {l:"Do the changed lines in this pull request have enough test coverage?", a:"Code coverage PR status (diff coverage)"},
+       {l:"How far the manual test plan for release 3.2 has got (passed, failed, not run)", a:"Test Plans progress report"},
+       {l:"Which user stories have passing, failing or no tests", a:"Requirements quality widget"}
+     ],
+     options:["Test failures report (pipeline Analytics tab)","Test results trend (Advanced) widget","Code coverage PR status (diff coverage)","Test Plans progress report","Requirements quality widget","Velocity widget"],
+     hint:`One of these is a PR status check, one is about manual testing, one is about requirements.`,
+     explain:`The <b>Test failures</b> report ranks failing tests. <b>Test results trend (Advanced)</b> charts pass rate and duration on dashboards. <b>Diff coverage</b> on PRs checks coverage of changed lines. The <b>Progress report</b> tracks manual test plans. <b>Requirements quality</b> shows test status per requirement.`}
+  ]
+},
+/* ================================================================ 10 */
+{
+  group:"Metrics by area",
+  title:"Security metrics",
+  tag:"alerts · severity · time to remediate",
+  intro:`Security metrics show how much risk is open and how fast you close it. Data comes from <b>GitHub Advanced Security</b> (code scanning, secret scanning, Dependabot) and <b>GitHub Advanced Security for Azure DevOps</b> (code, secret and dependency scanning in Azure Repos), and can be aggregated in <b>Microsoft Defender for Cloud</b> DevOps security.`,
+  sections:[
+    {h:"Metrics that matter", after: table(["Metric","Why"],[
+      ["<b>Open alerts by severity</b> (critical/high/medium/low)","Current risk; critical and high first"],
+      ["<b>Mean time to remediate</b> (alert opened → fixed), per severity","Speed of response; compare with an SLA per severity"],
+      ["<b>% of alerts fixed within SLA</b>","A compliance-friendly view of the same data"],
+      ["<b>Secret findings</b>","Each exposed secret must be revoked/rotated, not just deleted from history"],
+      ["<b>Dependency findings</b>","Vulnerable packages; often fixed by automated update PRs"],
+      ["<b>Coverage</b>: repos with scanning enabled","A rising alert count can mean better coverage, not worse code"]
+    ])},
+    {h:"Where to see it", p:`In GitHub, the organisation-level <b>Security overview</b> shows alerts across repositories, with filters and trend metrics. In Azure DevOps, each repo has an <b>Advanced Security</b> view of alerts, and the organisation has an overview of risk and coverage across repos.`}
+  ],
+  tip:`Leaked credential in a commit → <b>secret scanning</b> alert (and rotate the secret). Vulnerable npm/NuGet package → <b>dependency scanning / Dependabot</b>. Injection flaw in your own code → <b>code scanning</b> (CodeQL).`,
+  exercises:[
+    {id:"sec-mttr", type:"num",
+     q:`Your SLA is to fix <b>critical</b> alerts within <b>7 days</b>. Last month three critical alerts were fixed after <b>2</b>, <b>4</b> and <b>9</b> days. What is the mean time to remediate, and what percentage met the SLA?`,
+     fields:[{l:"Mean time to remediate", a:5, tol:0, unit:"days"},{l:"Fixed within SLA", a:66.7, tol:0.1, unit:"%"}],
+     hint:`Two of the three were fixed within 7 days.`,
+     explain:`(2 + 4 + 9) ÷ 3 = <b>5 days</b>. 2 of 3 met the SLA = <b>66.7 %</b>. The mean is inside the SLA while one alert breached it, which is why you report both numbers.`},
+    {id:"sec-alerttype", type:"match",
+     q:`Which scanning feature raises each alert?`,
+     items:[
+       {l:"A personal access token committed in appsettings.json", a:"Secret scanning"},
+       {l:"lodash version with a known CVE in package-lock.json", a:"Dependency scanning (Dependabot)"},
+       {l:"User input concatenated into a SQL string in your C# code", a:"Code scanning (CodeQL)"}
+     ],
+     options:["Secret scanning","Dependency scanning (Dependabot)","Code scanning (CodeQL)","Branch policy"],
+     hint:`Credentials, third-party packages, your own code.`,
+     explain:`Credentials → <b>secret scanning</b>. Known-vulnerable packages → <b>dependency scanning</b> (Dependabot alerts in GitHub). Flaws in your own source → <b>code scanning</b> with CodeQL. The same three categories exist in GitHub Advanced Security for Azure DevOps.`},
+    {id:"sec-exec", type:"mc",
+     q:`After enabling scanning on 40 more repositories, the total number of open security alerts doubled. The CISO asks whether security got worse. Which metric set gives the most honest answer?`,
+     options:[
+       "Total open alerts this month vs last month",
+       "Open critical/high alerts per scanned repository, mean time to remediate by severity, and % fixed within SLA",
+       "Number of CodeQL queries executed",
+       "Number of pipeline runs that included a security scan"
+     ], answer:1,
+     hint:`The denominator changed. Also think about speed of response.`,
+     explain:`A raw total rises when <b>coverage</b> grows. Normalising per scanned repo and focusing on <b>critical/high</b> alerts shows the real risk, and <b>time to remediate</b> plus <b>SLA compliance</b> show whether the team responds well. Activity counts (queries, runs) are not outcome metrics.`}
+  ]
+},
+/* ================================================================ 11 */
+{
+  group:"Metrics by area",
+  title:"Delivery & operations metrics",
+  tag:"deployments · availability · MTTD · MTTR",
+  intro:`Delivery metrics describe how changes flow through pipelines to production. Operations metrics describe how the running service behaves and how fast you react when it breaks.`,
+  sections:[
+    {h:"Delivery", after: table(["Metric","Notes"],[
+      ["<b>Deployment frequency</b>","Count successful deployments to <b>production</b> (environment deployment history, release stages), not CI builds"],
+      ["<b>Pipeline duration</b>","Pipeline → Analytics tab → <b>Pipeline duration</b> report; long pipelines slow lead time for changes"],
+      ["<b>Pipeline pass rate</b>","Pipeline pass rate report; <code>PipelineRuns</code> in OData"],
+      ["<b>Change failure rate</b>","Production deployments that needed a rollback/hotfix ÷ all production deployments"],
+      ["Dashboards","<b>Deployment status</b> and <b>Release pipeline overview</b> widgets (classic releases), <b>Build history</b>"]
+    ])},
+    {h:"Operations", after: table(["Metric","Definition"],[
+      ["<b>Availability</b>","Uptime ÷ total time (or successful requests ÷ all requests), compared with an SLO"],
+      ["<b>Error budget</b>","The downtime the SLO allows: 99.9 % over 30 days = 43.2 minutes"],
+      ["<b>MTTD</b> (mean time to detect)","Failure starts → alert fires / incident detected"],
+      ["<b>MTTR</b> (mean time to restore/recover)","Failure starts → service restored"],
+      ["<b>Incident volume</b>","Incidents per period, by severity"]
+    ]) + `<p>These come from <b>Azure Monitor</b> and <b>Application Insights</b> (availability tests, alerts, workbooks), shown on Azure dashboards or workbooks, or linked into Azure DevOps dashboards. Instrumentation is covered in exam domain 5.</p>`}
+  ],
+  tip:`To cut MTTR, first cut MTTD: you cannot fix what you have not noticed. Alerts on symptoms users feel (failed requests, latency) usually detect faster than alerts on causes.`,
+  exercises:[
+    {id:"ops-availability", type:"num",
+     q:`Your SLO is <b>99.9 %</b> availability over a <b>30-day</b> month. This month you had two outages of <b>18</b> and <b>25</b> minutes. What is the measured availability (to 2 decimals), and what percentage of the monthly error budget did you use?`,
+     fields:[{l:"Availability", a:99.90, tol:0.005, unit:"%"},{l:"Error budget used", a:99.5, tol:0.2, unit:"%"}],
+     hint:`30 days = 43,200 minutes. Error budget = 0.1 % of that.`,
+     explain:`Downtime 43 min. Availability = (43,200 − 43) ÷ 43,200 = <b>99.90 %</b>. Error budget = 43.2 min, so you used 43 ÷ 43.2 = <b>99.5 %</b> of it. One more short outage breaks the SLO, which is a typical trigger to slow risky releases.`},
+    {id:"ops-timeline", type:"num",
+     q:`Incident timeline: the failure started at <b>10:00</b>, the alert fired at <b>10:12</b>, an engineer acknowledged at <b>10:15</b>, a rollback restored service at <b>10:47</b>, and the root-cause fix shipped at <b>14:30</b>. What are the time to detect and the time to restore service?`,
+     fields:[{l:"Time to detect", a:12, tol:0, unit:"minutes"},{l:"Time to restore service", a:47, tol:0, unit:"minutes"}],
+     hint:`Both clocks start when the failure starts. Restore means users have a working service again.`,
+     explain:`Detect: 10:00 → 10:12 = <b>12 min</b>. Restore: 10:00 → 10:47 = <b>47 min</b>. The 14:30 root-cause fix does not count: DORA's time to restore stops when the service works for users again, which is why fast rollback matters.`},
+    {id:"del-frequency", type:"mc",
+     q:`A team reports a deployment frequency of "40 per day" by counting runs of its CI pipeline. Production is deployed by a separate multi-stage pipeline about 3 times per week. What should the dashboard show?`,
+     options:[
+       "40 per day, because every CI run produces a deployable artifact",
+       "About 3 per week: count successful deployments to the production environment",
+       "The number of commits per day",
+       "The number of pull requests merged per day"
+     ], answer:1,
+     hint:`DORA's definition says where the deployment goes.`,
+     explain:`Deployment frequency counts successful deployments <b>to production</b>. In Azure Pipelines that is the deployment history of the production <b>environment</b> (or the production stage's runs). CI runs, commits and PR merges are useful activity metrics but are not deployment frequency.`},
+    {id:"ops-match", type:"match",
+     q:`Which metric answers each question?`,
+     items:[
+       {l:"How long after something broke did we find out?", a:"Mean time to detect"},
+       {l:"What share of the month was the checkout API usable?", a:"Availability"},
+       {l:"How many Sev-2 or worse incidents did we have this quarter?", a:"Incident volume"},
+       {l:"What share of our production releases led to an incident?", a:"Change failure rate"},
+       {l:"Has the build-and-release pipeline become slower over 3 months?", a:"Pipeline duration"}
+     ],
+     options:["Mean time to detect","Mean time to restore","Availability","Incident volume","Change failure rate","Pipeline duration","Velocity"],
+     hint:`Detect ≠ restore. Releases leading to incidents is a DORA metric.`,
+     explain:`<b>MTTD</b> measures detection; <b>availability</b> measures usable time; <b>incident volume</b> counts incidents; <b>change failure rate</b> links releases to failures; <b>pipeline duration</b> (Pipeline duration report) tracks pipeline speed.`}
+  ]
+},
+/* ================================================================ 12 */
+{
+  group:"Review",
+  title:"Scenario challenge",
+  tag:"mixed exam-style scenarios",
+  intro:`Mixed questions across the whole theme, in the style of the exam. Try them without looking back at the earlier modules.`,
+  sections:[
+    {h:"Quick recap", after:`<ul class="tips">
+      <li>Lead time = created → completed; cycle time = first in progress → completed; DORA lead time = commit → production.</li>
+      <li>CFD: vertical = WIP, horizontal ≈ time, widening band = bottleneck.</li>
+      <li>Charts need a <b>flat</b> shared query; tree = <code>MODE (Recursive)</code>; "has no link" = <code>MODE (DoesNotContain)</code>.</li>
+      <li>Analytics views = Boards only; pipelines and tests in Power BI → OData.</li>
+      <li>Analytics data needs the <b>View analytics</b> permission.</li>
+    </ul>`}
+  ],
+  exercises:[
+    {id:"rev-flow-dash", type:"multi",
+     q:`The objective says: "design a dashboard including flow of work, such as cycle times, time to recovery, and lead time". Production incidents are tracked as <b>Bug</b> work items tagged <code>incident</code> and closed when service is restored. Which widgets would you put on the team dashboard? (Select all that apply.)`,
+     options:[
+       "Cycle Time widget scoped to the team's stories",
+       "Lead Time widget scoped to the team's stories",
+       "A Lead Time widget filtered to Bugs tagged incident, as a time-to-recovery trend",
+       "Cumulative Flow Diagram to show where work queues up",
+       "Sprint Capacity widget as a measure of lead time",
+       "Markdown widget listing last month's numbers typed in by hand"
+     ], answer:[0,1,2,3],
+     hint:`One of the options re-uses a flow widget with a filter. Two do not measure flow at all.`,
+     explain:`Cycle Time, Lead Time and CFD are the flow widgets. Because incidents are bugs created when the failure is raised and closed when service is restored, a <b>Lead Time widget filtered to incident bugs</b> gives a time-to-recovery trend (Azure Monitor data can complement it). Sprint Capacity is about planned hours, and hand-typed Markdown numbers go stale.`},
+    {id:"rev-permission", type:"mc",
+     q:`A project member can open Boards and run queries, but the Velocity and CFD widgets show an error for her, and her Power BI connection to the Analytics OData endpoint is refused. What is the most likely cause?`,
+     options:[
+       "She lacks the View analytics permission",
+       "The Analytics extension must be installed from the Marketplace",
+       "She needs a Basic + Test Plans licence",
+       "The widgets only work in project dashboards"
+     ], answer:0,
+     hint:`Both failing features read from the same service.`,
+     explain:`Velocity, CFD and the OData endpoint all read <b>Analytics</b>. Access is controlled by the <b>View analytics</b> permission (project level). Analytics is built into Azure DevOps Services, so no extension is needed.`},
+    {id:"rev-metric-pick", type:"match",
+     q:`For each goal, choose the single best metric.`,
+     items:[
+       {l:"See whether a quality push slowed down delivery to production", a:"Lead time for changes"},
+       {l:"Show if the team can take on a 60-point epic next sprint", a:"Velocity"},
+       {l:"Find the board column that blocks flow", a:"Cumulative flow"},
+       {l:"Judge whether test results can be trusted", a:"Flaky test rate"},
+       {l:"Show how quickly vulnerabilities are closed", a:"Mean time to remediate"}
+     ],
+     options:["Lead time for changes","Velocity","Cumulative flow","Flaky test rate","Mean time to remediate","Code churn","Incident volume"],
+     hint:`Map each goal to an area: delivery, planning, flow, testing, security.`,
+     explain:`Delivery speed → <b>lead time for changes</b>; capacity to take on work → <b>velocity</b>; blocked columns → <b>cumulative flow</b>; trust in tests → <b>flaky test rate</b>; security response → <b>mean time to remediate</b>.`},
+    {id:"rev-wiql", type:"code", lang:"wiql",
+     q:`Quick fire: write a flat query for <b>Bugs</b> in the current project with <b>Priority 1</b>, created in the <b>last 30 days</b>, that are <b>not Closed</b>.`,
+     starter:`SELECT [System.Id], [System.Title], [System.State]
+FROM workitems
+WHERE
+`,
+     checks:[
+       {l:"FROM workitems", r:/FROM\s+workitems\b/i},
+       {l:"[System.TeamProject] = @project", r:/\[System\.TeamProject\]\s*=\s*@project\b/i},
+       {l:"[System.WorkItemType] = 'Bug'", r:/\[System\.WorkItemType\]\s*=\s*'Bug'/i},
+       {l:"[Microsoft.VSTS.Common.Priority] = 1", r:/\[Microsoft\.VSTS\.Common\.Priority\]\s*=\s*1\b/i},
+       {l:"[System.CreatedDate] >= @Today - 30", r:/\[System\.CreatedDate\]\s*>=?\s*@Today\s*-\s*30\b/i},
+       {l:"[System.State] <> 'Closed'", r:/\[System\.State\]\s*(<>|!=)\s*'Closed'|NOT\s+\[System\.State\]\s*=\s*'Closed'/i}
+     ],
+     hint:`Priority is an integer, so no quotes. "Not equal" in WIQL is <code>&lt;&gt;</code>.`,
+     solution:`SELECT [System.Id], [System.Title], [System.State]
+FROM workitems
+WHERE [System.TeamProject] = @project
+  AND [System.WorkItemType] = 'Bug'
+  AND [Microsoft.VSTS.Common.Priority] = 1
+  AND [System.CreatedDate] >= @Today - 30
+  AND [System.State] <> 'Closed'`,
+     explain:`Priority is numeric, State is a string, and <code>@Today - 30</code> keeps the window rolling. Save it as a <b>shared</b> query and you can put it on a dashboard as a Query tile.`}
+  ]
+}
+];
+
+/* ===================================================================
+   GRADING (pure functions: also used by the offline self-test)
+   =================================================================== */
+function parseNum(s){
+  if (s === null || s === undefined) return NaN;
+  const t = String(s).replace(/\s/g, "").replace(/,(?=\d{3}(\D|$))/g, "").replace(",", ".");
+  const m = t.match(/-?\d+(\.\d+)?|-?\.\d+/);
+  return m ? parseFloat(m[0]) : NaN;
+}
+function runCodeCheck(c, src){
+  if (c.t) return !!c.t(src);
+  return c.r.test(src) && (!c.also || c.also.test(src));
+}
+/* ans: mc → index · multi → array of indexes · num → array of strings · match → array of option texts · code → string */
+function grade(ex, ans){
+  switch (ex.type){
+    case "mc":    return {ok: ans === ex.answer, parts:[ans === ex.answer]};
+    case "multi": { const a = [...(ans || [])].sort().join(","), b = [...ex.answer].sort().join(","); return {ok: a === b, parts:[a === b]}; }
+    case "num":   { const parts = ex.fields.map((f, i) => { const v = parseNum(ans[i]); return !isNaN(v) && Math.abs(v - f.a) <= (f.tol || 0) + 1e-9; }); return {ok: parts.every(Boolean), parts}; }
+    case "match": { const parts = ex.items.map((it, i) => ans[i] === it.a); return {ok: parts.every(Boolean), parts}; }
+    case "code":  { const parts = ex.checks.map(c => runCodeCheck(c, ans)); return {ok: parts.every(Boolean), parts}; }
+  }
+  return {ok:false, parts:[]};
+}
+function correctAnswer(ex){
+  return {mc:() => ex.answer, multi:() => ex.answer, num:() => ex.fields.map(f => String(f.a)),
+          match:() => ex.items.map(i => i.a), code:() => ex.solution}[ex.type]();
+}
+
+/* ===================================================================
+   HIGHLIGHTER
+   =================================================================== */
+function highlight(code, lang){
+  let re, cls;
+  if (lang === "wiql"){
+    re = /('[^']*')|(\[[^\]]+\](?:\.\[[^\]]+\])?)|(@\w+)|(\b\d+\b)|(\b(?:SELECT|FROM|WHERE|AND|OR|NOT|ORDER|BY|ASC|DESC|MODE|IN|UNDER|CONTAINS|WORDS|EVER|ASOF|GROUP|workitems|workitemLinks|Recursive|MustContain|MayContain|DoesNotContain)\b)/gi;
+    cls = ["ts","tt","td","tn","tk"];
+  } else if (lang === "odata"){
+    re = /('[^']*')|(\$\w+)|(\b\d[\d-]*(?:T[\d:]+)?Z?\b)|(\b(?:eq|ne|gt|ge|lt|le|and|or|not|with|as|sum|average|min|max|countdistinct|filter|groupby|aggregate|compute)\b)/g;
+    cls = ["ts","tk","tn","td"];
+  } else return esc(code);
+  let out = "", last = 0, m;
+  while ((m = re.exec(code))){
+    out += esc(code.slice(last, m.index));
+    const g = m.slice(1).findIndex(x => x !== undefined);
+    out += `<span class="${cls[g]}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+function codeBlock(code, lang){
+  return `<div class="codewrap"><pre><code>${highlight(code, lang)}</code></pre><button class="copy">Copy</button></div>`;
+}
+
+/* ===================================================================
+   UI
+   =================================================================== */
+const KIND = {mc:"Single choice", multi:"Select all that apply", num:"Calculate", match:"Match", code:"Write it"};
+const ALL_EX = MODULES.flatMap(m => m.exercises.map(e => e.id));
+
+function startApp(){
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem("az400:lab:devops-metrics:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v){ try { localStorage.setItem("az400:lab:devops-metrics:" + k, JSON.stringify(v)); } catch {} }
+  };
+  let solved = store.get("done", []).filter(id => ALL_EX.includes(id));
+  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const $ = s => document.querySelector(s);
+  const modDone = m => m.exercises.every(e => solved.includes(e.id));
+
+  function renderNav(){
+    let html = "", lastGroup = "";
+    MODULES.forEach((m, i) => {
+      if (m.group !== lastGroup){ html += `<div class="group">${m.group}</div>`; lastGroup = m.group; }
+      const n = m.exercises.filter(e => solved.includes(e.id)).length, d = modDone(m);
+      html += `<button class="${i === current ? "active" : ""} ${d ? "done" : ""}" data-i="${i}"><span class="num">${d ? "✓" : i + 1}</span>${m.title}<span class="cnt">${n}/${m.exercises.length}</span></button>`;
+    });
+    $("#nav").innerHTML = html;
+    $("#bar").style.width = (solved.length / ALL_EX.length * 100) + "%";
+    $("#progtext").textContent = `${solved.length} of ${ALL_EX.length} exercises solved`;
+  }
+
+  function body(ex){
+    const name = "x-" + ex.id;
+    if (ex.type === "mc" || ex.type === "multi"){
+      const t = ex.type === "mc" ? "radio" : "checkbox";
+      return `<div class="opts">${ex.options.map((o, i) => `<label class="opt" data-o="${i}"><input type="${t}" name="${name}" value="${i}"><span>${o}</span></label>`).join("")}</div>`;
+    }
+    if (ex.type === "num")
+      return `<div class="fields">${ex.fields.map((f, i) => `<div class="field" data-f="${i}"><label for="${name}-${i}">${f.l}</label><input id="${name}-${i}" type="text" inputmode="decimal" autocomplete="off"><span class="unit">${f.unit || ""}</span></div>`).join("")}</div>`;
+    if (ex.type === "match")
+      return `<table class="match">${ex.items.map((it, i) => `<tr data-r="${i}"><td>${it.l}</td><td><select aria-label="Answer ${i + 1}"><option value="">— choose —</option>${ex.options.map(o => `<option>${esc(o)}</option>`).join("")}</select></td></tr>`).join("")}</table>`;
+    if (ex.type === "code")
+      return `<textarea spellcheck="false" aria-label="${ex.lang === "odata" ? "OData" : "WIQL"} editor"></textarea>
+        <p class="edhelp">Tab indents by 2 spaces · Ctrl+Enter checks your answer · the checker is case-insensitive for keywords and ignores extra whitespace</p>`;
+    return "";
+  }
+
+  function solutionHtml(ex){
+    if (ex.type === "code") return codeBlock(ex.solution, ex.lang);
+    if (ex.type === "num") return `<ul class="tips">${ex.fields.map(f => `<li>${f.l}: <b>${f.a} ${f.unit || ""}</b></li>`).join("")}</ul>`;
+    return "";
+  }
+
+  function renderModule(){
+    const m = MODULES[current];
+    const sections = m.sections.map(s => `
+        <h3>${s.h}</h3>
+        ${s.p ? `<p>${s.p}</p>` : ""}
+        ${s.code ? codeBlock(s.code, s.lang) : ""}
+        ${s.after || ""}`).join("");
+    const exs = m.exercises.map((ex, k) => `
+      <section class="exercise ${solved.includes(ex.id) ? "solved" : ""}" id="ex-${ex.id}" data-k="${k}">
+        <h3>🧪 Exercise ${current + 1}.${k + 1} <span class="kind">${ex.type === "code" ? (ex.lang === "odata" ? "Write OData" : "Write WIQL") : KIND[ex.type]}</span><span class="badge">Completed</span></h3>
+        <div class="q">${ex.q}</div>
+        ${ex.fig || ""}
+        ${body(ex)}
+        <div class="btns">
+          <button class="btn primary" data-act="check">Check my answer</button>
+          <button class="btn" data-act="hint">Hint</button>
+          <button class="btn" data-act="sol">Show solution</button>
+          ${ex.type === "code" ? `<button class="btn" data-act="reset">Reset</button>` : ""}
+        </div>
+        <div class="hint">💡 ${ex.hint}</div>
+        <ul class="results"></ul>
+        <div class="solution">${solutionHtml(ex)}</div>
+        <div class="explain"><b class="h">Why:</b> ${ex.explain}</div>
+      </section>`).join("");
+
+    $("#content").innerHTML = `
+      <span class="tag">Module ${current + 1} of ${MODULES.length} · ${m.tag}</span>
+      <h2>${m.title}</h2>
+      <p class="lead">${m.intro}</p>
+      ${sections}
+      ${m.tip ? `<div class="note exam">🎯 <b>AZ-400 exam tip:</b> ${m.tip}</div>` : ""}
+      <h3>Exercises</h3>
+      ${exs}
+      <div class="navfoot">
+        <button class="btn" id="prevBtn" ${current === 0 ? "disabled" : ""}>← Previous</button>
+        <button class="btn" id="nextBtn" ${current === MODULES.length - 1 ? "disabled" : ""}>Next →</button>
+      </div>`;
+
+    m.exercises.forEach(ex => {
+      const card = $("#ex-" + ex.id);
+      if (ex.type === "code"){
+        const ed = card.querySelector("textarea");
+        ed.value = store.get("code:" + ex.id, ex.starter);
+        ed.addEventListener("input", () => store.set("code:" + ex.id, ed.value));
+        ed.addEventListener("keydown", e => {
+          if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(ex, card); return; }
+          if (e.key === "Tab"){
+            e.preventDefault();
+            const s = ed.selectionStart, en = ed.selectionEnd;
+            ed.value = ed.value.slice(0, s) + "  " + ed.value.slice(en);
+            ed.selectionStart = ed.selectionEnd = s + 2;
+            store.set("code:" + ex.id, ed.value);
+          }
+        });
+      }
+      if (ex.type === "num") card.querySelectorAll("input").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(ex, card); }));
+      card.querySelector(".btns").addEventListener("click", e => {
+        const act = e.target.dataset.act; if (!act) return;
+        if (act === "check") check(ex, card);
+        if (act === "hint"){ const h = card.querySelector(".hint"); h.style.display = h.style.display === "block" ? "none" : "block"; }
+        if (act === "sol") toggleSolution(ex, card, e.target);
+        if (act === "reset"){ const ed = card.querySelector("textarea"); ed.value = ex.starter; store.set("code:" + ex.id, ed.value); card.querySelector(".results").innerHTML = ""; }
+      });
+    });
+    $("#prevBtn").onclick = () => go(current - 1);
+    $("#nextBtn").onclick = () => go(current + 1);
+    renderNav();
+    window.scrollTo(0, 0);
+  }
+
+  function readAnswer(ex, card){
+    if (ex.type === "mc"){ const c = card.querySelector("input:checked"); return c ? +c.value : -1; }
+    if (ex.type === "multi") return [...card.querySelectorAll("input:checked")].map(c => +c.value);
+    if (ex.type === "num") return [...card.querySelectorAll(".field input")].map(i => i.value);
+    if (ex.type === "match") return [...card.querySelectorAll("select")].map(s => s.value);
+    if (ex.type === "code") return card.querySelector("textarea").value;
+  }
+
+  function check(ex, card){
+    const ans = readAnswer(ex, card), res = grade(ex, ans), out = card.querySelector(".results");
+    card.querySelectorAll(".opt").forEach(o => o.classList.remove("correct", "wrong"));
+    if (ex.type === "mc" || ex.type === "multi"){
+      const picked = ex.type === "mc" ? [ans] : ans;
+      if (ex.type === "mc" && ans < 0){ out.innerHTML = `<li class="fail">Pick an answer first.</li>`; return; }
+      picked.forEach(i => card.querySelector(`.opt[data-o="${i}"]`)?.classList.add(res.ok ? "correct" : "wrong"));
+      if (ex.type === "multi" && !res.ok){
+        const right = picked.filter(i => ex.answer.includes(i)).length, missing = ex.answer.length - right, extra = picked.length - right;
+        out.innerHTML = `<li class="fail">✘ Not quite: ${right} correct pick(s), ${missing} missing, ${extra} that should not be selected. Try again or open the hint.</li>`;
+      } else out.innerHTML = res.ok ? `<li class="pass"><b>✔ Correct. Nice work! 🎉</b></li>` : `<li class="fail">✘ Not quite. Try again or open the hint.</li>`;
+    }
+    if (ex.type === "num"){
+      card.querySelectorAll(".field").forEach((f, i) => { f.classList.toggle("pass", res.parts[i]); f.classList.toggle("fail", !res.parts[i]); });
+      const n = res.parts.filter(Boolean).length;
+      out.innerHTML = `<li class="${res.ok ? "pass" : "fail"}"><b>${n}/${res.parts.length} values correct${res.ok ? ". Nice work! 🎉" : ""}</b></li>`;
+    }
+    if (ex.type === "match"){
+      card.querySelectorAll("tr[data-r]").forEach((r, i) => { r.classList.toggle("pass", res.parts[i]); r.classList.toggle("fail", !res.parts[i]); });
+      const n = res.parts.filter(Boolean).length;
+      out.innerHTML = `<li class="${res.ok ? "pass" : "fail"}"><b>${n}/${res.parts.length} matches correct${res.ok ? ". Nice work! 🎉" : ""}</b></li>`;
+    }
+    if (ex.type === "code"){
+      const n = res.parts.filter(Boolean).length;
+      out.innerHTML = ex.checks.map((c, i) => `<li class="${res.parts[i] ? "pass" : "fail"}">${res.parts[i] ? "✔" : "✘"} ${esc(c.l)}</li>`).join("") +
+        `<li class="${res.ok ? "pass" : "fail"}"><b>${n}/${res.parts.length} checks passed${res.ok ? ". Nice work! 🎉" : ""}</b></li>`;
+    }
+    if (res.ok){
+      card.querySelector(".explain").style.display = "block";
+      if (!solved.includes(ex.id)){ solved.push(ex.id); store.set("done", solved); card.classList.add("solved"); renderNav(); }
+    }
+  }
+
+  function toggleSolution(ex, card, btn){
+    const show = btn.textContent === "Show solution";
+    btn.textContent = show ? "Hide solution" : "Show solution";
+    card.querySelector(".solution").style.display = show ? "block" : "none";
+    if (show) card.querySelector(".explain").style.display = "block";
+    if (ex.type === "mc" || ex.type === "multi"){
+      const ans = ex.type === "mc" ? [ex.answer] : ex.answer;
+      card.querySelectorAll(".opt").forEach(o => { o.classList.remove("wrong"); o.classList.toggle("correct", show && ans.includes(+o.dataset.o)); });
+    }
+    if (ex.type === "match"){
+      card.querySelectorAll("tr[data-r]").forEach((r, i) => {
+        r.querySelector(".ans")?.remove();
+        if (show) r.cells[1].insertAdjacentHTML("beforeend", `<span class="ans">✔ ${esc(ex.items[i].a)}</span>`);
+      });
+    }
+  }
+
+  function go(i){
+    if (i < 0 || i >= MODULES.length) return;
+    current = i; store.set("current", i);
+    if (side.classList.contains("open")) showMenu(false);
+    renderModule();
+  }
+
+  $("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+  const side = $("#side"), menu = $("#menuBtn");
+  function showMenu(open) {
+    side.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", String(open));
+    if (open) $("#hideMenu").focus();
+    else menu.focus({preventScroll: true});
+  }
+  menu.onclick = () => showMenu(true);
+  $("#hideMenu").onclick = () => showMenu(false);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && side.classList.contains("open")) showMenu(false);
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.classList.contains("copy")) return;
+    const text = e.target.previousElementSibling.innerText;
+    navigator.clipboard?.writeText(text).then(() => { e.target.textContent = "Copied!"; setTimeout(() => e.target.textContent = "Copy", 1200); });
+  });
+  $("#themeBtn").onclick = () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark"; store.set("theme", root.dataset.theme);
+  };
+  const t = store.get("theme", null); if (t) document.documentElement.dataset.theme = t;
+
+  renderModule();
+}
+
+if (typeof document !== "undefined" && document.getElementById("content")) startApp();
+</script>
+</body>
+</html>

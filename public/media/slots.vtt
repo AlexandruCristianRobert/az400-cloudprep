@@ -1,0 +1,83 @@
+WEBVTT
+
+00:00:00.320 --> 00:00:03.635
+Version one of your checkout
+app is serving customers.
+
+00:00:03.835 --> 00:00:07.917
+You want to test version two before
+it receives production traffic.
+
+00:00:08.117 --> 00:00:11.453
+You also need a quick way back
+if the new version fails.
+
+00:00:11.873 --> 00:00:15.764
+On a supported Azure App Service
+plan, create a staging slot.
+
+00:00:15.964 --> 00:00:18.148
+Each slot has a separate hostname.
+
+00:00:18.348 --> 00:00:22.217
+Deploy version two to staging and
+test it through that address.
+
+00:00:22.417 --> 00:00:25.753
+Keep customer traffic on the
+production slot for now.
+
+00:00:26.173 --> 00:00:29.787
+Some application settings move
+with the code during a swap.
+
+00:00:29.987 --> 00:00:33.749
+Suppose each slot has its own
+database connection string.
+
+00:00:33.949 --> 00:00:37.904
+Mark it as a deployment slot
+setting so it stays with that slot.
+
+00:00:38.104 --> 00:00:42.016
+Review the proposed configuration
+changes before proceeding.
+
+00:00:42.436 --> 00:00:46.177
+Select staging as the source
+and production as the target.
+
+00:00:46.377 --> 00:00:50.567
+App Service applies target settings
+and warms up the source instances.
+
+00:00:50.767 --> 00:00:54.999
+Production continues to serve
+customers while staging gets ready.
+
+00:00:55.199 --> 00:00:58.940
+Once the instances are ready,
+App Service switches routing.
+
+00:00:59.360 --> 00:01:02.931
+Production now serves version two.
+Errors are climbing.
+
+00:01:03.131 --> 00:01:05.997
+Where is version one,
+and how could you bring it back?
+
+00:01:08.117 --> 00:01:11.496
+The staging slot now holds
+the former production app.
+
+00:01:11.696 --> 00:01:15.245
+If the old app is still compatible,
+swap the slots again.
+
+00:01:15.445 --> 00:01:18.205
+That restores the earlier application code.
+
+00:01:18.405 --> 00:01:23.469
+A swap cannot undo a database migration.
+Plan that recovery separately.

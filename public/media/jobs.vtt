@@ -1,0 +1,74 @@
+WEBVTT
+
+00:00:00.320 --> 00:00:03.507
+You have three jobs in one
+Azure Pipelines stage.
+
+00:00:03.707 --> 00:00:07.597
+Build compiles the app.
+Lint checks the source independently.
+
+00:00:07.797 --> 00:00:11.261
+Publish should run only when
+both succeed on the main branch.
+
+00:00:11.681 --> 00:00:16.169
+Jobs in a stage can run in parallel
+unless you add dependencies.
+
+00:00:16.369 --> 00:00:20.751
+Give Build and Lint separate jobs
+with no dependency between them.
+
+00:00:20.951 --> 00:00:25.332
+You'll still need enough parallel
+job capacity and available agents.
+
+00:00:25.752 --> 00:00:28.939
+On Publish, use dependsOn
+and list Build and Lint.
+
+00:00:29.139 --> 00:00:31.472
+Now Publish waits for both jobs.
+
+00:00:31.672 --> 00:00:35.627
+By default, a failed dependency
+prevents Publish from running.
+
+00:00:36.047 --> 00:00:40.449
+You add a condition that compares the
+source branch to the full main ref.
+
+00:00:40.649 --> 00:00:44.924
+There's a trap here. A custom
+condition replaces the default check.
+
+00:00:45.124 --> 00:00:49.655
+On main, a branch comparison alone
+can pass even if the build fails.
+
+00:00:50.075 --> 00:00:53.965
+Combine the succeeded function and
+the branch comparison with AND.
+
+00:00:54.165 --> 00:00:58.461
+Now the condition needs both a
+successful result and the right branch.
+
+00:00:58.661 --> 00:01:03.747
+The dependency list controls order.
+The condition controls eligibility.
+
+00:01:04.167 --> 00:01:08.399
+Try this. Both jobs pass,
+but the run is on a feature branch.
+
+00:01:08.599 --> 00:01:10.249
+What happens to Publish?
+
+00:01:12.149 --> 00:01:14.504
+It's skipped. The branch test is false.
+
+00:01:14.704 --> 00:01:18.275
+On main, if Build and Lint
+both pass, Publish can run.

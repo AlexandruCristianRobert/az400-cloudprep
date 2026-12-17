@@ -1,0 +1,83 @@
+WEBVTT
+
+00:00:00.320 --> 00:00:04.104
+A GitHub Actions workflow
+deploys a web app to Azure.
+
+00:00:04.304 --> 00:00:08.109
+A stored client secret just
+expired and blocked the release.
+
+00:00:08.309 --> 00:00:11.667
+How could you remove that secret
+from the workflow entirely?
+
+00:00:12.087 --> 00:00:15.764
+Use OpenID Connect, also called OIDC.
+
+00:00:15.964 --> 00:00:20.132
+Create a Microsoft Entra application
+and its service principal.
+
+00:00:20.332 --> 00:00:23.199
+Add a federated credential
+to the application.
+
+00:00:23.399 --> 00:00:27.887
+Match the GitHub issuer, the expected
+audience, and the workflow subject.
+
+00:00:28.307 --> 00:00:33.520
+Match the exact subject, including
+owner and repository IDs when present.
+
+00:00:33.720 --> 00:00:39.019
+For example, bind the subject to one
+repository and its production environment.
+
+00:00:39.219 --> 00:00:42.192
+Use that environment in the deployment job.
+
+00:00:42.392 --> 00:00:46.965
+Protect it with deployment rules so
+only approved branches can deploy.
+
+00:00:47.385 --> 00:00:50.636
+In the job's permissions,
+set ID token to write.
+
+00:00:50.836 --> 00:00:55.047
+That lets the job request a signed
+identity token from GitHub.
+
+00:00:55.247 --> 00:01:00.311
+The Azure login action exchanges it
+for a short-lived Azure access token.
+
+00:01:00.511 --> 00:01:05.297
+Supply the client, tenant, and
+subscription IDs without a client secret.
+
+00:01:05.717 --> 00:01:10.291
+Suppose the token exchange succeeds,
+but updating the app is forbidden.
+
+00:01:10.491 --> 00:01:14.189
+Would granting more GitHub
+repository permissions fix that?
+
+00:01:16.309 --> 00:01:20.776
+No. GitHub token permissions
+let the job prove its identity.
+
+00:01:20.976 --> 00:01:25.187
+Azure role assignments control what
+the service principal can change.
+
+00:01:25.387 --> 00:01:29.768
+Check that it has the necessary actions
+at the narrowest suitable scope.
+
+00:01:29.968 --> 00:01:34.627
+Separate trust, token exchange,
+and resource access as you troubleshoot.
