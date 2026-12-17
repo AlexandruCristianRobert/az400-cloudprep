@@ -7,3 +7,4 @@ dist/
 Thumbs.db
 __pycache__/
 .venv/
+public/voice/*.onnx

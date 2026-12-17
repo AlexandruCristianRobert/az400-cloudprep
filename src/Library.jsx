@@ -26,7 +26,7 @@ function Lesson({topic:t}) {
   const lesson = bank.lessons[t.id]
   const voice = useVoice()
   const done = state.learned.includes(t.id)
-  const audio = [lesson.title,lesson.intro,...lesson.steps.flatMap(s=>[s.title,s.body]),lesson.example.title,lesson.example.explanation,'Watch out.',lesson.trap].join('. ')
+  const audio = {clips:[t.id]}
   const clips = bank.clips.filter(c=>c.theme===t.id)
   return <div className="narrow stack">
     <Back to={'study/'+t.domain}>{bank.domains[t.domain-1].name}</Back>
@@ -34,7 +34,7 @@ function Lesson({topic:t}) {
       <small>{t.id} · {t.name}</small>
       <h2>{lesson.title}</h2>
       <p className="lead">{lesson.intro}</p>
-      <div className="row"><Read voice={voice} text={audio} label="Listen to lesson"/><a className="secondary" href={'#/voice/'+t.id}><AudioLines size={17}/>Voice practice</a></div>
+      <div className="row"><Read voice={voice} audio={audio} label="Listen to lesson"/><a className="secondary" href={'#/voice/'+t.id}><AudioLines size={17}/>Voice practice</a></div>
       {voice.notice&&<p role="status">{voice.notice}</p>}
       <ol className="steps">{lesson.steps.map(step=><li key={step.title}><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>
       <h3>{lesson.example.title}</h3>

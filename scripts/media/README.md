@@ -28,6 +28,19 @@ python -B scripts/media/verify.py
 
 For a single video, supply a clip ID to the renderer, for example `python -B scripts/media/render.py jobs`. Narration is cached by line so an edit only regenerates changed speech.
 
+## Coach, lessons and quizzes
+
+The app and videos use the Kokoro v1.0 Heart voice (`af_heart`) at the same base speed of 0.94. After the Windows setup above, run these commands to regenerate assets in `public/voice`.
+
+```powershell
+python -B scripts/media/study_voice.py
+python -B scripts/media/quiz_voice.py
+```
+
+The first command renders the prompts, answers, feedback and 19 lesson recordings. Regenerate after editing lessons or reordering recall prompts. The second command prepares pronunciation data for the quiz bank, extracts only Heart's voice vectors, and records the choice labels. Run it again after refreshing the question bank. Use `--tokens-only` to skip recording unchanged choice labels.
+
+Quiz questions, shuffled choices and explanations use the [int8 Kokoro model](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) in an ONNX Runtime Web worker. The build downloads and verifies the model via `scripts/fetch-voice.mjs`. The app requests it only when quiz audio is used. It caches the model on the device when possible and keeps recent audio segments in memory for replay.
+
 ## Additional references
 
 - [GitHub OIDC subject formats](https://docs.github.com/en/actions/reference/security/oidc#immutable-subject-claims)

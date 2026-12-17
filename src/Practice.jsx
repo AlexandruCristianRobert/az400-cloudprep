@@ -117,7 +117,10 @@ export function Session() {
     update(prev=>prev.active?complete(prev,prev.active,bank):prev)
     go('result/'+s.start)
   }
-  const text = item.checked ? (isRight(q,item.selected)?'Correct. ':'Incorrect. ')+q.e : q.q+' '+(q.code?'See the code on screen. ':'')+'Choose '+q.a.length+'. '+item.order.map((n,i)=>letter(i)+'. '+q.o[n]+'.').join(' ')
+  const audio = {
+    clips:[item.checked ? (isRight(q,item.selected)?'correct':'incorrect') : 'choose-'+q.a.length],
+    quiz:{id:q.id,theme:q.th,order:item.order,explain:item.checked}
+  }
   function receive(transcript) {
     const choices = spokenChoices(transcript,item.order.length)
     const valid = choices.length===q.a.length
@@ -142,7 +145,7 @@ export function Session() {
           {timed && <button className={'icon '+(item.flagged?'on':'')} aria-pressed={item.flagged} title="Flag for review" onClick={()=>change({flagged:!item.flagged})}><Flag fill={item.flagged?'currentColor':'none'}/></button>}
           <Save id={q.id}/></div></div>
         <Stem q={q}/>
-        <div className="between wrap tools"><small>Choose {q.a.length} {multi?'answers':'answer'}</small><div className="row"><Read voice={voice} text={text} label={item.checked?'Listen to explanation':'Read aloud'}/>{!item.checked && <Dictate voice={voice} receive={receive} label="Say letters"/>}</div></div>
+        <div className="between wrap tools"><small>Choose {q.a.length} {multi?'answers':'answer'}</small><div className="row"><Read voice={voice} audio={audio} label={item.checked?'Listen to explanation':'Read aloud'}/>{!item.checked && <Dictate voice={voice} receive={receive} label="Say letters"/>}</div></div>
         {(voice.notice||heard||voice.listening)&&<p role="status">{voice.notice|| (voice.listening?'Say the letters in English, for example “B” or “A and C”.':heard)}</p>}
         <Options q={q} item={item} show={item.checked} select={select}/>
         {item.checked && <Explanation q={q} item={item}/>}

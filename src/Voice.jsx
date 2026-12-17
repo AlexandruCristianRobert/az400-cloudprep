@@ -1,44 +1,31 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {Mic,Volume2,Square,AudioLines,ArrowRight,RotateCcw,Check,BookOpen} from 'lucide-react'
-import {Filter,useApp,Meter} from './shared'
-import {shuffle,matches,percent} from './engine.mjs'
+import {Filter,useApp} from './shared'
+import {shuffle,matches} from './engine.mjs'
+import {createNarrator} from './narrator'
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
-const synthesis = window.speechSynthesis
+const cardAudio = (card,field) => ({clips:[card.key+'-'+field]})
 export function useVoice() {
   const {state} = useApp()
   const [speaking,say] = useState(false)
   const [listening,listen] = useState(false)
   const [notice,report] = useState('')
   const recognizer = useRef()
+  const narrator = useRef()
   const token = useRef(0)
   function stop() {
     token.current++
-    synthesis?.cancel()
+    narrator.current?.cancel()
     recognizer.current?.abort()
     recognizer.current = null
     say(false); listen(false); report('')
   }
-  useEffect(()=>()=>{token.current++;synthesis?.cancel();recognizer.current?.abort()},[])
-  function speak(text) {
+  useEffect(()=>()=>{token.current++;narrator.current?.dispose();recognizer.current?.abort()},[])
+  function speak(audio) {
     stop()
-    if (!synthesis) return report('Read-aloud is unavailable in this browser.')
-    const id = token.current
-    const chunks = text.replace(/\x60/g,'').replace(/AZ-400/gi,'A Z four hundred').replace(/YAML/g,'Yammel').match(/.{1,190}(?:[.!?]\s+|\s+|$)|.{1,190}/g)||[]
-    const next = () => {
-      if(id!==token.current) return
-      if(!chunks.length) return say(false)
-      const u = new SpeechSynthesisUtterance(chunks.shift())
-      u.lang = 'en-US'
-      u.rate = state.rate
-      u.onend = next
-      u.onerror = () => {
-        if(id===token.current) { say(false);report('No voice is available. Check your device’s English speech settings or read the text below.') }
-      }
-      say(true)
-      synthesis.speak(u)
-    }
-    next()
+    narrator.current ??= createNarrator({say,report})
+    narrator.current.play(audio,state.rate)
   }
   function hear(callback) {
     stop()
@@ -66,8 +53,8 @@ export function useVoice() {
   return {speaking,listening,notice,stop,speak,hear}
 }
 
-export function Read({voice,text,label='Read aloud'}) {
-  return <button type="button" className="secondary" onClick={()=>voice.speaking?voice.stop():voice.speak(text)}>{voice.speaking?<Square size={16}/>:<Volume2 size={18}/>}{voice.speaking?'Stop audio':label}</button>
+export function Read({voice,audio,label='Read aloud'}) {
+  return <button type="button" className="secondary" onClick={()=>voice.speaking?voice.stop():voice.speak(audio)}>{voice.speaking?<Square size={16}/>:<Volume2 size={18}/>}{voice.speaking?'Stop audio':label}</button>
 }
 export function Dictate({voice,receive,label='Speak answer'}) {
   return <button className={'secondary '+(voice.listening?'listening':'')} type="button" onClick={()=>voice.listening?voice.stop():voice.hear(receive)}><Mic size={18}/>{voice.listening?'Listening… Stop':label}</button>
@@ -86,21 +73,20 @@ export function Voice() {
   function begin() {
     const next = shuffle(available).sort((a,b)=>(state.oral[a.key]||0)-(state.oral[b.key]||0)).slice(0,5)
     queue(next);pos(0);count(0);type('');reveal('')
-    voice.speak(next[0].prompt)
+    voice.speak(cardAudio(next[0],'prompt'))
   }
   function check(text) {
-    voice.stop()
     type(text)
-    const result = text ? matches(text,card.keywords)?'I heard a key idea.':'Check your reasoning against the model answer.':'Here’s one way to answer.'
-    reveal(result)
-    voice.speak(result+' '+card.answer)
+    const cue = !text ? 'reveal' : matches(text,card.keywords) ? 'matched' : 'compare'
+    reveal({matched:'I heard a key idea.',compare:'Check your reasoning against the model answer.',reveal:'Here’s one way to answer.'}[cue])
+    voice.speak({clips:[cue,card.key+'-answer']})
   }
   function advance(gotIt) {
     voice.stop()
     update({oral:{...state.oral,[card.key]:gotIt?Date.now():-1}})
     if(gotIt) count(known+1)
     type('');reveal('');pos(index+1)
-    if (cards[index+1]) voice.speak(cards[index+1].prompt)
+    if (cards[index+1]) voice.speak(cardAudio(cards[index+1],'prompt'))
   }
   return <div className="narrow stack">
     <section className="panel pad coach">
@@ -118,7 +104,7 @@ export function Voice() {
       </> : <>
         <small>{index+1} of {cards.length} · {bank.topics[card.theme].name}</small>
         <h2>{card.prompt}</h2>
-        <div className="row"><Read voice={voice} text={feedback?card.answer:card.prompt} label="Listen again"/>{!feedback && <Dictate voice={voice} receive={check}/>}</div>
+        <div className="row"><Read voice={voice} audio={cardAudio(card,feedback?'answer':'prompt')} label="Listen again"/>{!feedback && <Dictate voice={voice} receive={check}/>}</div>
         {!feedback ? <>
           <textarea aria-label="Your answer" placeholder="Or type your answer here…" value={answer} onChange={e=>type(e.target.value)}/>
           <div className="row"><button className="primary" disabled={!answer.trim()} onClick={()=>check(answer.trim())}>Check answer</button><button className="link" onClick={()=>check('')}>Reveal answer</button></div>

@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/fetch-voice.mjs",
+    "prebuild": "node scripts/fetch-voice.mjs",
     "dev": "vite --host 127.0.0.1",
     "test": "node --test tests/*.test.mjs",
     "build": "vite build",
@@ -13,6 +15,7 @@
     "@fontsource-variable/inter-tight": "5.3.1",
     "@fontsource-variable/manrope": "5.3.2",
     "lucide-react": "1.94.0",
+    "onnxruntime-web": "1.31.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "vite": "8.4.4"

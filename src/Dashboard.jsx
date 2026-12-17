@@ -105,7 +105,8 @@ export function SettingsPage() {
       <h2>Study preferences</h2>
       <label>Display name<input name="name" defaultValue={state.name} maxLength="36" placeholder="Optional"/></label>
       <label>Daily question goal<input name="goal" type="number" min={1} max={200} required defaultValue={state.goal}/></label>
-      <label>Voice coach speed<select name="rate" defaultValue={state.rate}>{[0.75,1,1.25,1.5].map(n=><option key={n} value={n}>{n}×</option>)}</select></label>
+      <label>Narration speed<select name="rate" defaultValue={state.rate}>{[0.75,1,1.25,1.5].map(n=><option key={n} value={n}>{n}×</option>)}</select></label>
+      <small>Heart narrates the videos, lessons, coach and quizzes. Quiz read-aloud downloads about 105 MB on first use and caches the voice on this device when possible.</small>
       <button className="link" type="button" onClick={()=>modal('date')}><CalendarDays size={18}/>{state.exam?niceDate(state.exam):'Set exam date'}</button>
       <div className="row"><button className="primary">Save changes</button>{saved&&<span role="status">Saved</span>}</div>
     </form>

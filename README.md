@@ -19,11 +19,14 @@ The 40-question, 80-minute mock is a study format. It samples 5 questions on pro
 - 1,900 practice questions from 19 quiz banks with shuffled choices, code examples and multi-select grading.
 - 19 short lessons, 77 oral recall prompts, and 20 simulated labs with 1,025 exercises. Lab validators run locally. No Azure credentials are needed.
 - Eight illustrated videos with synthetic English narration, MP3 audio, captions and transcripts. [Media production notes](scripts/media/README.md) and [artwork prompt](docs/artwork.md) are included.
+- Kokoro Heart narrates the videos, study notes, coach prompts and quiz questions. Use Settings to adjust narration speed for lessons, coaching and practice.
 - Bookmarks, a daily goal, local session history and an optional exam countdown. Domain progress shows the proportion of unique questions attempted. Accuracy uses the latest attempt for each question.
 
 ## Privacy and browser support
 
 Progress is stored in this browser on this device using local storage. Clearing site data removes it. No account or API key is required. The site does not store recordings or voice transcripts. Speech recognition depends on browser support and may send audio to the browser provider. Use HTTPS or localhost, grant microphone access only if desired, and try Chrome or Edge. Typing works without voice access. Oral answers use keyword matching followed by self-assessment.
+
+The coach and lessons play prerecorded clips. The quiz reader generates audio on your device to follow the displayed choice order. Its first use downloads about 105 MB for the voice and runtime, with browser caching when available. It can take a few seconds to prepare each segment, depending on your device. If playback fails, the screen still shows the text and the app never substitutes a system voice.
 
 ## Development
 
@@ -38,6 +41,8 @@ npm run preview
 ```
 
 With Google Chrome installed, run `node tests/browser.mjs` after building to exercise the packaged site in a temporary browser context. Set `TEST_SITE` to an HTTPS base URL ending in a slash to run the same checks against a deployment.
+
+The first development run or build downloads the pinned Kokoro ONNX model from GitHub and checks its SHA-256 digest. The file stays out of Git and is included in the Pages deployment. Run `node tests/speech-browser.mjs` after building to test the audio clips and on-device synthesis in Chrome.
 
 Rendered assets and the question bank are checked in. To rebuild the bank and labs from a trusted copy of the original project collection, run `node scripts/import.mjs "<path to AZ-400>"`. The importer executes JavaScript from the original HTML. Only use sources you trust.
 

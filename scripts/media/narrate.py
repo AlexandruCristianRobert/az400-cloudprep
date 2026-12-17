@@ -30,7 +30,7 @@ def speaker():
     return Kokoro.from_session(session, str(WORK / "voices-v1.0.bin"))
 
 
-def voice_line(line):
+def pronounce(line):
     replacements = {
         "OpenID": "Open I D", "OIDC": "O I D C", "IDs": "I D's", "ID ": "I D ",
         "GitHub": "Git Hub", "dependsOn": "depends on", "AppRequests": "App Requests",
@@ -40,6 +40,11 @@ def voice_line(line):
     }
     for key, value in replacements.items():
         line = line.replace(key, value)
+    return line
+
+
+def voice_line(line):
+    line = pronounce(line)
     sample_id = hashlib.sha256(f"{VOICE}-{SPEED}-{line}".encode()).hexdigest()[:16]
     saved = WORK / f"{sample_id}.npy"
     if saved.is_file():
