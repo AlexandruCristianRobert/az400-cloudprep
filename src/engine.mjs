@@ -64,6 +64,27 @@ export function summarize(bank, records) {
 function draw(pool, n, records) {
   return shuffle(pool).sort((a,b) => (records[a.id]?.due || '').localeCompare(records[b.id]?.due || '')).slice(0,n)
 }
+// A correctly answered group of similar questions earns a representative
+// review. Keep ALL misses and uncertain responses until recalled independently.
+// Insertion order preserves the same representative through the review cycle.
+export function reviewIds(bank,records) {
+  const skills=new Set()
+  const ids=new Set()
+  for(const [id,r] of Object.entries(records)) {
+    const q=bank.byId[id]
+    if(!q) continue
+    const skill=q.th+'|'+q.t
+    if(!skills.has(skill)||!r.right||r.unsure||r.hits<r.tries&&!r.retained) ids.add(id)
+    skills.add(skill)
+  }
+  return ids
+}
+export function dueIds(bank,records,today=localDay()) {
+  const rank=id=>records[id].day===today?3:!records[id].right?0:
+    records[id].unsure||records[id].tries>records[id].hits&&!records[id].retained?1:2
+  return [...reviewIds(bank,records)].filter(id=>records[id].due<=today)
+    .sort((a,b)=>rank(a)-rank(b)||records[a].due.localeCompare(records[b].due))
+}
 export function choicePool(bank,state,config,now=Date.now()) {
   const {mode,filter,topic,kind,unseen,level} = config
   if (mode==='case') {
@@ -72,10 +93,10 @@ export function choicePool(bank,state,config,now=Date.now()) {
   }
   if (mode==='retry') return [...new Set(config.ids)].map(id=>bank.byId[id]).filter(Boolean)
   const today=localDay(now)
+  if(mode==='due') return dueIds(bank,state.records,today).map(id=>bank.byId[id])
   return bank.questions.filter(q=>{
     if(mode==='saved') return state.saved.includes(q.id)
     if(mode==='missed') return state.records[q.id]?.right===false
-    if(mode==='due') return state.records[q.id]?.due<=today
     return !q.study && (!filter || q.th===filter || q.th.startsWith(filter+'.')) &&
       (!topic || q.t===topic) && (!kind || q.kind===kind) && (!unseen || !state.records[q.id]) &&
       (!level || (q.level||'core')===level)
@@ -89,6 +110,8 @@ export function makeSession(bank, state, config, now = Date.now()) {
   let questions
   if (mode==='case'||mode==='retry') {
     questions = pool
+  } else if (mode==='due') {
+    questions=pool.slice(0,count)
   } else if (mock) {
     const weights = [5,5,21,5,4]
     questions = shuffle(bank.domains.flatMap((d,i) => draw(pool.filter(q => q.th.startsWith(d.id+'.')), weights[i], state.records)))
@@ -96,7 +119,8 @@ export function makeSession(bank, state, config, now = Date.now()) {
     questions = draw(pool,count,state.records)
   }
   if (!questions.length) return null
-  return {title, mode, study, start:now, deadline:mock ? now+80*60*1000 : null, index:0, review:false,
+  return {title, mode, study, pathKey:config.pathKey, studyTopic:config.studyTopic, fromNotebook:config.fromNotebook,
+    start:now, deadline:mock ? now+80*60*1000 : null, index:0, review:false,
     items:questions.map(q => ({id:q.id, order:shuffle(q.o.map((_,i)=>i)), selected:q.kind==='match'?q.rows.map(()=>null):[], checked:false, flagged:false}))}
 }
 
@@ -110,9 +134,18 @@ export function grade(state, entries, bank, now = Date.now()) {
     const q = bank.byId[item.id]
     const right = isRight(q, item.selected)
     const old = records[q.id]
-    const level = right ? Math.min((old?.level||0) + 1, 5) : 0
+    // Corrections and extra drills still count as attempts. Only a successful
+    // retrieval when due can extend an existing interval.
+    const early = old?.right && old.due>day
+    const delayed = old?.right && old.day<day && old.due<=day
+    const unsure = !!item.unsure || !!(early&&old.unsure)
+    const level = !right ? 0 : unsure ? 1 : early ? old.level||1 : Math.min((old?.level||0)+1,5)
     records[q.id] = {right, level, tries:(old?.tries||0)+1, hits:(old?.hits||0)+Number(right),
-      due:localDay(now,[0,1,3,7,14,30][level]), day}
+      firstRight:old ? old.firstRight : right,
+      // Keep the difficult example available after its session ages out of history.
+      example:!right||item.unsure ? {selected:item.selected,order:item.order,day} : old?.example,
+      unsure,retained:right&&!unsure ? (old?.retained||0)+Number(!!delayed) : 0,
+      due:right&&early&&!item.unsure ? old.due : localDay(now,[0,1,3,7,14,30][level]), day}
   }
   return {...state,records,days:{...state.days,[day]:(state.days[day]||0)+attempts.length}}
 }
@@ -120,8 +153,14 @@ export function grade(state, entries, bank, now = Date.now()) {
 export function complete(state, session, bank, now = Date.now()) {
   const scored = grade(state, session.items.filter(x=>!x.checked),bank,now)
   const score = session.items.filter(item => isRight(bank.byId[item.id],item.selected)).length
-  const result = {title:session.title,mode:session.mode,study:session.study,score,items:session.items,finished:now,start:session.start}
-  return {...scored, active:null, history:[result,...scored.history].slice(0,40)}
+  const {title,mode,study,start,items,pathKey}=session
+  const result = {title,mode,study,score,items,finished:now,start,pathKey,fromNotebook:session.fromNotebook}
+  const next={...scored, active:null, history:[result,...scored.history].slice(0,40)}
+  if(pathKey && items.some(item=>item.selected.some(Number.isInteger))) {
+    next.studyLog={...scored.studyLog,[pathKey]:{day:localDay(now),start,score,count:items.length}}
+    if(session.studyTopic) next.studyLog[pathKey].topic=session.studyTopic
+  }
+  return next
 }
 
 // Recommend the topic with most misses. Break ties with the session's miss

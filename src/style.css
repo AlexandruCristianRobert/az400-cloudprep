@@ -93,15 +93,17 @@ nav hr{margin:19px 13px}
 .countdown>span:first-child svg{color:var(--blue)}
 .countdown .link{margin-top:11px;gap:2px;font-size:13px}
 .countdown strong{display:block;margin:10px 0 2px;font-size:19px}
+.cp-skip,.cp-content-start{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.cp-skip:focus{clip-path:none;top:10px;left:10px;z-index:10;width:auto;height:auto;background:white;color:#193eaa;padding:12px 20px;border-radius:8px}
 .workspace{margin-left:var(--nav);padding:0 var(--edge) 40px}
 .workspace>*{max-width:1280px;margin-inline:auto}
 .workspace>.narrow{max-width:860px}
 header{height:96px;gap:24px}
 header h1{flex:1}
-.search{width:clamp(202px,21vw,290px);height:40px;padding:0 11px 0 14px;gap:10px;color:#77849c;font-size:14px;border:1px solid #dfe5ef;border-radius:11px;background:white}
+.search{width:clamp(202px,21vw,290px);height:40px;padding:0 11px 0 14px;gap:10px;color:#566984;font-size:14px;border:1px solid #dfe5ef;border-radius:11px;background:white}
 .search kbd{font:13px/1.4 Inter;background:#f7f9fc;padding:0 6px;border-radius:5px;margin-left:auto;border:1px solid #e6eaf2}
 .search:hover{border-color:#c2cfea}
-.streak{gap:7px;color:#34405b;white-space:nowrap;font-size:14px;font-weight:560}
+.streak{gap:7px;color:#34405b;min-width:28px;min-height:32px;justify-content:center;white-space:nowrap;font-size:14px;font-weight:560}
 .streak svg{color:#fa8725;fill:#ffb33f}
 .avatar{background:#dae6ff;color:#2e56dc;border-radius:50%;width:40px;height:40px;font-weight:700;letter-spacing:.025em;font-size:14px}
 .avatar:hover{box-shadow:0 0 0 3px white}
@@ -111,7 +113,7 @@ header h1{flex:1}
 .hero{isolation:isolate;position:relative;display:flex;align-items:center;overflow:hidden;padding:32px clamp(28px,3vw,48px);min-height:clamp(244px,19.5vw,280px);border-radius:22px;border:1px solid #d8e6ff;background:linear-gradient(112deg,#eef5ff 1%,#e6f0ff 47%,#d6e5ff 73%,#e1e3ff 100%)}
 .hero::before{content:'';position:absolute;inset:-100% -30% -100% 32%;transform:rotate(-25deg) skewX(30deg);background-image:linear-gradient(#fff9 1px, transparent 1px),linear-gradient(90deg,#fff9 1px,transparent 1px);background-size:45px 45px;mask-image:radial-gradient(closest-side,#0009,transparent);z-index:-2}
 .hero::after{content:'';position:absolute;z-index:-2;width:46%;height:90%;right:-2%;bottom:-35%;border-radius:50%;background:#a7afff4a;filter:blur(58px)}
-.heroContent{max-width:61%;position:relative}
+.heroContent{max-width:55%;position:relative}
 .badge{width:fit-content;gap:7px;background:#fffB;border:1px solid #dce8ff;color:#3159e8;border-radius:20px;padding:6px 12px;font-weight:630;line-height:1.25;font-size:13px}
 .badge svg{fill:#d7e2ff}
 .hero h2{color:#112248;font-size:clamp(29px,2.6vw,41px);letter-spacing:-.05em;line-height:1.22;margin-top:15px;font-weight:800}

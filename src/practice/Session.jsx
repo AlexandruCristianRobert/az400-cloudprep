@@ -58,7 +58,11 @@ export function Session() {
     top.current?.focus({preventScroll:true})
   },[s?.index,s?.review,s?.start])
   useEffect(()=>{
-    if(item?.checked) response.current?.scrollIntoView({block:'nearest'})
+    if(item?.checked&&response.current) {
+      const feedback=response.current.querySelector('.feedback')
+      feedback?.focus({preventScroll:true})
+      response.current.scrollIntoView({block:response.current.offsetHeight>innerHeight?'start':'nearest'})
+    }
   },[item?.checked,item?.id])
   if(!s) return <a className="link" href="#/practice">Choose a practice set</a>
 
@@ -109,12 +113,12 @@ export function Session() {
       return {active:{...active,items:active.items.map((row,i)=>i===active.index?{...row,selected}:row)}}
     })
   }
-  return <main className="cp-session stack">
+  return <div className="cp-session stack">
     <div className="between wrap cp-run-heading">
       <h2 ref={top} tabIndex={-1}>{s.review?'Mock exam':s.study?'Case study':s.title}</h2>
       <div className="row">
         {timed&&<strong className={'row cp-timer'+(remaining<300?' urgent':'')} role="timer"><Clock3 size={17}/>{duration(remaining)}</strong>}
-        <a className="link" href="#/practice">Save & exit</a>
+        <a className="link" href={s.fromNotebook?'#/study/review':s.pathKey?'#/study':'#/practice'}>Save & exit</a>
       </div>
     </div>
     {s.review?<Review {...{s,move,finish}}/>:<>
@@ -151,7 +155,11 @@ export function Session() {
             {timed?<div className="row">
               <button className="link" disabled={!s.index} onClick={()=>move(s.index-1)}><ArrowLeft size={16}/>Previous</button>
               <button className="link" onClick={()=>move(s.items.length)}>Review</button>
-            </div>:<small>{bank.topics[q.th].name}</small>}
+            </div>:item.checked?<small>{item.unsure?'Marked unsure · Saved for review':bank.topics[q.th].name}</small>:
+              <button className="cp-guess" aria-pressed={!!item.unsure}
+                onClick={()=>save({items:withItem({unsure:!item.unsure})})}>
+                <span>{item.unsure&&<Check size={14}/>}</span>I’m unsure
+              </button>}
             {item.checked||timed?<button className="primary" onClick={()=>move(s.index+1)}>
               {end?(timed?'Review exam':'See results'):'Next question'}<ArrowRight size={17}/>
             </button>:<button className="primary" disabled={!isAnswered(q,item.selected)} onClick={check}>Check answer</button>}
@@ -159,5 +167,5 @@ export function Session() {
         </div>
       </section>
     </>}
-  </main>
+  </div>
 }

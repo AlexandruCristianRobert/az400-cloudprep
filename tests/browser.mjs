@@ -102,7 +102,7 @@ try {
   await goto('')
   await button('Open navigation').click()
   await page.getByRole('link',{name:'Study path',exact:true}).first().click()
-  await page.getByText('1 of 19 lessons complete').waitFor()
+  await page.getByText('1 of 19 marked read').waitFor()
   await button('Search topics').click()
   await page.getByRole('searchbox').fill('YAML')
   await page.getByRole('dialog').getByRole('link').filter({hasText:'Pipeline authoring in YAML'}).click()

@@ -38,6 +38,7 @@ export function Dialog({title,children,close}) {
   useLayoutEffect(()=>{
     const el = ref.current
     el.showModal()
+    el.querySelector('input[type="search"]')?.focus()
     return ()=>el.close()
   },[])
   return <dialog ref={ref} aria-label={title} onCancel={close} onClick={e=>{ if(e.target === ref.current) close() }}>

@@ -1,9 +1,13 @@
 import React, {useState} from 'react'
 import {ArrowRight, Sparkles,Clock3,Zap,Timer,AudioLines,SquareTerminal,ChevronRight,Check,Pencil,Bookmark,CalendarDays,ArrowUpRight} from 'lucide-react'
 import {useApp, go, number, DomainIcon, PanelTop, Meter, Action, Inline, Save, niceDate, guide, Dialog} from './shared'
-import {percent,localDay} from './engine.mjs'
+import {percent,localDay,dueIds} from './engine.mjs'
 import {simulations} from './practice/simulations.mjs'
 import {SimulationLink,solvedCount} from './practice/SimulationLink'
+import {RecallReport} from './study/Review'
+import Transfer from './study/transfer'
+import {useDay,Launch} from './study/Plan'
+import {minutes,shortDate} from './study/planner.mjs'
 
 export const quick = {title:'Quick quiz',mode:'quiz',count:5}
 export const mock = {title:'Mock exam',mode:'mock'}
@@ -39,26 +43,32 @@ function Domains() {
 }
 
 export function Dashboard() {
-  const {state,stats,start,labs} = useApp()
+  const {state,stats,start,labs,schedule,bank} = useApp()
+  const plan=useDay()
+  const day=schedule.today
   const {active,records} = state
-  const due = Object.values(records).filter(r=>r.due<=localDay()).length
+  const due = dueIds(bank,records).length
   const priority = d => d.w/(1+d.right/10) + (d.seen?15*(1-d.accuracy/100):0)
   const focus = [...stats].sort((a,b)=>priority(b)-priority(a))[0]
   const count = due?Math.min(due,10):10
   const title = active?.title || (due ? 'Review your questions' : focus.name)
-  const launch = () => active ? go('session') : start(due ? {title,mode:'due',count} : {title,filter:focus.id,mode:'quiz',count})
+  const launch = () => start(due ? {title,mode:'due',count} : {title,filter:focus.id,mode:'quiz',count})
   return <div className="dashboard">
     <section className="hero">
       <div className="heroContent">
-        <span className="badge"><Sparkles size={16}/>{active?'In progress':"Today’s focus"}</span>
-        <h2>{title}</h2>
-        <p>{active?'Pick up where you left off on question '+(active.index+1)+' of '+active.items.length+'.':due?'Revisit earlier answers while the material is still fresh.':'Practice a domain worth '+focus.weight+' of the AZ-400 exam.'}</p>
-        <div className="buttons"><button className="primary" onClick={launch}>{active?'Resume session':'Start practice'}<ArrowRight size={18}/></button>
-          <span className="meta"><Clock3 size={16}/>{active?(active.mode==='mock'?'Timed':'Self-paced'):Math.ceil(count*1.2)+' min'} <b>·</b> {active?.items.length||count} {(active?.items.length||count)===1?'question':'questions'}</span>
+        <span className="badge"><CalendarDays size={16}/>{shortDate(day.date)}{schedule.days.length>1&&' · Day '+(day.index+1)+' of '+schedule.days.length}</span>
+        <h2>{active?.title||day.title}</h2>
+        <p>{active?'Resume on question '+(active.index+1)+' of '+active.items.length+'.':day.goal}</p>
+        <div className="buttons"><Launch next={plan.next} home/>
+          <span className="meta"><Clock3 size={16}/>{active?(active.mode==='mock'?'Timed':'Self-paced'):minutes(plan.total)+' · '+plan.finished+'/'+plan.tasks.length+' done'}</span>
         </div>
       </div>
       <img className="heroArt" alt="" src="./cloud.webp" fetchPriority="high"/>
     </section>
+    {!active&&plan.next&&<div className="sp-home-focus between wrap">
+      <a className="link" href="#/study"><span>Up next</span> {plan.next.title} · {minutes(plan.next.time)} <ArrowRight size={16}/></a>
+      <a className="link" href="#/study/workshop">YAML workshop <ChevronRight size={15}/></a>
+    </div>}
     <section className="quickSection">
       <h2>Quick start</h2>
       <div className="actions">
@@ -69,6 +79,10 @@ export function Dashboard() {
       </div>
     </section>
     <div className="two"><Domains/><DailyGoal/></div>
+    {!active&&<section className="panel sp-next between wrap">
+      <div><small>{count} {count===1?'question':'questions'} · {due?'Due for review':'Focused quiz'}</small><strong>{title}</strong></div>
+      <button className="secondary" onClick={launch}>Start practice <ArrowRight size={16}/></button>
+    </section>}
   </div>
 }
 
@@ -80,7 +94,8 @@ export function Progress() {
   const solved=simulations.reduce((sum,sim)=>sum+solvedCount(state,sim),0)
   const tasks=simulations.reduce((sum,sim)=>sum+sim.levels.length,0)
   return <div className="stack">
-    <div className="actions metrics">{[[number(n)+' / '+number(bank.questions.length),'Unique questions'],[n?percent(hits,n)+'%':'—','Latest answers correct'],[state.learned.length+' / '+bank.themes.length,'Lessons completed'],[number(count)+' / '+number(labs.reduce((s,l)=>s+l.exercises,0)),'Exercises solved']].map(([value,label])=><div key={label} className="panel pad"><small>{label}</small><h2>{value}</h2></div>)}</div>
+    <div className="actions metrics">{[[number(n)+' / '+number(bank.questions.length),'Unique questions'],[n?percent(hits,n)+'%':'—','Latest answers correct'],[state.learned.length+' / '+bank.themes.length,'Lessons marked read'],[number(count)+' / '+number(labs.reduce((s,l)=>s+l.exercises,0)),'Exercises solved']].map(([value,label])=><div key={label} className="panel pad"><small>{label}</small><h2>{value}</h2></div>)}</div>
+    <RecallReport/>
     <div className="two"><section className="panel pad">
       <PanelTop title="Practice by domain"/>
       {stats.map(d=><a key={d.id} className="line" href={'#/practice/'+d.id}><DomainIcon id={d.id}/><span>{d.name}<small>{d.seen} / {d.total} practiced · {d.seen?d.accuracy+'% correct':'No answers yet'}</small></span><ChevronRight/></a>)}
@@ -118,7 +133,8 @@ export function SettingsPage() {
       <button className="link" type="button" onClick={()=>modal('date')}><CalendarDays size={18}/>{state.exam?niceDate(state.exam):'Set exam date'}</button>
       <div className="row"><button className="primary">Save changes</button>{saved&&<span role="status">Saved</span>}</div>
     </form>
-    <section className="panel pad"><h2>About your data</h2><p>Your answers and progress stay in this browser on this device. Clearing site data removes them. Microphone access is optional. Your browser may use an online service to recognize speech. CloudPrep doesn’t save audio or transcripts of your answers.</p>
+      <Transfer/>
+      <section className="panel pad"><h2>About your data</h2><p>Your answers and progress are saved in this browser. Clearing site data removes them. Keep any progress files you export private. Microphone access is optional. Your browser may use an online service to recognize speech. CloudPrep doesn’t save audio or transcripts of your answers.</p>
       <a className="link" target="_blank" rel="noreferrer" href={guide}>Microsoft exam guide <ArrowUpRight size={16}/></a>
     </section>
   </div>

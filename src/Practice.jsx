@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react'
 import {ArrowRight, ArrowUpRight, Bookmark, ChevronLeft, ChevronRight, CircleCheck, Clock3, Grid2x2, History, Minimize2, RotateCcw, Timer, Zap} from 'lucide-react'
 import {useApp, Filter, Action, Meter, go} from './shared'
-import {choicePool, localDay, percent} from './engine.mjs'
+import {choicePool, dueIds, percent} from './engine.mjs'
 import {quick, mock} from './Dashboard'
 import {simulations} from './practice/simulations.mjs'
 import {Simulator} from './practice/Simulator'
@@ -145,10 +145,10 @@ function Exam() {
 }
 
 function ReviewSets() {
-  const {state,start}=useApp()
+  const {state,start,bank}=useApp()
   const records=Object.values(state.records)
   const missed=records.filter(r=>!r.right).length
-  const due=records.filter(r=>r.due<=localDay()).length
+  const due=dueIds(bank,state.records).length
   return <section className="cp-sets">
     <h2>Quick start & review</h2>
     <div className="actions">
@@ -156,7 +156,7 @@ function ReviewSets() {
       {[[History,'Due today',due,'due','teal'],[RotateCcw,'Missed',missed,'missed','orange'],[Bookmark,'Bookmarks',state.saved.length,'saved','purple']].map(([Icon,title,n,mode,color])=>
         <Action key={mode} color={color} icon={Icon} title={title} subtitle={n?(n>20?'20 of ':'')+n+(n===1?' question':' questions'):'No questions yet'} disabled={!n} onClick={()=>start({title,count:20,mode})}/>)}
     </div>
-    <small>Missed questions return immediately. Correct answers come back after 1, 3, 7, 14 and then 30 days.</small>
+    <small>Review keeps a sample from each skill, plus every mistake and unsure answer. Misses return immediately. Successful reviews use gaps of 1, 3, 7, 14 and 30 days.</small>
   </section>
 }
 
@@ -167,7 +167,7 @@ export function Practice() {
   if(sim) return <Simulator sim={sim}/>
   const s=state.active
   const setup=<div className="cp-setup"><Builder initial={initial}/><Exam/></div>
-  return <main className="cp-home">
+  return <div className="cp-home">
     {s&&<a href="#/session" className="cp-resume panel">
       <div><strong>Resume {s.title}</strong><small>Question {s.index+1} of {s.items.length}{s.deadline?' · Timer running':''}</small></div>
       <Meter value={percent(s.index,s.items.length)}/><ArrowRight size={19}/>
@@ -176,5 +176,5 @@ export function Practice() {
     <CaseGallery/>
     {!initial&&setup}
     <ReviewSets/>
-  </main>
+  </div>
 }

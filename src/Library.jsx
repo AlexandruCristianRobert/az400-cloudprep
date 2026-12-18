@@ -1,71 +1,31 @@
 import React, {useState} from 'react'
-import {ArrowRight,ArrowUpRight,Check,CheckCircle2,BookOpen,AudioLines,SquareTerminal,Lightbulb,ChevronRight,Play,Expand,Video,Headphones,Volume2} from 'lucide-react'
-import {useApp,DomainIcon,PanelTop,Back,Filter,duration,Meter} from './shared'
-import {Read,useVoice} from './Voice'
+import {ArrowRight,ArrowUpRight,CheckCircle2,ChevronRight,Play,Expand,Video,Headphones,Volume2} from 'lucide-react'
+import {useApp,DomainIcon,Back,Filter,duration,Meter} from './shared'
 import {percent} from './engine.mjs'
-import {simulations} from './practice/simulations.mjs'
-import {SimulationLink} from './practice/SimulationLink'
-
-export function Study() {
-  const {bank,sub,state,stats} = useApp()
-  const topic = bank.topics[sub]
-  const [filter,change] = useState(stats.some(d=>d.id===sub)?sub:'')
-  if(topic) return <Lesson topic={topic}/>
-  return <div className="stack">
-    <div className="between wrap"><h2>{state.learned.length} of {bank.themes.length} lessons complete</h2><Filter value={filter} change={change}/></div>
-    {stats.filter(d=>!filter||d.id===filter).map(d=><section className="panel pad" key={d.id}>
-      <div className="row domainTitle"><DomainIcon id={d.id}/><h2>{d.name}</h2><small>{d.weight} of exam</small></div>
-      {bank.themes.filter(t=>t.domain===d.id).map(t=><a className="line" key={t.id} href={'#/study/'+t.id}>
-        {state.learned.includes(t.id)?<CheckCircle2 className="green" aria-label="Completed"/>:<span className="seq">{t.id}</span>}
-        <span>{t.name}<small>{bank.lessons[t.id].title}</small></span><ChevronRight size={18}/></a>)}
-      <a className="link" href={'#/practice/'+d.id}>Practice this domain <ArrowRight size={15}/></a>
-    </section>)}
-  </div>
-}
-
-function Lesson({topic:t}) {
-  const {bank,update,state,start} = useApp()
-  const lesson = bank.lessons[t.id]
-  const voice = useVoice()
-  const done = state.learned.includes(t.id)
-  const audio = {clips:[t.id]}
-  const clips = bank.clips.filter(c=>c.theme===t.id)
-  return <div className="narrow stack">
-    <Back to={'study/'+t.domain}>{bank.domains[t.domain-1].name}</Back>
-    <article className="panel pad reading">
-      <small>{t.id} · {t.name}</small>
-      <h2>{lesson.title}</h2>
-      <p className="lead">{lesson.intro}</p>
-      <div className="row"><Read voice={voice} audio={audio} label="Listen to lesson"/><a className="secondary" href={'#/voice/'+t.id}><AudioLines size={17}/>Voice practice</a></div>
-      {voice.notice&&<p role="status">{voice.notice}</p>}
-      <ol className="steps">{lesson.steps.map(step=><li key={step.title}><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>
-      <h3>{lesson.example.title}</h3>
-      <pre>{lesson.example.code}</pre><p>{lesson.example.explanation}</p>
-      <div className="feedback"><strong className="row"><Lightbulb size={18}/>Watch out</strong><p>{lesson.trap}</p></div>
-      <h3>Test your recall</h3>
-      {lesson.recall.map(r=><details key={r.prompt}><summary>{r.prompt}</summary><p>{r.answer}</p></details>)}
-      <div className="buttons"><button className={done?'secondary':'primary'} onClick={()=>update({learned:done?state.learned.filter(id=>id!==t.id):[...state.learned,t.id]})}><Check size={18}/>{done?'Completed · Undo':'Mark complete'}</button>
-      <a className="link" href={lesson.source} target="_blank" rel="noreferrer">Read documentation<ArrowUpRight size={16}/></a></div>
-    </article>
-    <div className="panel pad">
-      <PanelTop title="Put it into practice"/>
-      {clips.map(c=><a key={c.id} className="line" href={'#/media/'+c.id}><Play size={18}/><span>{c.title}<small>Video and audio · {duration(c.duration)}</small></span><ChevronRight/></a>)}
-      {simulations.filter(sim=>sim.theme===t.id).map(sim=><SimulationLink key={sim.id} sim={sim}/>)}
-      <a className="line" href={'#/labs/'+t.slug}><SquareTerminal size={19}/><span>Open the lab<small>{t.exercises} interactive exercises</small></span><ChevronRight/></a>
-      <button className="line" onClick={()=>start({title:t.name,filter:t.id,mode:'quiz',level:'core',count:10})}><BookOpen size={19}/><span>Practice questions<small>10 core questions with explanations</small></span><ChevronRight/></button>
-      <button className="line" onClick={()=>start({title:t.name+' · Challenge',filter:t.id,mode:'quiz',level:'challenge',count:5})}><BookOpen size={19}/><span>Challenge set<small>5 decisions using real-world scenarios</small></span><ChevronRight/></button>
-    </div>
-  </div>
-}
+import {labDone} from './study/planner.mjs'
+import targets from '../study/labs.json'
 
 export function Labs() {
-  const {labs,sub} = useApp()
+  const {labs,sub,detail} = useApp()
   const [filter,change] = useState('')
+  const [visit,reopen] = useState(0)
   const lab = labs.find(t=>t.slug===sub)
-  if(lab) return <div className="labShell">
-    <div className="between wrap"><Back to="labs">All labs</Back><a className="link" href={'./'+lab.trainer} target="_blank" rel="noreferrer">Open full screen <Expand size={16}/></a></div>
-    <iframe src={'./'+lab.trainer} title={lab.name}/>
-  </div>
+  if(lab) {
+    const target=Object.values(targets).flat().find(t=>t.slug===sub&&String(t.index+1)===detail)
+    const source='./'+lab.trainer+(target?'?module='+detail:'')
+    const done=target&&labDone(labs,target)
+    return <div className="labShell">
+      <div className="between wrap">
+        {target?<><Back to="study">Study path</Back>
+          <a className="link" href={'#/study/'+lab.id+'/resources'}>Lesson {lab.id}</a>
+          <span role="status" className="row">{done&&<CheckCircle2 size={17} className="green"/>}
+            {done?'Solved':'Goal'} · {target.title}</span>
+          <button type="button" className="link" onClick={()=>reopen(n=>n+1)}>Reopen goal</button></>:<Back to="labs">All labs</Back>}
+        <a className="link" href={source} target="_blank" rel="noreferrer">Open full screen <Expand size={16}/></a>
+      </div>
+      <iframe key={visit} src={source} title={lab.name}/>
+    </div>
+  }
   return <div className="stack"><div className="between wrap"><h2>Interactive exercises</h2><Filter value={filter} change={change}/></div>
     <div className="panel pad">
       {labs.filter(t=>!filter||t.domain===filter).map(t=><a className="line labLine" href={'#/labs/'+t.slug} key={t.slug}><DomainIcon id={t.domain}/>

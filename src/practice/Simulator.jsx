@@ -213,7 +213,7 @@ export function Simulator({sim}) {
   const done=sim.levels.filter((_,i)=>progress[i]?.solved).length
   const last=index===sim.levels.length-1
   const next=last?sim.levels.findIndex((_,i)=>!progress[i]?.solved):index+1
-  return <main className="cp-simulator stack">
+  return <div className="cp-simulator stack">
     <div className="between wrap">
       <Back to="practice/simulations">Simulations</Back>
       <span className="row"><CircleCheck size={17}/>{done} / {sim.levels.length} solved</span>
@@ -252,5 +252,5 @@ export function Simulator({sim}) {
       <a className="link" href={'#/study/'+sim.theme}><BookOpen size={16}/>{bank.topics[sim.theme].name}</a>
       <Reference id={sim.reference}/>
     </div>
-  </main>
+  </div>
 }

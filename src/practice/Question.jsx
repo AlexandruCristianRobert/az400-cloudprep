@@ -2,6 +2,7 @@ import React from 'react'
 import {ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronUp, ListRestart, X} from 'lucide-react'
 import {Inline, useApp} from '../shared'
 import {Illustration} from './Illustration'
+import {Note} from '../study/Note'
 import {assignMatch, isAnswered, isRight, positional} from '../engine.mjs'
 
 const letter=i=>String.fromCharCode(65+i)
@@ -13,15 +14,16 @@ export function narration(q,item,explain) {
 
 export function Evidence({exhibit:x}) {
   if(!x) return null
+  const highlight=i=>x.focus?.includes(i)?'cp-highlight':undefined
   return <figure className={'cp-evidence cp-'+x.type}>
     <figcaption>{x.title}</figcaption>
-    {x.type==='code'&&<pre>{x.text}</pre>}
+    {x.type==='code'&&<pre>{x.focus?x.text.split('\n').map((line,i)=><span key={i} className={highlight(i)}>{line}{i<x.text.split('\n').length-1?'\n':''}</span>):x.text}</pre>}
     {x.type==='flow'&&<ol>{x.steps.map((step,i)=><li key={i}>
       {i>0&&<ArrowRight size={16}/>}<span>{step}</span>
     </li>)}</ol>}
     {x.type==='table'&&<table>
       <thead><tr>{x.headings.map(h=><th key={h} scope="col">{h}</th>)}</tr></thead>
-      <tbody>{x.rows.map(([heading,...rest],i)=><tr key={i}><th scope="row">{heading}</th>
+      <tbody>{x.rows.map(([heading,...rest],i)=><tr key={i} className={highlight(i)}><th scope="row">{heading}</th>
         {rest.map((v,j)=><td key={j}>{v}</td>)}
       </tr>)}</tbody>
     </table>}
@@ -159,10 +161,10 @@ export function Reference({id}) {
   return <a className="link" href={url} target="_blank" rel="noreferrer">{name}<ArrowUpRight size={15}/></a>
 }
 
-export function Explanation({q,item}) {
+export function Explanation({q,item,withNote=true}) {
   const right=isRight(q,item.selected)
   const misses=item.order.filter(n=>item.selected.includes(n)&&q.why?.[n])
-  return <div className={'feedback '+(right?'correct':'wrong')} role="status">
+  return <div className={'feedback '+(right?'correct':'wrong')} tabIndex={-1} role="status">
     <strong>{right?'Correct':isAnswered(q,item.selected)?'Not quite':item.selected.some(Number.isInteger)?'Incomplete':'Unanswered'}</strong>
     <p><Inline text={q.e}/></p>
     {misses.map(n=><p className="cp-why" key={n}>
@@ -173,5 +175,6 @@ export function Explanation({q,item}) {
       <a className="link" href={'#/study/'+q.th}><BookOpen size={16}/>Study this topic</a>
       <Reference id={q.reference}/>
     </div>
+    {withNote&&<Note id={q.id}/>}
   </div>
 }

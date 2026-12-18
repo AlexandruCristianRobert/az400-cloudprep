@@ -1,4 +1,5 @@
-// Opt-in real playback on one challenge per topic. Use TEST_DIST to isolate a build.
+// Opt-in playback of one challenge per topic, --cases, or --all [start] [end].
+// The full corpus can take several hours. Use TEST_DIST to isolate a build.
 import {chromium} from 'playwright-core'
 import {preview} from 'vite'
 import {readFileSync} from 'node:fs'
@@ -17,7 +18,9 @@ const samples=[
   'identity-reuse','vault-object','layer-control','maintenance-overlap','aggregate-filter'
 ]
 const cases=process.argv[2]==='--cases'
-const ids=cases?bank.studies.flatMap(s=>s.ids):(process.argv.length>2?process.argv.slice(2):samples).map(name=>'cp-'+name)
+const all=process.argv[2]==='--all'
+const ids=all ? bank.questions.map(q=>q.id).slice(Number(process.argv[3]||0),process.argv[4]&&Number(process.argv[4]))
+  : cases?bank.studies.flatMap(s=>s.ids):(process.argv.length>2?process.argv.slice(2):samples).map(name=>'cp-'+name)
 if(process.argv.length===2) assert.deepEqual(ids.map(id=>bank.byId[id].th),bank.themes.map(t=>t.id))
 const server=await preview({base:'/cloudprep/',build:{outDir:root},preview:{host:'127.0.0.1',port:44181}})
 const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome'})
@@ -77,7 +80,7 @@ try {
       expected.push('option-'+String.fromCharCode(65+index)+'.mp3',...row.o[n].map(()=>'speech'))
     }
     const seconds=await verify('Read aloud',expected)
-    const right=cases?!q.why:i%3!==0
+    const right=cases||all?!q.why:i%3!==0
     expectedScore+=Number(right)
     await answer(page,item,q,right)
     await button(page,'Check answer').click()
@@ -87,7 +90,7 @@ try {
       feedback.push('option-'+String.fromCharCode(65+index)+'.mp3',...row.why[item.order[index]].map(()=>'speech'))
     }
     const explanation=await verify('Listen to explanation',feedback)
-    log(q.th,q.id,q.kind,seconds+'s question',explanation+'s explanation')
+    log((i+1)+'/'+ids.length,q.th,q.id,q.kind,seconds+'s question',explanation+'s explanation')
     await button(page,i===ids.length-1?'See results':'Next question').click()
   }
   await page.locator('.cp-results').waitFor()

@@ -2,10 +2,13 @@ import React, {useState} from 'react'
 import {CheckCircle2, CircleX, Flag, RotateCcw} from 'lucide-react'
 import {useApp, Save, Meter, PanelTop, duration, Inline} from '../shared'
 import {Read,useVoice} from '../Voice'
-import {percent, isRight, isAnswered, followUp} from '../engine.mjs'
+import {percent, isRight, isAnswered, followUp,reviewIds} from '../engine.mjs'
 import {SimulationLink} from './SimulationLink'
 import {simulations} from './simulations.mjs'
 import {Brief, Evidence, Answers, Explanation, narration} from './Question'
+import {NextStep} from '../study/Plan'
+import {shortDate} from '../study/planner.mjs'
+import {remedy} from '../study/remedies.mjs'
 
 function ReviewBody({q,item}) {
   const {bank}=useApp()
@@ -46,6 +49,7 @@ export function Result() {
   const correct=x=>isRight(bank.byId[x.id],x.selected)
   const wrong=h.items.filter(x=>!correct(x))
   const flags=h.items.filter(x=>x.flagged)
+  const unsure=h.items.filter(x=>x.unsure)
   const incomplete=h.items.filter(x=>!isAnswered(bank.byId[x.id],x.selected))
   const focus=followUp(bank,state,h)
   const topic=bank.topics[focus.id]
@@ -56,15 +60,27 @@ export function Result() {
   }).filter(d=>d.count)
   const score=percent(h.score,h.items.length)
   const mock=h.mode==='mock'
-  return <main className="cp-results stack">
+  const practice=wrong.find(item=>bank.byId[item.id].th===focus.id)||unsure[0]||flags[0]
+  const repair=practice&&remedy(bank.byId[practice.id])
+  const nextId=h.items.length===1&&h.items[0].id
+  return <div className="cp-results stack">
     <section className="panel pad stack">
       <h2>{h.title} · {score}% correct</h2>
       <Meter value={score}/>
       <p>{h.score} of {h.items.length} correct. {focus.missed?
         'Start with '+topic.name+'. You missed '+focus.missed+' of '+focus.total+' on this topic.':
-        'You got them all. Try a new challenge or come back for spaced review.'}</p>
+        practice?'Revisit the decision you marked for review.':'You got them all. Try a new challenge or come back for spaced review.'}</p>
+      {repair&&<div className="sp-repair">
+        <small>{repair.label} for question {h.items.indexOf(practice)+1}</small>
+        <a className="link" href={repair.href}>{repair.title} →</a>
+      </div>}
       {mock&&<small>{h.finished-h.start>=4800000?'Time expired. ':'Elapsed time '+duration(Math.floor((h.finished-h.start)/1000))+'. '}
         {incomplete.length>0&&incomplete.length+' incomplete. '}This is a raw practice result. Microsoft uses scaled scores.</small>}
+      {unsure.length>0&&<div>{unsure.length} marked unsure, including {unsure.filter(correct).length} correct. {!h.fromNotebook&&<a className="link" href="#/study/review">Open review notebook</a>}</div>}
+      {h.fromNotebook&&<div className="sp-next between wrap">
+        <a href="#/study/review" className="link">Return to review notebook</a>
+        {nextId&&reviewIds(bank,state.records).has(nextId)&&<small>Scheduled for {shortDate(state.records[nextId].due)}</small>}
+      </div>}
       {domains.length>1&&<div className="cp-scores">{domains.map(d=><div key={d.id}>
         <span>{d.name}</span><Meter value={percent(d.correct,d.count)}/><strong>{d.correct} / {d.count}</strong>
       </div>)}</div>}
@@ -77,11 +93,13 @@ export function Result() {
         <a className="link" href="#/practice">More practice</a>
       </div>
       {sim&&<SimulationLink sim={sim}/>}
+      {h.pathKey&&<NextStep/>}
     </section>
     <PanelTop title="Answer review">
       <select aria-label="Filter answers" value={filter} onChange={event=>choose(event.target.value)}>
         <option value="all">All answers ({h.items.length})</option>
         <option value="missed">Missed ({wrong.length})</option>
+        {!!unsure.length&&<option value="unsure">Unsure ({unsure.length})</option>}
         {mock&&<option value="flagged">Flagged ({flags.length})</option>}
         {mock&&incomplete.length>0&&<option value="incomplete">Incomplete ({incomplete.length})</option>}
       </select>
@@ -91,8 +109,8 @@ export function Result() {
     {h.items.map((item,i)=>{
       const q=bank.byId[item.id]
       const right=correct(item)
-      if((filter==='missed'&&right)||(filter==='flagged'&&!item.flagged)||(filter==='incomplete'&&!incomplete.includes(item))) return null
+      if((filter==='missed'&&right)||(filter==='unsure'&&!item.unsure)||(filter==='flagged'&&!item.flagged)||(filter==='incomplete'&&!incomplete.includes(item))) return null
       return <ReviewItem key={q.id} {...{q,item,right}} index={i}/>
     })}
-  </main>
+  </div>
 }

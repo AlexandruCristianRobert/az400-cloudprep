@@ -116,6 +116,9 @@ dialog:has(.cp-illustration) {width:min(94vw,1050px)}
 .cp-response .option code {font-size:14px;white-space:pre-wrap}
 .cp-response .option:is(.bad,.good) code {background:transparent;color:inherit;padding:0}
 .cp-session .questionFoot {padding-top:20px;border-top:1px solid var(--border)}
+.cp-guess {display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:#425675;font-weight:550}
+.cp-guess span {width:18px;height:18px;display:grid;place-items:center;border:1.5px solid #71839f;border-radius:4px}
+.cp-guess[aria-pressed=true] span {color:white;background:#2953d7;border-color:transparent}
 .cp-session .feedback+.questionFoot {padding-top:0;border-top:0}
 .cp-session .feedback {margin-top:22px}
 .feedback .cp-why {border-top:1px solid #e8caca;padding-top:12px}
@@ -153,6 +156,8 @@ dialog:has(.cp-illustration) {width:min(94vw,1050px)}
 .cp-review-item .cp-response {border:0;padding:0}
 
 .cp-scores {display:grid;gap:12px}
+.sp-repair {display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;background:#f1f7ff;border-left:3px solid #3374de;padding:12px 16px;border-radius:4px 10px 10px 4px}
+.sp-repair .link {text-align:left}
 .cp-scores>div {display:grid;grid-template-columns:minmax(0,1fr) 26% 62px;align-items:center;gap:10px}
 .cp-scores strong {text-align:right;font-size:14px}
 .cp-results>.panelTop {margin-bottom:0}

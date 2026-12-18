@@ -1,0 +1,98 @@
+{
+  "1.1": [
+    {"slug":"flow-of-work","index":7,"title":"End-to-end traceability","exercises":["tr1","tr2","tr3","tr4","tr5"]},
+    {"slug":"flow-of-work","index":4,"title":"GitHub Projects","exercises":["gp1","gp2","gp3","gp4","gp5"]},
+    {"slug":"flow-of-work","index":5,"title":"Feedback cycles & notifications","exercises":["fb1","fb2","fb3","fb4","fb5","fb6"]}
+  ],
+  "1.2": [
+    {"slug":"devops-metrics","index":1,"title":"Reading flow charts","exercises":["cfd-read","cfd-bottleneck","cfd-little","control-chart"]},
+    {"slug":"devops-metrics","index":4,"title":"WIQL hands-on","exercises":["wiql-flat","wiql-fix","wiql-tree","wiql-notests","wiql-sprint"]},
+    {"slug":"devops-metrics","index":9,"title":"Security metrics","exercises":["sec-mttr","sec-alerttype","sec-exec"]}
+  ],
+  "1.3": [
+    {"slug":"collaboration","index":5,"title":"Docs from Git history","exercises":["git-log","git-since","git-cc","git-semver","git-lint"]},
+    {"slug":"collaboration","index":6,"title":"Webhooks & service hooks","exercises":["hook-verify","hook-sig","hook-event","hook-trigger","hook-facts","hook-queue"]},
+    {"slug":"collaboration","index":2,"title":"Mermaid diagrams","exercises":["mm-flow","mm-seq","mm-gantt","mm-dotted","mm-ado"]}
+  ],
+  "2.1": [
+    {"slug":"branching","index":5,"title":"Azure Repos branch policies","exercises":["bp1","bp2","bp3","bp4","bp5","bp6","bp7"]},
+    {"slug":"branching","index":7,"title":"GitHub branch protection & rulesets","exercises":["gh1","gh2","gh3","gh4","gh5"]},
+    {"slug":"branching","index":9,"title":"Merge restrictions","exercises":["mr1","mr2","mr3","mr4"]}
+  ],
+  "2.2": [
+    {"slug":"repositories","index":5,"title":"Recovering data","exercises":["rc1","rc2","rc3","rc4","rc5","rc6","rc7"]},
+    {"slug":"repositories","index":6,"title":"Removing data from history","exercises":["rm1","rm2","rm3","rm4","rm5","rm6"]},
+    {"slug":"repositories","index":2,"title":"Repo structure & sharing","exercises":["rs1","rs2","rs3","rs4","rs5"]}
+  ],
+  "3.1": [
+    {"slug":"packages","index":3,"title":"Views & promotion","exercises":["vw1","vw2","vw3","vw4"]},
+    {"slug":"packages","index":6,"title":"GitHub Packages from Actions","exercises":["gh1","gh2","gh3","gh4","gh5"]},
+    {"slug":"packages","index":9,"title":"Versioning pipeline artifacts","exercises":["pa1","pa3","pa4","pa5"]}
+  ],
+  "3.2": [
+    {"slug":"pipeline-testing","index":4,"title":"Publishing test results","exercises":["pt1","pt2","pt3","pt4","pt5"]},
+    {"slug":"pipeline-testing","index":6,"title":"Code coverage","exercises":["cc1","cc2","cc3","cc4","cc5"]},
+    {"slug":"pipeline-testing","index":2,"title":"Release gates & environment checks","exercises":["rg1","rg2","rg3","rg4","rg5"]}
+  ],
+  "3.3": [
+    {"slug":"agents-runners","index":9,"title":"GitHub repositories in Azure Pipelines","exercises":["gh1","gh2","gh3","gh4"]},
+    {"slug":"agents-runners","index":10,"title":"Hybrid, containers & VM targets","exercises":["cx1","cx2","cx3","cx4","cx5"]},
+    {"slug":"agents-runners","index":6,"title":"Cost & licensing","exercises":["co1","co2","co3","co4","co5"]}
+  ],
+  "3.4": [
+    {"slug":"yaml-pipelines","index":1,"title":"Trigger rules","exercises":["tr1","tr2","tr3","tr4","tr6"]},
+    {"slug":"azure-pipelines","index":8,"title":"Conditions & expressions","exercises":[8]},
+    {"slug":"yaml-pipelines","index":4,"title":"Output variables","exercises":["ov1","ov2","ov3","ov4"]},
+    {"slug":"yaml-pipelines","index":5,"title":"YAML templates","exercises":["tp1","tp2","tp3","tp5","tp6"]}
+  ],
+  "3.5": [
+    {"slug":"deployment-strategies","index":7,"title":"Deployment slots","exercises":["sl1","sl2","sl3","sl4","sl5","sl6"]},
+    {"slug":"deployment-strategies","index":9,"title":"Deployment job strategies","exercises":["dj1","dj2","dj3","dj4","dj5","dj6"]},
+    {"slug":"deployment-strategies","index":11,"title":"Resiliency & rollback","exercises":["rs1","rs2","rs3","rs4","rs5"]}
+  ],
+  "3.6": [
+    {"slug":"azure-pipelines","index":10,"title":"Deployment jobs & environments","exercises":[10]},
+    {"slug":"deployment-implementation","index":5,"title":"Container deployments","exercises":["cd1","cd2","cd3","cd4","cd5","cd6"]},
+    {"slug":"deployment-implementation","index":8,"title":"Database deployments","exercises":["db1","db2","db3","db4","db5","db6"]}
+  ],
+  "3.7": [
+    {"slug":"iac","index":7,"title":"Deploying IaC from pipelines","exercises":["pl1","pl2","pl3","pl4","pl5"]},
+    {"slug":"iac","index":9,"title":"Azure Machine Configuration","exercises":["mcf1","mcf2","mcf3","mcf4"]},
+    {"slug":"iac","index":10,"title":"Azure Deployment Environments","exercises":["ade1","ade2","ade3","ade4","ade5"]}
+  ],
+  "3.8": [
+    {"slug":"pipeline-maintenance","index":6,"title":"Concurrency control","exercises":["cc1","cc2","cc3","cc4","cc5"]},
+    {"slug":"pipeline-maintenance","index":7,"title":"Run retention in Azure DevOps","exercises":["ra1","ra2","ra3","ra4","ra5"]},
+    {"slug":"pipeline-maintenance","index":9,"title":"Classic to YAML","exercises":["cy1","cy2","cy3","cy4","cy5","cy6"]}
+  ],
+  "3.9": [
+    {"slug":"bicep","index":5,"title":"Existing & child resources","exercises":[5]},
+    {"slug":"bicep","index":8,"title":"Modules","exercises":[8]},
+    {"slug":"bicep","index":11,"title":"Azure Pipelines","exercises":[11]}
+  ],
+  "4.1": [
+    {"slug":"identity-access","index":5,"title":"Service connections","exercises":["sc1","sc2","sc3","sc4","sc5"]},
+    {"slug":"identity-access","index":3,"title":"GitHub Apps, PATs & deploy keys","exercises":["ga1","ga2","ga3","ga4","ga5"]},
+    {"slug":"identity-access","index":8,"title":"Access levels, projects & teams","exercises":["al1","al2","al3","al4","al5"]}
+  ],
+  "4.2": [
+    {"slug":"secrets","index":2,"title":"Key Vault in Azure Pipelines","exercises":["akv1","akv2","akv3","akv4","akv5","akv6"]},
+    {"slug":"secrets","index":4,"title":"Workload identity federation (OIDC)","exercises":["oi1","oi2","oi3","oi4","oi5","oi6","oi7"]},
+    {"slug":"secrets","index":7,"title":"Designing pipelines that don't leak","exercises":["lk1","lk2","lk3","lk4","lk5","lk6"]}
+  ],
+  "4.3": [
+    {"slug":"security-scanning","index":3,"title":"Containers: CodeQL in a container & image scanning","exercises":["ct1","ct2","ct3","ct4","ct5"]},
+    {"slug":"security-scanning","index":6,"title":"GitHub Advanced Security for Azure DevOps","exercises":["az1","az2","az3","az4","az5","az6","az7"]},
+    {"slug":"security-scanning","index":8,"title":"GHAS + Defender for Cloud integration","exercises":["dg1","dg2","dg3","dg4"]}
+  ],
+  "5.1": [
+    {"slug":"monitoring","index":7,"title":"Azure Monitor in pipelines","exercises":["pg1","pg2","pg3","pg4","pg5","pg6"]},
+    {"slug":"monitoring","index":8,"title":"Monitoring in GitHub","exercises":["gh1","gh2","gh3","gh4","gh5"]},
+    {"slug":"monitoring","index":9,"title":"Pipeline notifications & alerts","exercises":["pn1","pn2","pn3","pn4","pn5"]}
+  ],
+  "5.2": [
+    {"slug":"telemetry-analysis","index":4,"title":"Distributed tracing","exercises":["dt1","dt2","dt3","dt4","dt5"]},
+    {"slug":"telemetry-analysis","index":6,"title":"Aggregate & chart","exercises":["ag1","ag2","ag3","ag4","ag5","ag6"]},
+    {"slug":"telemetry-analysis","index":1,"title":"Infrastructure indicators","exercises":["in1","in2","in3","in4","in5","in6"]}
+  ]
+}
