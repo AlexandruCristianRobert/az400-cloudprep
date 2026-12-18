@@ -1,4 +1,4 @@
-import React, {createContext, useContext, useEffect, useRef} from 'react'
+import React, {createContext, useContext, useLayoutEffect, useRef} from 'react'
 import {Workflow, GitBranch, Layers, ShieldCheck, Activity, ChevronRight, X, ArrowLeft, Bookmark} from 'lucide-react'
 
 export const Context = createContext(null)
@@ -34,7 +34,8 @@ export function Back({to,children}) {
 }
 export function Dialog({title,children,close}) {
   const ref = useRef(null)
-  useEffect(()=>{
+  // Closing before React detaches the dialog restores focus to its opener.
+  useLayoutEffect(()=>{
     const el = ref.current
     el.showModal()
     return ()=>el.close()

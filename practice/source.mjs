@@ -1,0 +1,72 @@
+import {group, two, sequence, match, code, flow, chart, table} from './author.mjs'
+
+export default [
+  ...group('2.1','Review policies','2.1',[
+    ['author-vote','A PR in Azure Repos has two votes but only one independent reviewer. How should the policy enforce two independent approvals?',
+      ['Require two votes excluding the requester','Set minimum reviewers to one and require a linked work item','Allow the author to count and require a successful build','Require comment resolution and allow self-approval'],
+      'The required count and who qualifies are separate controls. Excluding the requester means both votes must come from other reviewers.',table('Votes on PR 618',['Reviewer','Role','Vote'],['Ari','Author','Approve'],['Imani','Peer','Approve'])],
+    ['reset-vote','Reviewers approved iteration 3 of an Azure Repos PR. A developer pushes new code in iteration 4. Every prior approval must be cleared while rejection votes remain. Which policy fits?',
+      ['Reset approval votes on new changes','Reset all reviewer votes on new changes','Allow the most recent pusher to approve','Require only comment resolution'],
+      'Resetting just approvals forces a fresh positive review and preserves blocking feedback. Resetting every vote would also discard the rejections.'],
+    ['validation','An Azure Repos PR must fail to merge if its combined code fails integration tests. CI already runs on main after merge. What should the administrator add?',
+      ['Required target branch build validation','A scheduled nightly run on main','Optional pre-merge validation on the target branch','A work item linking requirement'],
+      'Required build validation evaluates the proposed merge before completion. Post-merge CI discovers problems after the branch has changed.'],
+    ['review-path','Changes under `/billing/` in Azure Repos need finance approval. Other changes must proceed without that extra review. Which combination works?',
+      two('Automatically include the finance team as required reviewers','Apply a path filter for billing files','Set the global reviewer count to three','Require all branches to merge with squash','Require a linked work item'),
+      'A required reviewer policy identifies the group. A path filter limits when the policy applies. A minimum count alone cannot guarantee finance participation.'],
+    ['owners','Both GitHub teams have write access. Who is requested as code owner when a ready PR changes only `/api/pay/order.ts`?',
+      ['The payments team','The platform team','Both teams','Only the repository owner'],
+      'The last matching CODEOWNERS pattern wins. Put teams on the same matching line when both should be requested.',code('.github/CODEOWNERS','/api/       @orbit/platform\n/api/pay/   @orbit/payments'),'owners']
+  ]),
+  ...group('2.1','Branch strategy','strategy',[
+    ['strategy-match','Choose a branching approach for each team constraint.',
+      match({'Maintain 3.x while 4.x changes land on main':'A release branch for 3.x','Isolate a small change for review':'A short-lived topic branch','Integrate tiny changes into one shared mainline daily':'Trunk-based development'}),
+      'Use a supported line for independent maintenance. Short topic branches make isolated reviews possible and can coexist with frequent integration into a trunk.'],
+    ['release-fix','A fix already passed review on main. Only that fix belongs on the supported 5.x line. How should the maintainer propose it?',
+      ['Open a 5.x PR with just the cherry-picked fix','Merge all of main into 5.x','Rebase the 5.x branch onto main before testing the fix','Merge main into 5.x using a single squash commit'],
+      'Cherry-picking applies a selected change without pulling unrelated feature work into the release line. A PR retests it against the older code.'],
+    ['squash','An author pushed 18 experimental commits. The team wants a single new commit for this PR on the target branch. Which completion method fits?',
+      ['Squash merge','Basic merge with no fast-forward','Rebase every commit and fast-forward','Rebase with a merge commit'],
+      'Squashing combines the final diff into one target commit. Replaying all commits retains intermediate work.',null,'2.1'],
+    ['linear','GitHub requires linear history on main. Which two PR merge methods can meet this rule when enabled?',
+      two('Squash and merge','Rebase and merge','Create a merge commit','Merge with two parents','Create a release tag'),
+      'Both squash and rebase produce a linear chain. A merge commit has multiple parents and violates this rule.',null,'github'],
+    ['protection','A GitHub team already receives code owner review requests. Merges still happen without its approval. What rule is missing on the protected branch?',
+      ['Require review from code owners','Require signed tags','Require a linear history','Require deployment to a preview environment'],
+      'A review request is a notification. Enforcing code owner approval in the pull request requirements makes that approval a merge condition.',null,'github']
+  ]),
+  ...group('2.2','Repository scale','repo',[
+    ['pointers','A designer clones a Git repository and finds this small text file in place of a large image. What should they do first?',
+      ['Install Git LFS and fetch the tracked objects','Restore the same path directly from the Git index','Fetch the complete Git history for every remote branch','Disable the repository’s LFS checkout filter'],
+      'This is a Git LFS pointer. An LFS-aware checkout can obtain the corresponding object from storage when the user has permission.',code('art/cover.png','version https://git-lfs.github.com/spec/v1\noid sha256:89af…\nsize 64000000'),'lfs'],
+    ['large-audio','A sound team wants new WAV files in Git LFS and the rule shared across clones. What belongs in the PR along with the tracked files?',
+      ['The updated .gitattributes','A local .git/config file','A .gitignore rule excluding WAV files','A new repository tag'],
+      'LFS tracking patterns live in .gitattributes. Committing the file lets other contributors apply the same filters.'],
+    ['sparse','A repository has 600 services. Developers need only the contents of services/rates and common files in their working tree. Which feature limits the checked-out paths?',
+      ['Sparse checkout','Shallow history alone','Annotated tags','Commit signing'],
+      'Sparse checkout narrows the working tree by path. A shallow clone limits history depth and can still populate every current file.',null,'sparse'],
+    ['monorepo','New engineers need a Git tool that sets recommended large-repository configuration and schedules background maintenance when registering an enlistment. Which tool should they use?',
+      ['Scalar','Git LFS','Git Archive','Git Bisect'],
+      'Scalar configures large repositories and registers them for maintenance. LFS addresses large file contents specifically.',null,'scalar'],
+    ['release-tag','The release record needs a tagger, date and release message stored in a Git tag object. Which command creates it locally?',
+      ['`git tag -a v8.1 -m "June release"`','`git tag v8.1`','`git branch v8.1`','`git push origin refs/tags/v8.1`'],
+      'An annotated tag has its own metadata. A lightweight tag is only a reference. Publishing the tag to a remote is a separate step.',null,'tag']
+  ]),
+  ...group('2.2','Recovery','2.2',[
+    ['revert','The middle commit broke checkout on a shared branch. Keep the later logging improvement and preserve published history. Which change should a repair PR introduce?',
+      ['A revert of commit b72','A revert of commit c93','A reset of main to a11','A second copy of b72'],
+      'A revert adds the inverse of the selected change. Later commits stay in history. If the changes overlap, resolve conflicts and test the result.',flow('main · oldest first','a11 · Stable','b72 · Checkout','c93 · Logging')],
+    ['unstage','A developer staged a local configuration edit by mistake. Which command removes it from the index but keeps the edit on disk?',
+      ['`git restore --staged app.ini`','`git restore app.ini`','`git add app.ini`','`git restore --worktree --source=HEAD app.ini`'],
+      'With --staged, restore targets the index and defaults to HEAD as its source. Without it, restore normally updates the working tree.',null,'restore'],
+    ['lost-ref','A local experiment was committed and then the branch tip moved. No remote has the commit. Where should the developer look for the former HEAD value?',
+      ['The local reflog','The remote release list','The .gitignore file','A new shallow clone'],
+      'The reflog records recent local reference movements. If the object is still available, the developer can anchor it with a new branch.',null,'reflog'],
+    ['restore-path','A deleted file exists at tag v2. The team wants just that path restored in the working tree for inspection. Which command fits?',
+      ['`git restore --source=v2 -- docs/start.md`','`git switch --detach v2`','`git diff v2 HEAD -- docs/start.md`','`git restore --staged docs/start.md`'],
+      'A source tree and pathspec retrieve one file. Switching to the tag changes the entire checkout and a revert applies an inverse commit.',null,'restore'],
+    ['pick-order','A maintenance branch needs a fix from main that depends on a helper introduced one commit earlier. Start on a clean maintenance branch and arrange the backport.',
+      sequence('Create a repair branch from maintenance','Cherry-pick the helper commit','Cherry-pick the dependent fix','Run the fixed behavior test on the combined change'),
+      'Cherry-pick replays changes on the current branch. Applying the prerequisite first lets the dependent patch build against the intended helper.',null,'cherry']
+  ])
+]

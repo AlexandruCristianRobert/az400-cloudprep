@@ -27,7 +27,7 @@ code{border-radius:4px;background:#eaf0fb;color:#213e76;font-weight:550;padding:
 .empty{padding:60px 20px;text-align:center}
 .empty>svg{margin:0 auto 15px;color:var(--blue)}
 .empty p{margin:10px 0 22px}
-.reading,.question{padding:clamp(22px,3vw,42px)}
+.reading{padding:clamp(22px,3vw,42px)}
 .reading h2,.coach h2{font-size:clamp(22px,2.4vw,30px)}
 .reading h2{margin-top:10px}
 .reading p,.transcript{font-size:16px;line-height:1.75;overflow-wrap:anywhere}
@@ -53,13 +53,9 @@ video,audio{width:100%;max-height:65vh;border-radius:12px}
 .transcript{white-space:pre-line}
 
 /* Practice */
-.segmented{margin-top:9px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.segmented button,.navigator button{display:flex;align-items:center;justify-content:center;gap:4px;padding:11px 0;border-radius:9px;background:var(--base);border:1px solid var(--border);font-weight:560}
-.segmented button[aria-pressed=true],.navigator .answered{border-color:var(--blue);color:#254fe7;background:#eff4ff}
-.segmented button:hover,.navigator button:hover{border-color:#9bb2f4}
-.quiz{overflow-wrap:anywhere}
-.quiz .meter{height:8px;background:#e4e9f4}
-.question{padding-top:22px;padding-bottom:28px}
+.navigator button{display:flex;align-items:center;justify-content:center;gap:4px;padding:11px 0;border-radius:9px;background:var(--base);border:1px solid var(--border);font-weight:560}
+.navigator .answered{border-color:var(--blue);color:#254fe7;background:#eff4ff}
+.navigator button:hover{border-color:#9bb2f4}
 .stem{font-size:clamp(17px,1.42vw,21px);line-height:1.6;font-weight:700;margin:18px 0;white-space:pre-line}
 .tools{margin:12px 0 18px}
 .tools .secondary{font-size:13px;padding:8px 13px;min-height:36px;border-radius:8px}
@@ -100,7 +96,7 @@ video,audio{width:100%;max-height:65vh;border-radius:12px}
   .action strong{font-size:15px}
   .action small{font-size:12.5px}
   .tile{width:41px;height:41px;border-radius:12px}
-  .pad:not(.question,.reading,.coach){padding:20px}
+  .pad:not(.reading,.coach){padding:20px}
   .domain{gap:11px;grid-template-columns:auto 1fr 54px 15% 30px 16px}
   .domain strong{font-size:14px}
   .heroArt{right:1%}
@@ -167,7 +163,7 @@ video,audio{width:100%;max-height:65vh;border-radius:12px}
   .hero .buttons{margin-top:19px}
   .dashboard{gap:21px}
   .quickSection h2{margin-bottom:11px}
-  .pad:not(.question,.reading,.coach){padding:18px}
+  .pad:not(.reading,.coach){padding:18px}
   .domain{grid-template-columns:auto 1fr 55px 28px 14px;gap:8px}
   .domain .meter{display:none}
   .week{padding:15px 0 0}
@@ -177,10 +173,8 @@ video,audio{width:100%;max-height:65vh;border-radius:12px}
   .option{padding:13px;align-items:flex-start;font-size:15px;gap:9px;flex-wrap:wrap}
   .option>span:nth-child(2){flex:1 1 70%}
   .option small{margin-left:auto}
-  .quiz .tools .row{gap:6px}
-  .quiz .tools .secondary{padding:8px;gap:5px}
   .option .letter{width:23px;height:23px;font-size:13px}
-  .question,.reading{padding:17px}
+  .reading{padding:17px}
   .steps li{padding-left:32px;padding-right:0}
   .navigator{grid-template-columns:repeat(5,1fr)}
   .labLine .meter{display:none}

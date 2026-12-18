@@ -1,0 +1,59 @@
+.sim-board {margin-top:22px}
+.sim-board>.between {gap:8px}
+.sim-columns {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+.sim-columns section {padding:13px;background:#f1f5fc;border-radius:12px}
+.sim-columns h3 {font-size:15px}
+.sim-columns section>.between {margin:0 2px 12px}
+.sim-columns section>.between span {padding:3px 8px;background:#e0e8f7;color:#344a6e;font-size:13px;font-weight:650;border-radius:8px}
+.sim-columns section>.between .full {background:#ffe5bd;color:#773902}
+.sim-ticket {padding:12px;margin-top:8px;display:grid;gap:6px;border:1px solid #dee5f1;border-radius:10px;background:white;font-size:14px}
+.sim-ticket strong {line-height:1.45}
+.sim-ticket .sim-alert {color:#b31a32}
+.sim-ticket .row {color:#087458;font-size:14px}
+.sim-ticket .link {min-height:32px;justify-content:flex-start;justify-self:start}
+.sim-git {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);margin-bottom:0}
+.sim-branches {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0}
+.sim-branches .row {gap:6px;font-size:14px}
+.sim-track-log {--track:#2454e8}
+.sim-track-log+.sim-track-log {--track:#087e76}
+.sim-track-log h3,.sim-track-log li svg {color:var(--track)}
+.sim-track-log ol {padding:0;margin:0}
+.sim-track-log li {position:relative;display:flex;align-items:flex-start;gap:6px;font-size:14px;line-height:1.4;padding-top:16px}
+.sim-track-log li:before {content:'';position:absolute;left:10px;top:3px;bottom:-6px;background:var(--track);width:2px;opacity:.5}
+.sim-track-log li:last-child:before {height:24px}
+.sim-track-log li svg {z-index:1;background:#f6f9ff;transform:rotate(90deg)}
+.sim-track-log li small {display:block;font:13px/1.6 Consolas,monospace}
+.sim-git .sim-output p {border-top:1px solid #dfe6f4;margin:0;padding-top:14px}
+.sim-git input {width:100%;font:15px/1.45 Consolas,monospace;min-height:44px}
+.sim-suggestions {display:flex;flex-wrap:wrap;gap:6px}
+.sim-suggestions button {font:13px/1.5 Consolas,monospace;padding:7px 10px;color:#23479e;background:#f2f6ff;border:1px solid #dce5fc;border-radius:8px;text-align:left}
+.sim-suggestions button:enabled:hover {border-color:#335cf3}
+.sim-git form pre {margin:0}
+.sim-grants h3 {margin-bottom:8px}
+.sim-grants .between,.sim-rights>div {display:flex;gap:10px;justify-content:space-between;align-items:center;font-size:14px;padding-block:12px;border-top:1px solid #dfe6f4}
+.sim-grants .between small,.sim-rights small {margin-top:3px;display:block}
+.sim-rights {margin:16px 0}
+.sim-rights strong {display:block;margin-top:3px}
+.sim-rights .sim-grant {text-align:right;font-size:13px;font-weight:600;color:#526282}
+.sim-rights .grant-1 {color:#006c5d}
+.sim-rights .grant-2 {color:#6541b0}
+.sim-permissions p {margin-bottom:0}
+@media (max-width:1150px) {
+  .sim-columns {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:650px) {
+  .sim-columns {gap:8px}
+  .sim-columns section {padding:9px}
+  .sim-columns section>.between {flex-wrap:wrap;gap:3px}
+  .sim-columns section>.between span {padding:2px 5px}
+  .sim-ticket {padding:9px;gap:4px}
+  .sim-ticket .link,.sim-suggestions button {min-height:42px}
+  .sim-ticket .link {font-size:13px}
+  .sim-branches {gap:8px}
+  .sim-track-log li {gap:3px}
+}
+@media (max-width:370px) {
+  .sim-columns,.sim-branches {grid-template-columns:minmax(0,1fr)}
+  .sim-ticket {grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .sim-ticket small {grid-column:1/-1}
+}

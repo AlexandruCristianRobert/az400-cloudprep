@@ -1,3 +1,4 @@
+import {answer} from './practice-helpers.mjs'
 import {chromium} from 'playwright-core'
 import {resolve,sep} from 'node:path'
 import {readFileSync} from 'node:fs'
@@ -23,7 +24,7 @@ if (!process.env.TEST_SITE) {
 }
 const button=name=>page.getByRole('button',{name,exact:true})
 const goto=async path=>{await page.goto(base+'#/'+path);await page.locator('header').waitFor()}
-const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('cloudprep.az400.v1')))
+const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('cloudprep.az400.v2')))
 const expectText=async text=>page.getByText(text,{exact:true}).first().waitFor()
 try {
   await goto('')
@@ -37,8 +38,7 @@ try {
     const item=(await state()).active.items[i]
     const q=byId[item.id]
     assert.equal(q.th[0],'3')
-    const answers=i?q.a:item.order.filter(k=>!q.a.includes(k)).slice(0,1).concat(q.a.slice(1))
-    for(const choice of answers) await page.locator('.option').nth(item.order.indexOf(choice)).click()
+    await answer(page,item,q,i!==0)
     await button('Check answer').click()
     await expectText(i?'Correct':'Not quite')
     await button(i===9?'See results':'Next question').click()
@@ -59,7 +59,8 @@ try {
   await button('Start new session').click()
   await expectText('Question 1 of 40')
   await button('Flag for review').click()
-  await page.locator('.option').first().click()
+  const firstExam=(await state()).active.items[0]
+  await answer(page,firstExam,byId[firstExam.id])
   await button('Review').click()
   await button('Submit exam').click()
   await expectText('Answer review')
@@ -68,7 +69,7 @@ try {
   await button('Start mock exam').click()
   await expectText('Question 1 of 40')
   await page.evaluate(()=>{
-    const key='cloudprep.az400.v1'
+    const key='cloudprep.az400.v2'
     const s=JSON.parse(localStorage.getItem(key))
     s.active.deadline=Date.now()-1
     localStorage.setItem(key,JSON.stringify(s))

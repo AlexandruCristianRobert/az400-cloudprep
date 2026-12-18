@@ -1,0 +1,188 @@
+{
+  "domains": [
+    {
+      "id": "1",
+      "name": "Processes and communications",
+      "weight": "10–15%",
+      "w": 12.5
+    },
+    {
+      "id": "2",
+      "name": "Source control strategy",
+      "weight": "10–15%",
+      "w": 12.5
+    },
+    {
+      "id": "3",
+      "name": "Build and release pipelines",
+      "weight": "50–55%",
+      "w": 52.5
+    },
+    {
+      "id": "4",
+      "name": "Security and compliance",
+      "weight": "10–15%",
+      "w": 12.5
+    },
+    {
+      "id": "5",
+      "name": "Instrumentation strategy",
+      "weight": "5–10%",
+      "w": 7.5
+    }
+  ],
+  "themes": [
+    {
+      "id": "1.1",
+      "name": "Traceability and flow of work",
+      "domain": "1",
+      "slug": "flow-of-work",
+      "exercises": 52,
+      "trainer": "labs/flow-of-work.html"
+    },
+    {
+      "id": "1.2",
+      "name": "DevOps metrics, dashboards and queries",
+      "domain": "1",
+      "slug": "devops-metrics",
+      "exercises": 49,
+      "trainer": "labs/devops-metrics.html"
+    },
+    {
+      "id": "1.3",
+      "name": "Collaboration and communication",
+      "domain": "1",
+      "slug": "collaboration",
+      "exercises": 51,
+      "trainer": "labs/collaboration.html"
+    },
+    {
+      "id": "2.1",
+      "name": "Branching strategies and pull requests",
+      "domain": "2",
+      "slug": "branching",
+      "exercises": 54,
+      "trainer": "labs/branching.html"
+    },
+    {
+      "id": "2.2",
+      "name": "Repository configuration and management",
+      "domain": "2",
+      "slug": "repositories",
+      "exercises": 50,
+      "trainer": "labs/repositories.html"
+    },
+    {
+      "id": "3.1",
+      "name": "Package management",
+      "domain": "3",
+      "slug": "packages",
+      "exercises": 58,
+      "trainer": "labs/packages.html"
+    },
+    {
+      "id": "3.2",
+      "name": "Testing strategy for pipelines",
+      "domain": "3",
+      "slug": "pipeline-testing",
+      "exercises": 57,
+      "trainer": "labs/pipeline-testing.html"
+    },
+    {
+      "id": "3.3",
+      "name": "Pipeline platform, agents and runners",
+      "domain": "3",
+      "slug": "agents-runners",
+      "exercises": 56,
+      "trainer": "labs/agents-runners.html"
+    },
+    {
+      "id": "3.4",
+      "name": "Pipeline authoring in YAML",
+      "domain": "3",
+      "slug": "yaml-pipelines",
+      "exercises": 57,
+      "trainer": "labs/yaml-pipelines.html"
+    },
+    {
+      "id": "3.5",
+      "name": "Deployment strategies",
+      "domain": "3",
+      "slug": "deployment-strategies",
+      "exercises": 55,
+      "trainer": "labs/deployment-strategies.html"
+    },
+    {
+      "id": "3.6",
+      "name": "Implementing deployments",
+      "domain": "3",
+      "slug": "deployment-implementation",
+      "exercises": 58,
+      "trainer": "labs/deployment-implementation.html"
+    },
+    {
+      "id": "3.7",
+      "name": "Infrastructure as code",
+      "domain": "3",
+      "slug": "iac",
+      "exercises": 56,
+      "trainer": "labs/iac.html"
+    },
+    {
+      "id": "3.8",
+      "name": "Maintaining pipelines",
+      "domain": "3",
+      "slug": "pipeline-maintenance",
+      "exercises": 59,
+      "trainer": "labs/pipeline-maintenance.html"
+    },
+    {
+      "id": "3.9",
+      "name": "Bicep",
+      "domain": "3",
+      "slug": "bicep",
+      "exercises": 13,
+      "trainer": "labs/bicep.html"
+    },
+    {
+      "id": "4.1",
+      "name": "Authentication and authorization",
+      "domain": "4",
+      "slug": "identity-access",
+      "exercises": 53,
+      "trainer": "labs/identity-access.html"
+    },
+    {
+      "id": "4.2",
+      "name": "Sensitive information in automation",
+      "domain": "4",
+      "slug": "secrets",
+      "exercises": 54,
+      "trainer": "labs/secrets.html"
+    },
+    {
+      "id": "4.3",
+      "name": "Security and compliance scanning",
+      "domain": "4",
+      "slug": "security-scanning",
+      "exercises": 59,
+      "trainer": "labs/security-scanning.html"
+    },
+    {
+      "id": "5.1",
+      "name": "Configuring monitoring",
+      "domain": "5",
+      "slug": "monitoring",
+      "exercises": 62,
+      "trainer": "labs/monitoring.html"
+    },
+    {
+      "id": "5.2",
+      "name": "Analyzing metrics and logs",
+      "domain": "5",
+      "slug": "telemetry-analysis",
+      "exercises": 60,
+      "trainer": "labs/telemetry-analysis.html"
+    }
+  ]
+}

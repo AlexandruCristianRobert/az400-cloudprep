@@ -1,6 +1,6 @@
 /**
- * Regenerate the public assets with `node scripts/import.mjs <AZ-400 folder>`.
- * Use only trusted, reviewed local projects. The quizzes and trainers define
+ * Regenerate the separate lab assets with `node scripts/import.mjs <AZ-400 folder>`.
+ * Use only trusted, reviewed local projects. The trainers define
  * their content in JavaScript, and vm is not a security sandbox.
  */
 import assert from 'node:assert/strict'
@@ -17,17 +17,11 @@ const inspect = (script, expression) => runInNewContext(script + '\n;' + express
   timeout: 2000, contextCodeGeneration: { strings: false, wasm: false }
 })
 
-// Get the taxonomy from the original hub, but refresh each question from
-// its source file. The supplementary Bicep quiz is outside the original hub.
+// Import only lab HTML. Author and build Practice separately in practice/.
+const {themes} = JSON.parse(readFileSync(new URL('../practice/course.json', import.meta.url)))
 const metadata = read('hub/questions.js').match(/window\.AZ400\s*=\s*(\{[\s\S]*\});\s*$/)
-const { domains, themes: original } = JSON.parse(metadata[1])
-original.push({
-  id: '3.9', name: 'Bicep', slug: 'bicep', domain: '3',
-  quiz: 'bicep-quiz/index.html', trainer: 'bicep-tutorial/index.html'
-})
-original.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
-const themes = [], questions = []
-const ids = new Set(), prompts = new Set()
+const original = JSON.parse(metadata[1]).themes.map(({slug,trainer})=>({slug,trainer}))
+original.push({slug:'bicep', trainer:'bicep-tutorial/index.html'})
 const links = new Map(original.map(t => [t.trainer, 'labs/' + t.slug]))
 links.set('azure-pipelines-tutorial/index.html', 'labs/azure-pipelines')
 links.set('bicep-quiz/index.html', 'practice/3.9')
@@ -71,13 +65,6 @@ main input,main select{max-width:100%}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 `
 
-// FNV-1a, as in the original hub. Shuffling options never changes the ID.
-function hash(text) {
-  let value = 0x811c9dc5
-  for (const char of text) value = Math.imul(value ^ char.codePointAt(0), 0x01000193) >>> 0
-  return value.toString(36)
-}
-
 function importLab(slug, path) {
   let html = read(path)
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
@@ -107,30 +94,13 @@ function importLab(slug, path) {
   return count
 }
 
-for (const { id, name, slug, domain, quiz, trainer } of original) {
-  assert.match(slug, /^[a-z0-9-]+$/)
-  const script = read(quiz).match(/<script id="quiz-data">([\s\S]*?)<\/script>/)[1]
-  const { topics, items } = inspect(script, '({ topics: TOPICS, items: QUESTIONS })')
-  const exercises = importLab(slug, trainer)
-  themes.push({ id, slug, name, domain, quiz: '#/practice/' + id, trainer: 'labs/' + slug + '.html', exercises, topics })
-  for (const { t, q, o, a, e, code, lang } of items) {
-    const key = slug + ':' + hash(q)
-    const normalized = q.toLowerCase().trim()
-    assert.ok(!ids.has(key) && !prompts.has(normalized), 'Duplicate question ' + key)
-    assert.ok(topics[t] && [q, e, ...o].every(text => text.trim()), key)
-    assert.ok(new Set(o).size === o.length && new Set(a).size === a.length, key)
-    assert.ok(a.length > 0 && a.length < o.length && a.every(i => Number.isInteger(i) && i >= 0 && i < o.length), key)
-    ids.add(key)
-    prompts.add(normalized)
-    const item = { id: key, th: id, t, q, o, a, e }
-    if (code) Object.assign(item, { code, lang: lang || 'bicep' })
-    questions.push(item)
-  }
+for (const {slug, trainer} of original) {
+  const theme = themes.find(t=>t.slug===slug)
+  assert.ok(theme, 'Unknown lab '+slug)
+  assert.equal(importLab(slug,trainer), theme.exercises, 'Check exercise count in practice/course.json for '+slug)
 }
-
 const extra = importLab('azure-pipelines', 'azure-pipelines-tutorial/index.html')
 const total = themes.reduce((sum, theme) => sum + theme.exercises, extra)
-outputs.set('data/bank.json', JSON.stringify({ domains, themes, questions }) + '\n')
-for (const dir of ['data/', 'labs/']) mkdirSync(new URL(dir, assets), { recursive: true })
+mkdirSync(new URL('labs/', assets), {recursive:true})
 for (const [file, contents] of outputs) writeFileSync(new URL(file, assets), contents)
-console.log(`${themes.length} quizzes, ${questions.length} questions, ${themes.length + 1} labs, ${total} exercises.`)
+console.log(`${themes.length + 1} labs, ${total} exercises.`)

@@ -55,7 +55,7 @@ hr{border:none;border-top:1px solid var(--border)}
 .buttons{margin-top:22px}
 .stack{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
 .stack>p{margin:0}
-.narrow,.quiz{max-width:860px;margin-inline:auto}
+.narrow{max-width:860px;margin-inline:auto}
 .panel{background:white;border:1px solid var(--border);border-radius:18px;box-shadow:0 2px 5px #16346704;min-width:0}
 .pad{padding:24px 26px}
 .panelTop{margin-bottom:14px;min-height:30px}
@@ -95,7 +95,7 @@ nav hr{margin:19px 13px}
 .countdown strong{display:block;margin:10px 0 2px;font-size:19px}
 .workspace{margin-left:var(--nav);padding:0 var(--edge) 40px}
 .workspace>*{max-width:1280px;margin-inline:auto}
-.workspace>.narrow,.workspace>.quiz{max-width:860px}
+.workspace>.narrow{max-width:860px}
 header{height:96px;gap:24px}
 header h1{flex:1}
 .search{width:clamp(202px,21vw,290px);height:40px;padding:0 11px 0 14px;gap:10px;color:#77849c;font-size:14px;border:1px solid #dfe5ef;border-radius:11px;background:white}

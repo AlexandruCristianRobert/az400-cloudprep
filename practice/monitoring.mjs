@@ -1,0 +1,72 @@
+import {group, two, sequence, match, code, flow, chart, table} from './author.mjs'
+
+export default [
+  ...group('5.1','Alert design','5.1',[
+    ['alert-route','A CPU alert fires correctly, but no one receives a notification. Where should the operator first inspect configured recipients and actions?',
+      ['The action group linked to the rule','The evaluation period on the alert condition','The diagnostic log retention policy for the target resource','The aggregation dimension used in the metrics chart'],
+      'The alert rule evaluates a condition. An action group defines notifications and automated actions. Check the link and test the intended delivery route.',null,'alertsgroup'],
+    ['metric-log','Which alert type directly evaluates an existing VM CPU percentage metric against a fixed threshold without a KQL query?',
+      ['Metric alert','Log search alert','Activity log alert','Service Health alert'],
+      'The signal is already a numeric time series. A metric alert can evaluate it directly over an aggregation window.'],
+    ['log-alert','An operator has a KQL query counting failed requests by tenant. They need Azure Monitor to evaluate it every five minutes and notify on excessive failures. What should they create?',
+      ['A log search alert with an action group','A workbook that refreshes the same query every five minutes','An activity log alert filtered to workspace changes','A metric rule on aggregate request volume without tenant dimensions'],
+      'A scheduled log search alert evaluates the query and its threshold. An action group delivers the response. A workbook by itself only shows data.'],
+    ['signal-map','Match each signal with the Azure Monitor rule best suited to evaluate it.',
+      match({'VM CPU metric above 90%':'Metric alert','KQL query returns new exception rows':'Log search alert','A resource group was deleted':'Activity log alert'}),
+      'Use metric rules for numeric series, log rules for query output and activity log rules for Azure management events.'],
+    ['shared-oncall','Seven rules must notify the same on-call team and invoke the same automation. Which setup keeps future recipient changes in one place?',
+      ['Reference one common action group from the seven rules','Create one identically named action group per rule with the same recipient list','Configure an alert processing rule that only suppresses notifications','Use seven email subscriptions owned by the same person'],
+      'Action groups are reusable. Changing a common notification target updates the response for rules that reference it.',null,'alertsgroup']
+  ]),
+  ...group('5.1','Collecting signals','5.2',[
+    ['availability','An online store has long overnight gaps in real user traffic. How can the team detect a failed public checkout health URL during those gaps?',
+      ['Schedule an Application Insights standard availability test','Alert whenever the number of failed user requests increases overnight','Add an Application Insights browser page-load measurement','Create an activity log alert for changes to the health URL'],
+      'A standard availability test makes recurring synthetic requests. It can detect reachability or response failures even when real users are absent.',null,'availability'],
+    ['diagnostic','Security needs Azure Storage blob read logs in a Log Analytics workspace. Metrics already appear but the resource logs are missing. Which collection setting should the administrator add?',
+      ['Route blob read resource logs through diagnostic settings','Enable only the storage account’s transaction metrics export to the workspace','Forward the subscription Activity Log to Log Analytics for storage operations','Add an alert on the storage account’s read transaction metric'],
+      'Select the service resource, log categories and destination. Platform metrics appearing in the portal do not mean resource logs are routed to a workspace.',null,'diag'],
+    ['pods','An AKS operator needs container stdout and stderr logs in a central workspace for investigation. Which capability is the most direct fit?',
+      ['Container insights with container log collection','Managed Prometheus collection of Kubernetes metrics alone','An Activity Log export for cluster configuration updates','Application availability checks against the ingress endpoint'],
+      'Container insights supports collecting container logs from Kubernetes into Log Analytics. Check collection settings and namespace filters when data is missing.',null,'containersinsights'],
+    ['outgoing','The checkout API calls a remote payment provider. Which Application Insights telemetry type should record that outbound request and its duration from checkout’s perspective?',
+      ['Dependency','Incoming request','Page view','Availability result'],
+      'A dependency represents a call the instrumented service makes to another component. The service’s own inbound request is a separate operation.'],
+    ['instrument','Which two measurements directly describe the customer-facing HTTP API during a deployment?',
+      two('Request duration by operation','Failed request proportion','Number of lines in the release notes','Agent workspace size','Number of pushes to the documentation repository'),
+      'Request latency and failure proportion describe the served API. Compare the same operations, traffic windows and populations to avoid confusing workload shifts with regressions.']
+  ]),
+  ...group('5.2','Kusto queries','query',[
+    ['kql-time','Which filter limits this Log Analytics query to requests recorded in the last 30 minutes?',
+      ['`where TimeGenerated >= ago(30m)`','`where TimeGenerated < ago(30m)`','`take 30`','`where TimeGenerated >= startofday(now())`'],
+      'ago(30m) computes the lower time boundary. Comparing with greater than or equal includes newer rows. A sort only changes the order.',code('Logs · KQL','AppRequests\n| ?\n| where Success == false')],
+    ['kql-group','The on-call engineer wants one row per operation name with the number of failed rows. Which final operator supplies it?',
+      ['`summarize Failures=count() by Name`','`project Name, Success`','`summarize Failures=count()`','`summarize Failures=count() by Name, ResultCode`'],
+      'The grouping key creates a separate count per name. A global count collapses all operations, while distinct removes the counts.',code('Logs · KQL','AppRequests\n| where Success == false\n| ?'),'kql'],
+    ['bucket','The team needs mean request duration per five-minute interval. Which grouping expression should follow `by`?',
+      ['`bin(TimeGenerated, 5m)`','`ago(5m)`','`DurationMs`','`format_datetime(TimeGenerated, "HH:mm")`'],
+      'bin maps timestamps to fixed intervals. Grouping by raw timestamps can produce nearly one group per request.',code('Logs · KQL','AppRequests\n| summarize avg(DurationMs) by ?'),'kql'],
+    ['kql-pairs','Match the KQL operator to the transformation.',
+      match({'Keep only matching rows':'where','Keep selected output columns':'project','Aggregate rows by service':'summarize'}),
+      'Filter rows with where, choose output columns with project and calculate grouped statistics with summarize.'],
+    ['kql-order','Build a query to return the ten operations with the most failed request rows. Keep only the two columns required for filtering and grouping before you filter.',
+      sequence('`AppRequests`','`| project Name, Success`','`| where Success == false`','`| summarize Failures=count() by Name`','`| top 10 by Failures desc`'),
+      'The project step retains the filter field. Filtering precedes aggregation, and the final ranking uses the newly created Failures column.']
+  ]),
+  ...group('5.2','Trace analysis','5.2',[
+    ['trace-join','A workspace stores incoming requests and their outbound calls in different tables. Which shared field can group telemetry belonging to the same distributed operation?',
+      ['OperationId','DurationMs','ResultCode','AppRoleName'],
+      'OperationId links related telemetry across components when context is propagated. Use individual IDs and parent IDs to reconstruct direct parent-child edges.',null,'apprequests'],
+    ['trace-critical','A request takes 1,000 ms. The two calls run in parallel starting at 50 ms, and the response waits for both. Which call should the team investigate first to shorten this wait?',
+      ['Inventory','Catalog','Both contribute identical waits','Neither can affect latency'],
+      'Inventory finishes last. Speeding up the shorter call alone would not bring the join forward while Inventory still runs.',chart('Dependency durations','ms',{Inventory:870,Catalog:240})],
+    ['weight','Sampling is enabled. How many requests do these three stored rows represent in total?',
+      ['21','3','11','7'],
+      'ItemCount represents how many items the sample stands for. Sum 1, 10 and 10. A raw row count would return three.',table('AppRequests',['Name','ItemCount'],['Home','1'],['Cart','10'],['Search','10']),'apprequests'],
+    ['p95','The p95 of successful checkout duration rises from 300 ms to 1,900 ms while the median barely moves. Which conclusion is justified?',
+      ['The slower tail has degraded','At least half of requests take 1,900 ms','Exactly 95% of requests failed','Every operation is slower by 1,600 ms'],
+      'The 95th percentile describes the upper part of the duration distribution. It can move substantially while the middle request stays almost unchanged.',table('Checkout latency',['Window','Median','p95'],['Before','180 ms','300 ms'],['After','183 ms','1,900 ms'])],
+    ['parent','Which dependency is a direct child of the request with Id R7 and OperationId O1?',
+      ['D3','D2','D8','D9'],
+      'Look for the same operation and a ParentId equal to the request ID. D2 belongs to a nested span and D8 belongs to another operation.',table('AppDependencies',['Id','OperationId','ParentId'],['D2','O1','D3'],['D3','O1','R7'],['D8','O9','R2'],['D9','O1','R5']),'depsTable']
+  ])
+]

@@ -37,7 +37,11 @@ python -B scripts/media/study_voice.py
 python -B scripts/media/quiz_voice.py
 ```
 
-The first command renders the prompts, answers, feedback and 19 lesson recordings. Regenerate after editing lessons or reordering recall prompts. The second command prepares pronunciation data for the quiz bank, extracts only Heart's voice vectors, and records the choice labels. Run it again after refreshing the question bank. Use `--tokens-only` to skip recording unchanged choice labels.
+The first command renders the prompts, answers, feedback and 19 lesson recordings. Regenerate after editing lessons or reordering recall prompts. The second command prepares pronunciation data for the quiz bank, extracts Heart's voice vectors and records the choice labels.
+
+For Practice content edits, keep the existing voice vectors and labels. Install the Python packages above and run `node scripts/build-practice.mjs` followed by `python -B scripts/media/quiz_voice.py --tokens-only`. This path reads the generated bank and does not require the full voice model or the voice archive. It regenerates the 19 topic files for the prompts, choices, explanations and case feedback.
+
+The reader describes tables, charts and process steps. It directs learners to code exhibits on screen to preserve the exact syntax and layout. Sequence and matching prompts include their own instructions. During review, the same displayed option letter introduces the explanation for each selected distractor.
 
 Quiz questions, shuffled choices and explanations use the [int8 Kokoro model](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) in an ONNX Runtime Web worker. The build downloads and verifies the model via `scripts/fetch-voice.mjs`. The app requests it only when quiz audio is used. It caches the model on the device when possible and keeps recent audio segments in memory for replay.
 

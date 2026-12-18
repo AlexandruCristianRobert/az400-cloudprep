@@ -3,6 +3,8 @@ import {ArrowRight,ArrowUpRight,Check,CheckCircle2,BookOpen,AudioLines,SquareTer
 import {useApp,DomainIcon,PanelTop,Back,Filter,duration,Meter} from './shared'
 import {Read,useVoice} from './Voice'
 import {percent} from './engine.mjs'
+import {simulations} from './practice/simulations.mjs'
+import {SimulationLink} from './practice/SimulationLink'
 
 export function Study() {
   const {bank,sub,state,stats} = useApp()
@@ -48,8 +50,10 @@ function Lesson({topic:t}) {
     <div className="panel pad">
       <PanelTop title="Put it into practice"/>
       {clips.map(c=><a key={c.id} className="line" href={'#/media/'+c.id}><Play size={18}/><span>{c.title}<small>Video and audio · {duration(c.duration)}</small></span><ChevronRight/></a>)}
+      {simulations.filter(sim=>sim.theme===t.id).map(sim=><SimulationLink key={sim.id} sim={sim}/>)}
       <a className="line" href={'#/labs/'+t.slug}><SquareTerminal size={19}/><span>Open the lab<small>{t.exercises} interactive exercises</small></span><ChevronRight/></a>
-      <button className="line" onClick={()=>start({title:t.name,filter:t.id,mode:'quiz',count:10})}><BookOpen size={19}/><span>Practice questions<small>10 questions with explanations</small></span><ChevronRight/></button>
+      <button className="line" onClick={()=>start({title:t.name,filter:t.id,mode:'quiz',level:'core',count:10})}><BookOpen size={19}/><span>Practice questions<small>10 core questions with explanations</small></span><ChevronRight/></button>
+      <button className="line" onClick={()=>start({title:t.name+' · Challenge',filter:t.id,mode:'quiz',level:'challenge',count:5})}><BookOpen size={19}/><span>Challenge set<small>5 decisions using real-world scenarios</small></span><ChevronRight/></button>
     </div>
   </div>
 }

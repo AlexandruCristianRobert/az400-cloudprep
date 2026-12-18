@@ -2,6 +2,8 @@ import React, {useState} from 'react'
 import {ArrowRight, Sparkles,Clock3,Zap,Timer,AudioLines,SquareTerminal,ChevronRight,Check,Pencil,Bookmark,CalendarDays,ArrowUpRight} from 'lucide-react'
 import {useApp, go, number, DomainIcon, PanelTop, Meter, Action, Inline, Save, niceDate, guide, Dialog} from './shared'
 import {percent,localDay} from './engine.mjs'
+import {simulations} from './practice/simulations.mjs'
+import {SimulationLink,solvedCount} from './practice/SimulationLink'
 
 export const quick = {title:'Quick quiz',mode:'quiz',count:5}
 export const mock = {title:'Mock exam',mode:'mock'}
@@ -75,6 +77,8 @@ export function Progress() {
   const n = Object.keys(state.records).length
   const hits = stats.reduce((s,d)=>s+d.right,0)
   const count = labs.reduce((s,l)=>s+l.done,0)
+  const solved=simulations.reduce((sum,sim)=>sum+solvedCount(state,sim),0)
+  const tasks=simulations.reduce((sum,sim)=>sum+sim.levels.length,0)
   return <div className="stack">
     <div className="actions metrics">{[[number(n)+' / '+number(bank.questions.length),'Unique questions'],[n?percent(hits,n)+'%':'—','Latest answers correct'],[state.learned.length+' / '+bank.themes.length,'Lessons completed'],[number(count)+' / '+number(labs.reduce((s,l)=>s+l.exercises,0)),'Exercises solved']].map(([value,label])=><div key={label} className="panel pad"><small>{label}</small><h2>{value}</h2></div>)}</div>
     <div className="two"><section className="panel pad">
@@ -82,6 +86,10 @@ export function Progress() {
       {stats.map(d=><a key={d.id} className="line" href={'#/practice/'+d.id}><DomainIcon id={d.id}/><span>{d.name}<small>{d.seen} / {d.total} practiced · {d.seen?d.accuracy+'% correct':'No answers yet'}</small></span><ChevronRight/></a>)}
       <small>Accuracy uses your latest attempt at each question. It doesn’t predict an official exam score.</small>
     </section><DailyGoal/></div>
+    <section className="panel pad">
+      <PanelTop title={'Simulations · '+solved+' / '+tasks+' solved'} to="practice/simulations" label="Browse"/>
+      <div className="cp-progress-list">{simulations.map(sim=><SimulationLink key={sim.id} sim={sim}/>)}</div>
+    </section>
     <section className="panel pad"><PanelTop title="Recent sessions" to="practice" label="Practice"/>
       {state.history.length?state.history.map(h=><a key={h.start} className="line" href={'#/result/'+h.start}><span>{h.title}<small>{new Date(h.finished).toLocaleString()}</small></span><strong>{h.score} / {h.items.length}</strong><ChevronRight/></a>):<p>Complete a quiz or mock exam to see the questions and explanations here.</p>}
     </section>

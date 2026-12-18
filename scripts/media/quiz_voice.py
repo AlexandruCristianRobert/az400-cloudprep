@@ -14,14 +14,7 @@ english = EspeakBackend('en-us', preserve_punctuation=True, with_stress=True)
 
 # Read syntax aloud when punctuation or capitalization distinguishes the choices.
 SPECIAL = {
-    'contosodata': 'contoso data, all lower case',
-    'ContosoData': 'contoso data, capital C and capital D',
-    'contoso-data': 'contoso dash data, lower case',
-    'CONTOSODATA': 'contoso data, all capitals',
-    '[Rollback](#Rollback Steps)': 'rollback link to hash, capital Rollback, space, capital Steps',
-    '---': 'three dashes', '==>>': 'double equals double right arrow',
-    '-->>': 'double dash double right arrow', '->>': 'dash double right arrow',
-    '-.->': 'dash dot dash right arrow', '==': 'equals', '#': 'hash',
+    '==': 'equals', '#': 'hash', '+': 'plus', '/': 'slash', '@': 'at',
     '|': 'pipe', ':': 'colon', '<': 'less than', '>': 'greater than',
     '_': 'underscore', '-': 'dash', '$': 'dollar', '(': 'open parenthesis',
     ')': 'close parenthesis', '[': 'open bracket', ']': 'close bracket',
@@ -60,23 +53,48 @@ def chunks(text):
     return [base64.b64encode(bytes(tokenizer.tokenize(s))).decode('ascii') for s in parts]
 
 
+def read_question(question):
+    parts = [question['q']]
+    exhibit = question.get('exhibit')
+    if exhibit:
+        parts.append(exhibit['title'])
+        if exhibit['type'] == 'table':
+            parts.extend(', '.join(f'{key} {cell}' for key, cell in zip(exhibit['headings'], row))
+                         for row in exhibit['rows'])
+        elif exhibit['type'] == 'chart':
+            parts.extend(f"{label}, {value} {exhibit['unit']}" for label, value in exhibit['values'])
+        elif exhibit['type'] == 'flow':
+            parts.append(', then '.join(exhibit['steps']))
+        else:
+            parts.append('See the code on screen')
+    if question['kind'] == 'sequence':
+        parts.append('Choose all steps in order')
+    if question['kind'] == 'match':
+        parts.append('Match each prompt to a different option')
+        parts.extend(f'Prompt {i}. {label}' for i, label in enumerate(question['rows'], 1))
+    return ' '.join(s if s.endswith(('?', '.', '!')) else s + '.' for s in parts)
+
+
 if __name__ == '__main__':
     AUDIO.mkdir(exist_ok=True, parents=True)
-    voice = np.load(WORK / 'voices-v1.0.bin')[VOICE]
-    voice.astype('<f4').tofile(AUDIO / 'heart-v1.bin')
+    if '--tokens-only' not in sys.argv:
+        voice = np.load(WORK / 'voices-v1.0.bin')[VOICE]
+        voice.astype('<f4').tofile(AUDIO / 'heart-v1.bin')
     questions = json.loads((ROOT / 'public/data/bank.json').read_text(encoding='utf-8'))['questions']
     for theme in sorted(set(q['th'] for q in questions)):
         data = {}
         for q in questions:
             if q['th'] != theme:
                 continue
-            text = q['q'] + (' See the code on screen.' if q.get('code') else '')
+            text = read_question(q)
             options = [chunks(s) for s in q['o']]
             if len(set(map(tuple, options))) < len(options):
                 options = [chunks(describe_code(s)) for s in q['o']]
             assert len(set(map(tuple, options))) == len(options), q['id']
             data[q['id']] = dict(q=chunks(text), o=options, e=chunks(q['e']))
-        (AUDIO / f'{theme}.json').write_text(json.dumps(data, separators=(',', ':'))+'\n', encoding='utf-8')
+            if q.get('why'):
+                data[q['id']]['why'] = [chunks(note) if note else None for note in q['why']]
+        (AUDIO / f'{theme}.json').write_text(json.dumps(data, separators=(',', ':'))+'\n', encoding='utf-8', newline='\n')
         print(theme, len(data), flush=True)
     if '--tokens-only' in sys.argv:
         sys.exit(0)

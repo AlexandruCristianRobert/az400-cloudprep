@@ -6,9 +6,9 @@ An independent study companion for Designing and Implementing Microsoft DevOps S
 
 ## A suggested study session
 
-1. Start the dashboard practice set. Use the explanations to identify one concept to revisit.
+1. Open Practice. Start with a case study, such as **The stalled shipment**, or pick a topic and choose **Core** or **Challenge**.
 2. Open that topic in the study path. Listen to the lesson, inspect the worked example and try the lab.
-3. Explain your reasoning to the voice coach. Compare it with the spoken model answer and mark the prompt for review if needed.
+3. Use a simulation to try a decision, see its effect and change your approach. Explain the result to the voice coach.
 4. Return for spaced review. A missed answer is due immediately. Correct responses extend the interval to 1, 3, 7, 14 and 30 days.
 5. Periodically take a timed mock exam. Review flagged questions before submitting, then inspect the explanation for each missed answer.
 
@@ -16,7 +16,9 @@ The 40-question, 80-minute mock is a study format. It samples 5 questions on pro
 
 ## What's included
 
-- 1,900 practice questions from 19 quiz banks with shuffled choices, code examples and multi-select grading.
+- 321 original practice decisions across 19 topics. The custom builder offers 190 core questions and 95 challenges. Six illustrated cases contain another 36 decisions. Choose one or more answers, order steps or match related items.
+- 18 interactive challenges in six [simulations](docs/practice.md#simulations). Manage a Kanban board, backport a fix, schedule a pipeline, control a canary release, assign Azure roles and query application telemetry. All use local sample data.
+- [Twelve original illustrations](docs/practice-art.md), 179 evidence exhibits and 99 explanations tailored to specific incorrect case choices. Review links open the relevant documentation.
 - 19 short lessons, 77 oral recall prompts, and 20 simulated labs with 1,025 exercises. Lab validators run locally. No Azure credentials are needed.
 - Eight illustrated videos with synthetic English narration, MP3 audio, captions and transcripts. [Media production notes](scripts/media/README.md) and [artwork prompt](docs/artwork.md) are included.
 - Kokoro Heart narrates the videos, study notes, coach prompts and quiz questions. Use Settings to adjust narration speed for lessons, coaching and practice.
@@ -25,6 +27,8 @@ The 40-question, 80-minute mock is a study format. It samples 5 questions on pro
 ## Privacy and browser support
 
 Progress is stored in this browser on this device using local storage. Clearing site data removes it. No account or API key is required. The site does not store recordings or voice transcripts. Speech recognition depends on browser support and may send audio to the browser provider. Use HTTPS or localhost, grant microphone access only if desired, and try Chrome or Edge. Typing works without voice access. Oral answers use keyword matching followed by self-assessment.
+
+On the first visit after upgrading Practice, the app carries over preferences, lesson progress, study days and voice coach recall. Older quiz attempts, bookmarks and unfinished quizzes stay in the original browser data. Their question IDs belong to the previous collection. The separate lab records keep their own keys.
 
 The coach and lessons play prerecorded clips. The quiz reader generates audio on your device to follow the displayed choice order. Its first use downloads about 105 MB for the voice and runtime, with browser caching when available. It can take a few seconds to prepare each segment, depending on your device. If playback fails, the screen still shows the text and the app never substitutes a system voice.
 
@@ -44,6 +48,8 @@ With Google Chrome installed, run `node tests/browser.mjs` after building to exe
 
 The first development run or build downloads the pinned Kokoro ONNX model from GitHub and checks its SHA-256 digest. The file stays out of Git and is included in the Pages deployment. Run `node tests/speech-browser.mjs` after building to test the audio clips and on-device synthesis in Chrome.
 
-Rendered assets and the question bank are checked in. To rebuild the bank and labs from a trusted copy of the original project collection, run `node scripts/import.mjs "<path to AZ-400>"`. The importer executes JavaScript from the original HTML. Only use sources you trust.
+Rendered assets and the generated question bank are checked in. To edit Practice, use the [authoring and test guide](docs/practice.md). Rebuild its data with `node scripts/build-practice.mjs`, then regenerate the voice data as described in that guide. Practice is built entirely from this repository.
+
+To refresh only the separate Hands-on labs, run `node scripts/import.mjs "<path to AZ-400>"` with a trusted copy of the original project collection. That importer reads trainer paths and evaluates lab scripts. It cannot replace the Practice bank.
 
 GitHub Actions runs tests and publishes the contents of `dist` to GitHub Pages on pushes to `main`. Relative URLs and hash navigation keep links usable at the repository subpath.

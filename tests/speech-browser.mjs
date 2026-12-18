@@ -1,7 +1,7 @@
 import {chromium} from 'playwright-core'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
-import {readdirSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 
 // Use HTTP even locally so Chrome can stream the WASM and ONNX files.
 const server=process.env.TEST_SITE ? null : await preview({
@@ -85,9 +85,9 @@ try {
   await page.locator('.stem').waitFor()
   // Fix one short question and a known shuffle in this disposable context.
   await page.evaluate(()=>{
-    const key='cloudprep.az400.v1'
+    const key='cloudprep.az400.v2'
     const state=JSON.parse(localStorage.getItem(key))
-    Object.assign(state.active.items[0],{id:'bicep:nwiyyx',order:[3,2,1,0]})
+    Object.assign(state.active.items[0],{id:'cp-param-min',selected:[],order:[3,2,1,0]})
     localStorage.setItem(key,JSON.stringify(state))
   })
   await page.reload()
@@ -97,8 +97,12 @@ try {
   await page.getByRole('button',{name:'Read aloud',exact:true}).waitFor({timeout:150000})
   const played=await page.evaluate(()=>window.played)
   assert.ok(played.every(clip=>clip.duration>.1&&clip.rate===1.25))
-  assert.deepEqual(played.map(c=>c.src.startsWith('blob:')?'speech':c.src.split('/').pop()),
-    ['choose-1.mp3','speech','option-A.mp3','speech','option-B.mp3','speech','option-C.mp3','speech','option-D.mp3','speech'])
+  const row=JSON.parse(readFileSync('public/voice/3.9.json','utf8'))['cp-param-min']
+  const expected=['choose-1.mp3',...row.q.map(()=>'speech')]
+  for(const [index,n] of [3,2,1,0].entries()) {
+    expected.push('option-'+String.fromCharCode(65+index)+'.mp3',...row.o[n].map(()=>'speech'))
+  }
+  assert.deepEqual(played.map(c=>c.src.startsWith('blob:')?'speech':c.src.split('/').pop()),expected)
   await reset()
   await click('Read aloud')
   await waitForClip('blob:')

@@ -88,14 +88,17 @@ async function synthesize({session,voice}, encoded) {
 }
 
 async function read(job) {
-  const {base,id,theme,order,explain}=job
+  const {base,id,theme,order,explain,selected=[]}=job
   model ??= setup(base).catch(error=>{model=null;throw error})
   const [speaker,bank]=await Promise.all([model,request(base+theme+'.json').then(r=>r.json())])
   if(job!==current) return
   self.postMessage({status:'Preparing narration…',job:job.key})
   const question=bank[id]
-  const parts=explain ? question.e : [...question.q,...order.flatMap((n,i)=>
-    [{clip:'option-'+String.fromCharCode(65+i)},...question.o[n]])]
+  const parts=[...(explain?question.e:question.q)]
+  for(const [i,n] of order.entries()) {
+    const sounds=explain?(selected.includes(n)&&question.why?.[n]):question.o[n]
+    if(sounds) parts.push({clip:'option-'+String.fromCharCode(65+i)},...sounds)
+  }
   for(const part of parts) {
     if(job!==current) return
     const source=part.clip ? part.clip : await synthesize(speaker,part)

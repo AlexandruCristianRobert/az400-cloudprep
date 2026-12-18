@@ -16,7 +16,7 @@ test('each coach turn, feedback, and study lesson has a recorded narrator',()=>{
       clips.push(key+'-prompt',key+'-answer')
     })
   }
-  for(const n of new Set(bank.questions.map(q=>q.a.length))) clips.push('choose-'+n)
+  for(const n of new Set(bank.questions.filter(q=>['single','multiple'].includes(q.kind)).map(q=>q.a.length))) clips.push('choose-'+n)
   for(let i=0;i<Math.max(...bank.questions.map(q=>q.o.length));i++) clips.push('option-'+String.fromCharCode(65+i))
   for(const clip of clips) {
     const bytes=readFileSync(file('voice/'+clip+'.mp3'))
@@ -34,7 +34,8 @@ test('quiz narration covers every question, choice and explanation in the bank',
       const row=voices[question.id]
       assert.equal(row.o.length,question.o.length,question.id)
       assert.equal(new Set(row.o.map(option=>option.join(','))).size,row.o.length,question.id)
-      for(const parts of [row.q,row.e,...row.o]) {
+      assert.deepEqual(row.why?.map(Boolean),question.why?.map(Boolean),question.id)
+      for(const parts of [row.q,row.e,...row.o,...(row.why||[]).filter(Boolean)]) {
         assert.ok(parts.length>0,question.id)
         for(const part of parts) {
           const ids=Buffer.from(part,'base64')

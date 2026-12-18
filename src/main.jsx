@@ -2,7 +2,7 @@ import React, {useEffect, useState, useMemo} from 'react'
 import {createRoot} from 'react-dom/client'
 import {LayoutDashboard,BookOpen,ClipboardList,SquareTerminal,Headphones,AudioLines,ChartNoAxesColumn,Bookmark,Settings,Flame,Search,Menu,CalendarDays,ArrowUpRight,ChevronRight,GraduationCap,X} from 'lucide-react'
 import {Context,useApp,go,guide,niceDate,Dialog,DomainIcon,labKey} from './shared'
-import {localDay,makeSession,summarize,streak} from './engine.mjs'
+import {localDay,makeSession,summarize,streak,restorePractice,complete} from './engine.mjs'
 import {Dashboard, Progress, Bookmarks, SettingsPage} from './Dashboard'
 import {Study, Labs, Media} from './Library'
 import {Practice, Session, Result} from './Practice'
@@ -23,7 +23,7 @@ const pages = [
   ['session','Practice',ClipboardList,Session],
   ['result','Session results',ClipboardList,Result]
 ]
-const key = 'cloudprep.az400.v1'
+const key = 'cloudprep.az400.v2'
 const initial = {records:{}, days:{}, saved:[], learned:[], history:[], goal:20, exam:'', active:null, rate:1, oral:{}, name:''}
 function read(k, fallback) {
   try {return JSON.parse(localStorage.getItem(k)) ?? fallback} catch {return fallback}
@@ -78,7 +78,7 @@ function Overlay({kind,close}) {
 }
 
 function App({bank}) {
-  const [state,setState] = useState(()=>({...initial,...read(key,{})}))
+  const [state,setState] = useState(()=>restorePractice(bank,{...initial,...(read(key,null)??read('cloudprep.az400.v1',{}))}))
   const [path,setPath] = useState(location.hash)
   const [open,menu] = useState(false)
   const [overlay,modal] = useState('')
@@ -109,6 +109,25 @@ function App({bank}) {
   const [route,sub=''] = path.replace(/^#\/?/,'').split('/')
   const [current,label,,Page] = pages.find(([p])=>p===route)||pages[0]
   useEffect(()=>{document.title=label+' · AZ-400 CloudPrep'},[label])
+  // Keep the mock deadline active even when the learner uses Save & exit.
+  // The session page handles its own countdown and navigation to results.
+  const deadline=state.active?.deadline
+  useEffect(()=>{
+    if(!deadline||current==='session') return
+    const expire=()=>{
+      if(Date.now()<deadline) return
+      setState(prev=>prev.active?.deadline===deadline?
+        {...complete(prev,prev.active,bank,deadline),expiredResult:prev.active.start}:prev)
+      ask(null)
+    }
+    const timer=setTimeout(expire,Math.max(0,deadline-Date.now()))
+    document.addEventListener('visibilitychange',expire)
+    return ()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',expire)}
+  },[deadline,current,bank])
+  const expired=state.history.find(h=>h.start===state.expiredResult)
+  useEffect(()=>{
+    if(expired&&current==='result'&&sub===String(expired.start)) update({expiredResult:null})
+  },[expired,current,sub])
   const stats = useMemo(()=>summarize(bank,state.records),[bank,state.records])
   const labs = useMemo(()=>bank.labs.map(l=>({...l,done:read(labKey(l.slug),[]).length||0})),[bank,path,tick])
   const dayCount = streak(state.days)
@@ -130,10 +149,15 @@ function App({bank}) {
         <a className="avatar" href="#/settings" title="Profile settings">{state.name ? state.name.split(' ').filter(Boolean).map(s=>s[0]).slice(0,2).join('').toUpperCase() : <GraduationCap size={23}/>}</a>
       </header>
       {issue && <p role="alert">Browser storage is unavailable or full. Changes may be lost when you reload.</p>}
+      {expired&&current!=='session'&&current!=='result'&&
+        <div className="cp-expired between panel" role="status">
+          <a className="link" href={'#/result/'+expired.start}>Time expired. Review your mock exam <ChevronRight size={17}/></a>
+          <button className="icon" aria-label="Dismiss mock result" onClick={()=>update({expiredResult:null})}><X size={16}/></button>
+        </div>}
       <Page key={path}/>
     </div>
     {overlay && <Overlay key={overlay} kind={overlay} close={()=>modal('')}/>}
-    {confirm && <Dialog title="A session is in progress" close={()=>ask(null)}>
+    {confirm && state.active && <Dialog title="A session is in progress" close={()=>ask(null)}>
       <p>Resume {state.active.title} or replace it with {confirm.title}. Previously checked answers will still count toward your progress. Unsubmitted answers will be lost.</p>
       <div className="buttons"><button className="primary" onClick={()=>{ask(null);go('session')}}>Resume session</button><button className="secondary" onClick={()=>start(confirm,true)}>Start new session</button></div>
     </Dialog>}
@@ -147,6 +171,7 @@ async function load(path) {
 }
 const root = createRoot(document.querySelector('#root'))
 Promise.all([load('data/bank.json'),load('data/lessons.json'),load('media/clips.json')]).then(([bank,lessons,clips])=>{
+  bank.caseById = Object.fromEntries(bank.studies.map(study=>[study.id,study]))
   bank.byId = Object.fromEntries(bank.questions.map(q=>[q.id,q]))
   bank.topics = Object.fromEntries(bank.themes.map(t=>[t.id,t]))
   bank.lessons = Object.fromEntries(lessons.map(l=>[l.theme,l]))
