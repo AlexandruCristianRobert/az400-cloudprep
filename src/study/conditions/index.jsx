@@ -137,6 +137,7 @@ function Editor({mission:m}) {
       <details className="expr-keys">
         <summary>Insert a variable or function</summary>
         <p>Use single quotes for strings. Compare two values of the same type. This exercise accepts the functions below, plus true and false.</p>
+        <p>These examples use lowercase branch names. Azure expressions such as eq() ignore case. Git can treat main and MAIN as different branches.</p>
         <div className="row">{snippets.map(s=><button type="button" key={s} onClick={()=>insert(s)}>{s}</button>)}</div>
       </details>
       <div className="row">
@@ -151,7 +152,7 @@ function Editor({mission:m}) {
         <section className="panel expr-results">
           <h3>Test against {fixtures.length} runs</h3>
           <p>Trace one condition from <b>Verify</b> to <b>{m.job}</b>. Try the starter first, inspect a mismatch, then change the expression.</p>
-          <div className="expr-samples">{[0,1,2,4,10,15,37].map(index=><div key={index}>
+          <div className="expr-samples">{[0,1,2,4,14,21,51].map(index=><div key={index}>
             <code>{fixtures[index].branch}</code><small>{fixtures[index].status}{index===4?' then canceled':''}</small>
           </div>)}</div>
           <p>One stage, two jobs. The parent stage is running. Verify always starts. The model tests eligibility for the next job, including a cancellation after Verify.</p>

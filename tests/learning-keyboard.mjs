@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
 import {preview} from 'vite'
-import {missions} from '../src/study/conditions/missions.mjs'
+import {missions,fixtures} from '../src/study/conditions/missions.mjs'
 import incidents from '../study/fieldwork/index.mjs'
 import {button,stored} from './practice-helpers.mjs'
 const server=await preview({base:'/cloudprep/',build:{outDir:process.env.TEST_DIST||'dist'},preview:{host:'127.0.0.1',port:44261}})
@@ -102,7 +102,7 @@ try {
     await page.locator('.expr-trace').waitFor()
     await use('Next run')
     await use('Show all runs')
-    assert.equal(await page.locator('.expr-results option').count(),60)
+    assert.equal(await page.locator('.expr-results option').count(),fixtures.length)
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
     await editor.fill('and(succeeded(),')
     await press('Control+Enter')

@@ -58,7 +58,7 @@ function Workshops() {
       <span>{w.title}<small>{w.description}</small></span><small>{w.minutes} min</small><ChevronRight size={16}/>
     </a>)}
     <h3>Write your own conditions</h3>
-    <p>Type an Azure Pipelines job condition, run it against 60 builds and inspect the first mismatch.</p>
+    <p>Type an Azure Pipelines job condition. Test it against different branches, triggers and job results, then inspect the first mismatch.</p>
     {Object.values(writing).map(([id,title,description])=><a key={id} className="line sp-lab-link" href={'#/study/write/'+id}>
       {state.workshops?.['write-'+id]?.solved?<CheckCircle2 className="green" aria-label="Solved"/>:<FileCode2 size={22}/>}
       <span>{title}<small>{description}</small></span><small>10 min</small><ChevronRight size={16}/>

@@ -36,7 +36,7 @@ export default {
       { name: 'Safe deployment and recovery practices', url: 'https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments' },
       { name: 'Rolling deployments to virtual machines', url: 'https://learn.microsoft.com/en-us/azure/devops/pipelines/yaml-schema/jobs-deployment-strategy-rolling?view=azure-pipelines' }
     ],
-    transfer: ['cp-slot-settings', 'cp-preview-blocker', 'cp-swap-back', 'cp-swap-order', 'cp-traffic-mixture']
+    transfer: ['cp-slot-settings', 'cp-regional-health', 'cp-canary-quantity', 'cp-preview-blocker', 'cp-traffic-mixture']
   },
 
   '3.6': {
@@ -82,6 +82,6 @@ export default {
       { name: 'Azure Web App deployment task', url: 'https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/azure-web-app-v1?view=azure-pipelines' },
       { name: 'Feature filters in App Configuration', url: 'https://learn.microsoft.com/en-us/azure/azure-app-configuration/howto-feature-filters' }
     ],
-    transfer: ['cp-ordered-releases', 'cp-lifecycle', 'cp-deployment-job', 'cp-migration-retry', 'cp-flag-filter']
+    transfer: ['cp-ordered-releases', 'cp-lifecycle', 'cp-migration-retry', 'cp-deployment-job', 'cp-flag-filter']
   }
 }

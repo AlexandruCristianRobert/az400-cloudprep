@@ -870,7 +870,7 @@ condition: not(contains(variables['Build.SourceVersionMessage'], '[skip deploy]'
      code:`  - script: ./deploy.sh
     condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))`}
   ],
-  tip:`Expect a question where a deploy step runs after a failed build. The fix is adding <code>succeeded()</code> inside <code>and(...)</code>. For "always publish test results, even on failure", use <code>succeededOrFailed()</code> or <code>always()</code>.`,
+  tip:`A custom condition replaces the default success check. Combine <code>succeeded()</code> with the branch comparison before deploying. For reports, <code>succeededOrFailed()</code> excludes cancellation. Use <code>always()</code> when cancellation should also qualify, provided the parent job runs.`,
   exercise:{
     task:`After the build and test steps, add these steps with the right <code>condition</code>:
       <ul class="tips">
@@ -879,7 +879,7 @@ condition: not(contains(variables['Build.SourceVersionMessage'], '[skip deploy]'
         <li><code>Integration tests</code>: runs when previous steps succeeded <b>and</b> it's <b>not</b> a pull request build</li>
         <li><code>Deploy</code>: runs when previous steps succeeded <b>and</b> the branch is <code>refs/heads/main</code></li>
       </ul>
-      Use them as the <code>displayName</code> of each step.`,
+      Use these exact step names as <code>displayName</code>. For the last two conditions, combine <code>succeeded()</code> with one comparison inside <code>and()</code> on a single line. Use bracket notation for dotted variable names. This exercise checks the specified form.`,
     starter:`trigger:
   - main
 
@@ -896,8 +896,8 @@ steps:
     checks:[
       {l:"'Publish test results' has condition: always()", t:a => a.item("steps",{displayName:/test results/i,condition:/^always\(\)$/})},
       {l:"'Notify on failure' has condition: failed()", t:a => a.item("steps",{displayName:/failure/i,condition:/^failed\(\)$/})},
-      {l:"'Integration tests' uses and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))", t:a => a.item("steps",{displayName:/integration/i,condition:/^and\(/}) && a.item("steps",{displayName:/integration/i,condition:/succeeded\(\)/}) && a.item("steps",{displayName:/integration/i,condition:/ne\(\s*variables(\[\s*'Build\.Reason'\s*\]|\.Build\.Reason)\s*,\s*'PullRequest'\s*\)/i})},
-      {l:"'Deploy' uses and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))", t:a => a.item("steps",{displayName:/^deploy/i,condition:/^and\(/}) && a.item("steps",{displayName:/^deploy/i,condition:/succeeded\(\)/}) && a.item("steps",{displayName:/^deploy/i,condition:/eq\(\s*variables(\[\s*'Build\.SourceBranch'\s*\]|\.Build\.SourceBranch)\s*,\s*'refs\/heads\/main'\s*\)/i})}
+      {l:"'Integration tests' uses and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))", t:a => a.item("steps",{displayName:/^integration tests$/i,condition:/^and\s*\(\s*(?:succeeded\s*\(\s*\)\s*,\s*ne\s*\(\s*variables\s*\[\s*'Build\.Reason'\s*\]\s*,\s*'PullRequest'\s*\)|ne\s*\(\s*variables\s*\[\s*'Build\.Reason'\s*\]\s*,\s*'PullRequest'\s*\)\s*,\s*succeeded\s*\(\s*\))\s*\)$/i})},
+      {l:"'Deploy' uses and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))", t:a => a.item("steps",{displayName:/^deploy$/i,condition:/^and\s*\(\s*(?:succeeded\s*\(\s*\)\s*,\s*eq\s*\(\s*variables\s*\[\s*'Build\.SourceBranch'\s*\]\s*,\s*'refs\/heads\/main'\s*\)|eq\s*\(\s*variables\s*\[\s*'Build\.SourceBranch'\s*\]\s*,\s*'refs\/heads\/main'\s*\)\s*,\s*succeeded\s*\(\s*\))\s*\)$/i})}
     ],
     hint:`<code>condition</code> lines up with <code>script</code> and <code>displayName</code>. Inside expressions, read variables with <code>variables['Name']</code> and put strings in single quotes.`,
     solution:`trigger:

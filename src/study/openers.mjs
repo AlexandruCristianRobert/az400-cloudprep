@@ -2,7 +2,7 @@
 // separate from graded questions and delayed recall.
 export const openers={
   yaml:{
-    caption:'Azure Pipelines · push to main',nodes:['Build','Tests','Deploy'],warn:1,
+    caption:'Azure Pipelines · steps in one job on main',nodes:['Build','Tests','Deploy'],warn:1,
     rule:"condition: eq(variables['Build.SourceBranch'],\n              'refs/heads/main')",
     prompt:'Tests failed. With this condition, does Deploy run?',
     options:['It runs','It skips'],right:0,result:'Runs',
@@ -11,7 +11,7 @@ export const openers={
     corrected:'Skipped'
   },
   runners:{
-    caption:'Agent pool · two parallel jobs',nodes:['Job A','Job B','Job C'],warn:1,
+    caption:'Agent pool · independent jobs, two slots',nodes:['Job A','Job B','Job C'],warn:1,
     rule:'A → online Linux agent\nB → online Windows agent\nC → needs macOS',
     prompt:'B failed and its Windows agent is free. Can C start?',
     options:['Yes','No'],right:1,result:'Waiting',
@@ -71,7 +71,7 @@ export const openers={
     options:['35 minutes','40 minutes'],right:0,result:'35 min',
     why:'You have 70 working minutes after reserving review time. Half of those 70 minutes is 35. This timing is for the local mock.'},
   repair:{
-    caption:'Release repair · changed requirement',nodes:['Tests','Result','Publish'],warn:0,
+    caption:'Release repair · steps in one job',nodes:['Tests','Result','Publish'],warn:0,
     rule:'Tests failed. Keep the report.\nBlock production on test failure.',
     prompt:'Use succeededOrFailed() on which Azure Pipelines step?',
     options:['Deployment','Publish results'],right:1,result:'Yes',

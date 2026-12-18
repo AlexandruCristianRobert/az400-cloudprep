@@ -57,3 +57,13 @@ test('each mission has runnable broken code, a working approach and alternatives
   assert.ok(!checkMission(release,'and(succeeded(), or('+branch+",startsWith(variables['Build.SourceBranch'],'refs/heads/release')))").passed)
   assert.ok(!checkMission(strict,strict.solution.replace("eq(dependencies.Verify.result, 'Succeeded')","succeeded()")).passed)
 })
+
+test('a condition must survive similar branch names, a new trigger and cancellation after a failed job',()=>{
+  const [,report,release,strict]=missions
+  for(const [m,source] of [
+    [strict,strict.solution.replace("eq(variables['Build.SourceBranch']", "startsWith(variables['Build.SourceBranch']")],
+    [strict,strict.solution.replace("in(variables['Build.Reason'], 'IndividualCI', 'BatchedCI')","notIn(variables['Build.Reason'], 'Schedule', 'Manual')")],
+    [release,release.solution.replace("startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')","contains(variables['Build.SourceBranch'], 'release/')")],
+    [report,'or(failed(), succeeded())']
+  ]) assert.ok(checkMission(m,source).errors.length>0,source)
+})

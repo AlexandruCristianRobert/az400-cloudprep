@@ -40,4 +40,7 @@ test('practice repairs point to real activities and no question has two override
   }
   assert.equal(remedy({id:'cp-output-job'}).href,'#/labs/yaml-pipelines/5')
   assert.equal(remedy({id:'cp-branch-only'}).href,'#/study/workshop/conditions')
+  assert.equal(remedy({id:'cp-stage-result'}).href,'#/labs/yaml-pipelines/5')
+  assert.equal(remedy({id:'cp-environment-review'}).href,'#/labs/deployment-implementation/2')
+  assert.equal(remedy({id:'cp-increment-scope'}).href,'#/labs/deployment-strategies/10')
 })

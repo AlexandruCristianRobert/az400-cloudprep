@@ -203,7 +203,7 @@ export default [
     ['condition-regression','A production job ran after its dependency failed. It should run only on main after success. Why did the branch test allow it?',
       ['A custom condition replaces the default success check','A condition automatically ignores failures on the default branch','The job name must match the stage name to inherit failure state','The full branch ref can be compared only at template expansion'],
       'The branch expression can evaluate to true after failure. Combine it with `succeeded()` using `and` so the dependency status remains part of the decision.',
-      code('Deployment job','- job: Publish\n  dependsOn: Verify\n  condition: eq(variables[\'Build.SourceBranch\'], \'refs/heads/main\')')]
+      code('Publish job','- job: Publish\n  dependsOn: Verify\n  condition: eq(variables[\'Build.SourceBranch\'], \'refs/heads/main\')')]
   ]),
   ...challenge('3.4','Triggers and reuse',[
     ['schedule-shadow','Nightly changes to this YAML have no effect. The saved pipeline UI still contains a Friday schedule. Which two actions restore the intended schedule and run it even on a quiet night?',

@@ -53,7 +53,8 @@
   "3.6": [
     {"slug":"azure-pipelines","index":10,"title":"Deployment jobs & environments","exercises":[10]},
     {"slug":"deployment-implementation","index":5,"title":"Container deployments","exercises":["cd1","cd2","cd3","cd4","cd5","cd6"]},
-    {"slug":"deployment-implementation","index":8,"title":"Database deployments","exercises":["db1","db2","db3","db4","db5","db6"]}
+    {"slug":"deployment-implementation","index":8,"title":"Database deployments","exercises":["db1","db2","db3","db4","db5","db6"]},
+    {"slug":"deployment-implementation","index":1,"title":"Environments, checks & locks","exercises":["en1","en2","en3","en4","en5","en6"]}
   ],
   "3.7": [
     {"slug":"iac","index":7,"title":"Deploying IaC from pipelines","exercises":["pl1","pl2","pl3","pl4","pl5"]},

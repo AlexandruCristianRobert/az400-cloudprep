@@ -7,7 +7,7 @@ const exact="eq(dependencies.Verify.result, 'Succeeded')"
 const auto="in(variables['Build.Reason'], 'IndividualCI', 'BatchedCI')"
 
 export const missions=[
-  {id:'guard',job:'Deploy',title:'Protect the main branch',theme:'3.4',
+  {id:'guard',job:'Ship',title:'Protect the main branch',theme:'3.4',
     goal:'Deploy from main only. Accept success with or without issues. Stop if Verify fails or the run is canceled.',
     starter:main,solution:success,
     hint:'The existing expression checks the branch. What happened to the default rule about the previous job?',
@@ -37,16 +37,20 @@ const samples=[
   ['refs/heads/release/2.1','BatchedCI'],['refs/heads/release-old','IndividualCI'],
   ['refs/heads/main','BatchedCI'],['refs/heads/main','Schedule'],['refs/heads/main','Manual'],
   ['refs/tags/main','Manual'],['refs/pull/42/merge','PullRequest'],['refs/heads/fix/main','BatchedCI'],
-  ['refs/heads/release/hotfix','IndividualCI'],['refs/heads/maintenance','Manual']
+  ['refs/heads/release/hotfix','IndividualCI'],['refs/heads/maintenance','IndividualCI'],
+  ['refs/heads/main','BuildCompletion'],['refs/heads/main','ResourceTrigger'],
+  ['refs/heads/main-old','BatchedCI'],['refs/heads/prerelease/2.1','IndividualCI'],
+  ['refs/tags/release/2.1','IndividualCI'],['refs/heads/release/2.1','Manual'],
+  ['refs/heads/release/2.1','Schedule'],['refs/heads/release/2.1','ResourceTrigger']
 ]
 const outcomes=[
   ['Succeeded',false],['Failed',false],['SucceededWithIssues',false],
-  ['Canceled',true],['Succeeded',true]
+  ['Canceled',true],['Succeeded',true],['Failed',true],['SucceededWithIssues',true]
 ]
 export const fixtures=samples.flatMap(([branch,reason])=>outcomes.map(([status,canceled])=>({branch,reason,status,canceled})))
 
 function target(id,{branch,reason,status,canceled}) {
-  if(canceled) return [false,status==='Succeeded'?'Verify finished first, then the run was canceled. The release must still stop.':'This run was canceled. Every policy here requires the job to stay off.']
+  if(canceled) return [false,status==='Canceled'?'Verify was canceled. This policy requires the next job to stay off.':'Verify finished first, then the run was canceled. Its result is still '+status+', but the next job must stop.']
   if(id==='report') return [true,status==='Failed'?'Failed tests are exactly when the report matters.':'The run is still active. Reports are required on all branches.']
   if(status==='Failed') return [false,'Verify failed. A matching branch alone cannot authorize this job.']
   if(branch!=='refs/heads/main'&&!(id==='release'&&branch.startsWith('refs/heads/release/')))

@@ -37,6 +37,6 @@ export default {
       { name: 'Job and stage conditions', url: 'https://learn.microsoft.com/en-us/azure/devops/pipelines/process/conditions?view=azure-devops' },
       { name: 'Reusable YAML templates', url: 'https://learn.microsoft.com/en-us/azure/devops/pipelines/process/templates?view=azure-devops' }
     ],
-    transfer: ['cp-runtime-structure', 'cp-output-job', 'cp-expression-time', 'cp-stage-result', 'cp-condition-regression']
+    transfer: ['cp-runtime-structure', 'cp-output-job', 'cp-stage-result', 'cp-expression-time', 'cp-condition-regression']
   }
 }

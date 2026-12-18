@@ -2,7 +2,7 @@
 // constraint. In particular, turn a tempting answer into the correct one.
 export const variations={
   yaml:{
-    caption:'Azure Pipelines · successful tests on a feature branch',
+    caption:'Azure Pipelines · same job, new branch',
     rule:"condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))",
     warn:undefined,
     prompt:'The repaired condition is in place. Tests passed on feature/cart. Does Deploy run?',
@@ -69,10 +69,10 @@ export const variations={
     options:['30 minutes','40 minutes'],right:0,result:'30 min',
     why:'You have 60 minutes to answer 40 questions. At 90 seconds per question, the first 20 take 30 minutes.'},
   repair:{
-    caption:'Azure Pipelines · only the deployment step',
+    caption:'Azure Pipelines · same job, deployment step',
     rule:'Tests failed. Reports published.\nProduction must stay unchanged.',
     nodes:['Tests','Report','Deploy'],
-    prompt:'Which job condition skips deployment after a failure?',
+    prompt:'Which step condition skips deployment after a failure?',
     options:['succeededOrFailed()','succeeded()'],right:1,result:'Skipped',
     why:'Only succeeded() requires success here. succeededOrFailed() would also allow the failed test result.'},
   final:{
