@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
+import { studyLab } from './lab-links.mjs'
 
 const source = process.argv[2]
 assert.ok(source, 'Usage: node scripts/import.mjs <AZ-400 folder>')
@@ -90,7 +91,7 @@ function importLab(slug, path) {
     .replace('$("#side").classList.remove("open");', 'if (side.classList.contains("open")) showMenu(false);')
     .replace('</style>', labStyles + '</style>')
   assert.ok(html.includes(drawer) && html.includes(labNav), 'Unknown navigation markup in ' + path)
-  outputs.set('labs/' + slug + '.html', html)
+  outputs.set('labs/' + slug + '.html', studyLab(html,slug))
   return count
 }
 

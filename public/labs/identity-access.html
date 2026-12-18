@@ -299,7 +299,7 @@ Entra ID: is there a federated credential with this issuer + subject + audience?
   │ 3 yes → short-lived access token for the app / managed identity
   ▼
 az / Azure PowerShell / deploy actions run with the identity's RBAC roles`},
-    {h:"GitHub Actions: subject claims", p:`The <b>subject</b> in a standard federated credential must match the token exactly (no wildcards). It depends on how the job runs:`,
+    {h:"GitHub Actions: subject claims", p:`The <b>subject</b> in a standard federated credential must match the token exactly (no wildcards). These exercises use an older GitHub.com repository with the original name-based subject. Repositories created, transferred or renamed after July 15, 2026 use immutable IDs by default, for example <code>repo:contoso@123/shop@456:environment:production</code>. Older repositories may opt in. Always match the actual <code>sub</code> in the token. The job context determines the suffix.`,
      lang:"text", code:`Job uses an environment         repo:contoso/shop:environment:production
 Push to a branch                repo:contoso/shop:ref:refs/heads/main
 Push of a tag                   repo:contoso/shop:ref:refs/tags/v2.0.0
@@ -345,14 +345,14 @@ Convert     existing secret-based ARM connections can be converted to WIF`,
      hint:`Identity first, then trust, then authorization in Azure, then the GitHub side.`,
      why:`The identity must exist before it can hold a federated credential. The federated credential establishes trust (who may sign in), the role assignment decides what it may do, and only then does the workflow need the IDs, the <code>id-token: write</code> permission and <code>azure/login</code>.`},
     {id:"wif2", type:"fill", title:"Write the subject claims", mono:true,
-     q:`Repository <code>contoso/shop</code>. Fill in the rest of each federated credential subject.`,
+     q:`The older repository <code>contoso/shop</code> uses name-based subjects. Fill in the rest of each federated credential subject.`,
      tpl:`Push to the main branch            repo:contoso/shop:[[0]]
 Job that uses environment production  repo:contoso/shop:[[1]]
 Workflow triggered by pull_request    repo:contoso/shop:[[2]]
 Push of the tag v2.0.0                repo:contoso/shop:[[3]]`,
      blanks:[["ref:refs/heads/main"],["environment:production"],["pull_request"],["ref:refs/tags/v2.0.0"]],
      hint:`Branches and tags use the full Git ref after <code>ref:</code>. Environments use <code>environment:</code>. Pull requests have a fixed suffix.`,
-     why:`GitHub builds the <code>sub</code> claim as <code>repo:OWNER/REPO:</code> plus the context: <code>ref:refs/heads/BRANCH</code>, <code>ref:refs/tags/TAG</code>, <code>environment:NAME</code> or <code>pull_request</code>. A standard federated credential must match it exactly.`},
+     why:`For this older repository, the <code>sub</code> claim uses <code>repo:OWNER/REPO:</code> plus the context: <code>ref:refs/heads/BRANCH</code>, <code>ref:refs/tags/TAG</code>, <code>environment:NAME</code> or <code>pull_request</code>. A standard federated credential must match it exactly.`},
     {id:"wif3", type:"text", lang:"yaml", title:"Write the OIDC deploy workflow",
      q:`Write <code>.github/workflows/deploy.yml</code>:
       <ul class="tips">
@@ -396,7 +396,7 @@ jobs:
           client-id: \${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: \${{ secrets.AZURE_TENANT_ID }}
           subscription-id: \${{ secrets.AZURE_SUBSCRIPTION_ID }}`,
-     why:`<code>id-token: write</code> lets the job request the OIDC token; <code>contents: read</code> keeps checkout working, because setting any permission sets every unlisted one to <code>none</code>. <code>azure/login</code> with the three IDs (and no <code>creds</code>) switches to OIDC. Because the job uses <code>environment: production</code>, the federated credential's subject must be <code>repo:OWNER/REPO:environment:production</code>.`},
+     why:`<code>id-token: write</code> lets the job request the OIDC token; <code>contents: read</code> keeps checkout working, because setting any permission sets every unlisted one to <code>none</code>. <code>azure/login</code> with the three IDs (and no <code>creds</code>) switches to OIDC. Because the job uses <code>environment: production</code>, match the environment subject, <code>repo:OWNER/REPO:environment:production</code> for this legacy format.`},
     {id:"wif4", type:"lines", title:"Spot the errors in the OIDC workflow",
      q:`This workflow is meant to sign in to Azure with OIDC and no secret. Click the <b>two</b> faulty lines.`,
      code:[
@@ -1546,7 +1546,8 @@ function startApp(){
     set(k, v){ try { localStorage.setItem("az400:lab:identity-access:" + k, JSON.stringify(v)); } catch {} }
   };
   let done = store.get("done", []).filter(id => ALL_EX.some(e => e.id === id));
-  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const requestedModule = Number(new URLSearchParams(location.search).get("module"));
+  let current = Number.isInteger(requestedModule) && requestedModule > 0 && requestedModule <= MODULES.length ? requestedModule - 1 : Math.min(store.get("current", 0), MODULES.length - 1);
   const $ = s => document.querySelector(s);
   const state = {};   // exercise id → current answer
   const modDone = m => m.exercises.filter(e => done.includes(e.id)).length;
@@ -1589,7 +1590,7 @@ function startApp(){
           `<div class="ln" data-i="${i}" role="button" tabindex="0"><span class="no">${i + 1}</span><span>${esc(l) || " "}</span></div>`).join("")}</div>`;
       case "text":
         return `<textarea class="${ex.lang === "yaml" ? "" : "short"}" spellcheck="false" aria-label="Answer editor"></textarea>
-          <p class="edhelp">${ex.lang === "yaml" ? "Tab / Shift+Tab indent by 2 spaces · Enter keeps the indentation · " : ""}Ctrl+Enter checks your answer · your draft is saved automatically</p>`;
+          <p class="edhelp">${ex.lang === "yaml" ? "Ctrl+] indents by 2 spaces · Ctrl+[ unindents · Enter keeps the indentation · " : ""}Ctrl+Enter checks your answer · your draft is saved automatically</p>`;
     }
   }
 
@@ -1689,8 +1690,8 @@ function startApp(){
       ed.addEventListener("keydown", e => {
         if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(); return; }
         if (ex.lang !== "yaml") return;
-        if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); insert("  "); return; }
-        if (e.key === "Tab" && e.shiftKey){
+        if (e.ctrlKey && !e.altKey && e.key === "]"){ e.preventDefault(); insert("  "); return; }
+        if (e.ctrlKey && !e.altKey && e.key === "["){
           e.preventDefault();
           const s = ed.selectionStart, ls = ed.value.lastIndexOf("\n", s - 1) + 1;
           const n = ed.value.slice(ls, ls + 2).match(/^ {0,2}/)[0].length;

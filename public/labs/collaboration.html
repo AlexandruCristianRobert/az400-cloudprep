@@ -1679,7 +1679,8 @@ function startApp(){
   };
   const ALL = MODULES.flatMap(m => m.exercises.map(e => e.id));
   let done = store.get("done", []).filter(id => ALL.includes(id));
-  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const requestedModule = Number(new URLSearchParams(location.search).get("module"));
+  let current = Number.isInteger(requestedModule) && requestedModule > 0 && requestedModule <= MODULES.length ? requestedModule - 1 : Math.min(store.get("current", 0), MODULES.length - 1);
   const $ = s => document.querySelector(s);
   const KIND = {mcq:"Multiple choice", multi:"Select all that apply", text:"Short answer", code:"Write it"};
 
@@ -1714,7 +1715,7 @@ function startApp(){
       body = `<input class="answer" type="text" spellcheck="false" autocomplete="off" placeholder="${esc(ex.placeholder || "")}" aria-label="Your answer">`;
     } else {
       body = `<textarea spellcheck="false" aria-label="Answer editor"></textarea>
-        <p class="edhelp">Tab inserts 2 spaces · Ctrl+Enter checks your answer · your text is saved in this browser</p>`;
+        <p class="edhelp">Ctrl+] inserts 2 spaces · Ctrl+Enter checks your answer · your text is saved in this browser</p>`;
     }
     let sol = "";
     if (ex.kind === "code") sol = codeBlock(ex.solution, ex.lang);
@@ -1797,7 +1798,7 @@ function startApp(){
         };
         input.addEventListener("keydown", e => {
           if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(); return; }
-          if (e.key === "Tab" && !e.shiftKey){
+          if (e.ctrlKey && !e.altKey && e.key === "]"){
             e.preventDefault();
             if (!document.execCommand || !document.execCommand("insertText", false, "  ")){
               const s = input.selectionStart, en = input.selectionEnd;

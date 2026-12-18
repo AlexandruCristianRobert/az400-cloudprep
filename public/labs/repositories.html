@@ -1310,7 +1310,8 @@ function startApp(){
     set(k, v){ try { localStorage.setItem("az400:lab:repositories:" + k, JSON.stringify(v)); } catch {} }
   };
   let done = store.get("done", []).filter(id => ALL_EX.some(e => e.id === id));
-  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const requestedModule = Number(new URLSearchParams(location.search).get("module"));
+  let current = Number.isInteger(requestedModule) && requestedModule > 0 && requestedModule <= MODULES.length ? requestedModule - 1 : Math.min(store.get("current", 0), MODULES.length - 1);
   const $ = s => document.querySelector(s);
   const state = {};   // exercise id → current answer
   const modDone = m => m.exercises.filter(e => done.includes(e.id)).length;

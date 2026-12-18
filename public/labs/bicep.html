@@ -1071,7 +1071,8 @@ const store = {
   set(k, v){ try { localStorage.setItem("az400:lab:bicep:"+k, JSON.stringify(v)); } catch {} }
 };
 let done = store.get("done", []);
-let current = Math.min(store.get("current", 0), LESSONS.length - 1);
+const requestedModule = Number(new URLSearchParams(location.search).get("module"));
+let current = Number.isInteger(requestedModule) && requestedModule > 0 && requestedModule <= LESSONS.length ? requestedModule - 1 : Math.min(store.get("current", 0), LESSONS.length - 1);
 
 /* ===================================================================
    RENDER
@@ -1111,7 +1112,8 @@ function renderLesson(){
     <section class="exercise ${done.includes(current) ? "solved" : ""}" id="ex">
       <h3>🧪 Exercise <span class="badge">Completed</span></h3>
       <div>${ex.task}</div>
-      <textarea id="editor" spellcheck="false"></textarea>
+      <textarea id="editor" spellcheck="false" aria-label="Answer editor"></textarea>
+      <small>Ctrl+] inserts 2 spaces</small>
       <div class="btns">
         <button class="btn primary" id="checkBtn">Check my answer</button>
         <button class="btn" id="hintBtn">Hint</button>
@@ -1132,7 +1134,7 @@ function renderLesson(){
   ed.value = saved !== null ? saved : ex.starter;
   ed.addEventListener("input", () => store.set("code:"+current, ed.value));
   ed.addEventListener("keydown", e => {
-    if (e.key === "Tab"){
+    if (e.ctrlKey && !e.altKey && e.key === "]"){
       e.preventDefault();
       const s = ed.selectionStart, en = ed.selectionEnd;
       ed.value = ed.value.slice(0, s) + "  " + ed.value.slice(en);

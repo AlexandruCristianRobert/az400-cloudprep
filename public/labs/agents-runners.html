@@ -1880,7 +1880,8 @@ function startApp(){
     set(k, v){ try { localStorage.setItem("az400:lab:agents-runners:" + k, JSON.stringify(v)); } catch {} }
   };
   let done = store.get("done", []).filter(id => ALL_EX.some(e => e.id === id));
-  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const requestedModule = Number(new URLSearchParams(location.search).get("module"));
+  let current = Number.isInteger(requestedModule) && requestedModule > 0 && requestedModule <= MODULES.length ? requestedModule - 1 : Math.min(store.get("current", 0), MODULES.length - 1);
   const $ = s => document.querySelector(s);
   const state = {};   // exercise id → current answer
   const modDone = m => m.exercises.filter(e => done.includes(e.id)).length;
@@ -1923,7 +1924,7 @@ function startApp(){
           `<div class="ln" data-i="${i}" role="button" tabindex="0"><span class="no">${i + 1}</span><span>${esc(l) || " "}</span></div>`).join("")}</div>`;
       case "text":
         return `<textarea class="${ex.lang === "yaml" ? "" : "short"}" spellcheck="false" aria-label="Answer editor"></textarea>
-          <p class="edhelp">${ex.lang === "yaml" ? "Tab / Shift+Tab indent by 2 spaces · Enter keeps the indentation · " : ""}Ctrl+Enter checks your answer · your draft is saved automatically</p>`;
+          <p class="edhelp">${ex.lang === "yaml" ? "Ctrl+] indents by 2 spaces · Ctrl+[ unindents · Enter keeps the indentation · " : ""}Ctrl+Enter checks your answer · your draft is saved automatically</p>`;
     }
   }
 
@@ -2023,8 +2024,8 @@ function startApp(){
       ed.addEventListener("keydown", e => {
         if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(); return; }
         if (ex.lang !== "yaml") return;
-        if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); insert("  "); return; }
-        if (e.key === "Tab" && e.shiftKey){
+        if (e.ctrlKey && !e.altKey && e.key === "]"){ e.preventDefault(); insert("  "); return; }
+        if (e.ctrlKey && !e.altKey && e.key === "["){
           e.preventDefault();
           const s = ed.selectionStart, ls = ed.value.lastIndexOf("\n", s - 1) + 1;
           const n = ed.value.slice(ls, ls + 2).match(/^ {0,2}/)[0].length;

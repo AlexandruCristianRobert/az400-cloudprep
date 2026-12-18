@@ -1642,7 +1642,8 @@ function startApp(){
     set(k, v){ try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch {} }
   };
   let done = store.get("done", []).filter(id => ALL_EX.some(e => e.id === id));
-  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const requestedModule = Number(new URLSearchParams(location.search).get("module"));
+  let current = Number.isInteger(requestedModule) && requestedModule > 0 && requestedModule <= MODULES.length ? requestedModule - 1 : Math.min(store.get("current", 0), MODULES.length - 1);
   const $ = s => document.querySelector(s);
   const state = {};
   const modDone = m => m.exercises.filter(e => done.includes(e.id)).length;
@@ -1683,7 +1684,7 @@ function startApp(){
           `<div class="ln" data-i="${i}" role="button" tabindex="0"><span class="no">${i + 1}</span><span>${esc(l) || " "}</span></div>`).join("")}</div>`;
       case "kql":
         return `<textarea class="kqled" spellcheck="false" aria-label="KQL query editor"></textarea>
-          <p class="edhelp">Tab inserts 2 spaces · Ctrl+Enter checks your answer · your draft is saved automatically · the checker forgives keyword casing and spacing, but the real Log Analytics engine is case-sensitive</p>`;
+          <p class="edhelp">Ctrl+] inserts 2 spaces · Ctrl+Enter checks your answer · your draft is saved automatically · the checker forgives keyword casing and spacing, but the real Log Analytics engine is case-sensitive</p>`;
     }
   }
 
@@ -1780,7 +1781,7 @@ function startApp(){
       ed.addEventListener("input", save);
       ed.addEventListener("keydown", e => {
         if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(); return; }
-        if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); insert("  "); }
+        if (e.ctrlKey && !e.altKey && e.key === "]"){ e.preventDefault(); insert("  "); }
       });
     }
 

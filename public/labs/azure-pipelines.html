@@ -1507,7 +1507,8 @@ function startApp(){
     set(k, v){ try { localStorage.setItem("az400:lab:azure-pipelines:" + k, JSON.stringify(v)); } catch {} }
   };
   let done = store.get("done", []);
-  let current = Math.min(store.get("current", 0), LESSONS.length - 1);
+  const requestedModule = Number(new URLSearchParams(location.search).get("module"));
+  let current = Number.isInteger(requestedModule) && requestedModule > 0 && requestedModule <= LESSONS.length ? requestedModule - 1 : Math.min(store.get("current", 0), LESSONS.length - 1);
   const $ = s => document.querySelector(s);
 
   function renderNav(){
@@ -1550,7 +1551,7 @@ function startApp(){
         <h3>🧪 Exercise <span class="badge">Completed</span></h3>
         <div>${ex.task}</div>
         <textarea id="editor" spellcheck="false" aria-label="YAML editor"></textarea>
-        <p class="edhelp">Tab / Shift+Tab indent by 2 spaces · Enter keeps the indentation · Ctrl+Enter checks your answer</p>
+        <p class="edhelp">Ctrl+] indents by 2 spaces · Ctrl+[ unindents · Enter keeps the indentation · Ctrl+Enter checks your answer</p>
         <div class="btns">
           <button class="btn primary" id="checkBtn">Check my answer</button>
           <button class="btn" id="hintBtn">Hint</button>
@@ -1590,8 +1591,8 @@ function startApp(){
     ed.addEventListener("input", save);
     ed.addEventListener("keydown", e => {
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(); return; }
-      if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); insert("  "); return; }
-      if (e.key === "Tab" && e.shiftKey){
+      if (e.ctrlKey && !e.altKey && e.key === "]"){ e.preventDefault(); insert("  "); return; }
+      if (e.ctrlKey && !e.altKey && e.key === "["){
         e.preventDefault();
         const s = ed.selectionStart, ls = ed.value.lastIndexOf("\n", s - 1) + 1;
         const n = ed.value.slice(ls, ls + 2).match(/^ {0,2}/)[0].length;

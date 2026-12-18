@@ -1201,7 +1201,8 @@ function startApp(){
     set(k, v){ try { localStorage.setItem("az400:lab:devops-metrics:" + k, JSON.stringify(v)); } catch {} }
   };
   let solved = store.get("done", []).filter(id => ALL_EX.includes(id));
-  let current = Math.min(store.get("current", 0), MODULES.length - 1);
+  const requestedModule = Number(new URLSearchParams(location.search).get("module"));
+  let current = Number.isInteger(requestedModule) && requestedModule > 0 && requestedModule <= MODULES.length ? requestedModule - 1 : Math.min(store.get("current", 0), MODULES.length - 1);
   const $ = s => document.querySelector(s);
   const modDone = m => m.exercises.every(e => solved.includes(e.id));
 
@@ -1229,7 +1230,7 @@ function startApp(){
       return `<table class="match">${ex.items.map((it, i) => `<tr data-r="${i}"><td>${it.l}</td><td><select aria-label="Answer ${i + 1}"><option value="">— choose —</option>${ex.options.map(o => `<option>${esc(o)}</option>`).join("")}</select></td></tr>`).join("")}</table>`;
     if (ex.type === "code")
       return `<textarea spellcheck="false" aria-label="${ex.lang === "odata" ? "OData" : "WIQL"} editor"></textarea>
-        <p class="edhelp">Tab indents by 2 spaces · Ctrl+Enter checks your answer · the checker is case-insensitive for keywords and ignores extra whitespace</p>`;
+        <p class="edhelp">Ctrl+] inserts 2 spaces · Ctrl+Enter checks your answer · the checker is case-insensitive for keywords and ignores extra whitespace</p>`;
     return "";
   }
 
@@ -1285,7 +1286,7 @@ function startApp(){
         ed.addEventListener("input", () => store.set("code:" + ex.id, ed.value));
         ed.addEventListener("keydown", e => {
           if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); check(ex, card); return; }
-          if (e.key === "Tab"){
+          if (e.ctrlKey && !e.altKey && e.key === "]"){
             e.preventDefault();
             const s = ed.selectionStart, en = ed.selectionEnd;
             ed.value = ed.value.slice(0, s) + "  " + ed.value.slice(en);
