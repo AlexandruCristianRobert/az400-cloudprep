@@ -307,7 +307,12 @@ try {
     const Native=window.Audio
     window.Audio=class extends Native {constructor(...args){super(...args);this.muted=true}}
   })
-  if(!live) await page.clock.install({time:new Date('2026-12-18T07:30:00Z')})
+  // Keep the same first-day assignments when the test is run later or
+  // close to midnight. The three-hour pacing uses the Node wall clock.
+  const startOfDay=Date.parse('2026-12-18T00:00:00+02:00')
+  const latestStart=Date.parse('2026-12-18T20:59:00+02:00')
+  if(!live||Date.now()<startOfDay||Date.now()>latestStart)
+    await page.clock.install({time:new Date('2026-12-18T07:30:00Z')})
   started=Date.now()
   await page.goto(base+'#/study')
   await page.locator('.sp-feature').waitFor()

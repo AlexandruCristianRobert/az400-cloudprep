@@ -47,7 +47,9 @@ Each simulation contains three challenges. Saving a draft or solving a challenge
 
 The mock draws 5, 5, 21, 5 and 4 questions from the five domains, in order of the [Microsoft study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-400). The time limit and raw score are practice settings. They do not predict a scaled Microsoft exam score. Incomplete answers receive no credit. Leaving a question blank preserves its previous study record and does not add an attempted question to your daily goal. Leaving the session does not stop the clock. If the browser closes, the app checks the deadline when it opens again.
 
-The review page prioritizes the topic with the most misses, breaking ties by the proportion missed. Use the lesson or related simulation, then try up to five previously unseen questions. After a clean set, fresh challenges are suggested where available. Self-paced checks count immediately. Mock answers count at submission. A miss returns to the review queue right away. Repeated correct answers schedule review after 1, 3, 7, 14 and 30 days.
+The review page prioritizes the topic with the most misses, breaking ties by the proportion missed. Use the suggested lesson, workshop or lab, then try up to five previously unseen questions. Guided review combines wrong answers, incomplete responses, flags and guesses. It saves your place without changing your score. A rule is saved only when you choose **Save rule**.
+
+Self-paced checks count immediately. Mock answers count at submission. **I’m unsure** gives full credit for a correct answer and keeps the question for review. A miss is due immediately. Review samples familiar skills while retaining mistakes and uncertain answers. Correct answers on later due dates advance the intervals through 1, 3, 7, 14 and 30 days. See [how progress is measured](study-path.md#what-progress-means).
 
 ## Authoring
 
