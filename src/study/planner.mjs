@@ -1,6 +1,7 @@
 import {localDay,dueIds} from '../engine.mjs'
 import {units,finish,examDay,openDay,diagnostic,handoffs,ms,themes,labUrl,writing} from './course.mjs'
 import labTargets from '../../study/labs.json' with {type:'json'}
+import {reviewList} from '../practice/debrief.mjs'
 
 export const launchDate='2026-12-31'
 export const lastDate='2027-01-31'
@@ -152,7 +153,9 @@ export function agenda({bank,state,labs=[],workshops=[],simulations=[]},schedule
   const {date,id:unit}=day
   const log=state.studyLog||{}
   const activities=[]
-  const budget=Math.min(state.plan.minutes,unit==='final'?45:unit==='exam'?10:Infinity)
+  const override=state.dailyMinutes?.[date]
+  const available=budgets.includes(override)?override:state.plan.minutes
+  const budget=Math.min(available,unit==='final'?45:unit==='exam'?10:Infinity)
   const studyTime=budget-5*(Math.ceil(budget/60)-1)
   const add=task=>{if(task) activities.push(task)}
   const data=evidence(bank,state)
@@ -168,7 +171,7 @@ export function agenda({bank,state,labs=[],workshops=[],simulations=[]},schedule
   const reviewKey=dayKey('review')
   const baseline=day.index===0&&unit!=='exam'&&unit!=='open'
   if(baseline) {
-    const n=budget>=60?10:budget===30?3:5
+    const n=log[dayKey('baseline')]?.count||(budget>=60?10:budget===30?3:5)
     add(daily('baseline','Find your starting point',n+' decisions'+(n>5?' across all five domains':'')+'. Use the explanations to find what needs work.',n*2,mixed(bank,state,n,true,date)))
   }
   if(unit==='mock'&&budget>=90) {
@@ -176,8 +179,8 @@ export function agenda({bank,state,labs=[],workshops=[],simulations=[]},schedule
     add({key,title:'Take the timed mock',description:'40 questions in 80 minutes. Flag guesses and review before submitting.',time:80,kind:'mock',done:!!log[key],
       session:{mode:'mock',title:'Mock exam',pathKey:key}})
     const result=state.history.find(r=>r.pathKey===key)
-    if(result) add({key:dayKey('debrief'),title:'Explain your flagged answers',time:20,kind:'reflect',href:'#/result/'+result.start,
-      description:'Open the review. Write a rule for each mistake or guess, then check it against the explanation.',done:!!log[dayKey('debrief')]})
+    if(result&&log[key]&&reviewList(bank,result).length) add({key:dayKey('debrief'),title:'Explain your misses and flags',time:20,kind:'reflect',href:'#/result/'+result.start+'/review',
+      description:'Compare your reasoning with each explanation. Save the rules you want to recall.',done:!!log[dayKey('debrief')]})
   }
   if(unit!=='exam'&&(due.length||log[reviewKey]||ahead)) {
     const n=log[reviewKey]?.count||due.length
@@ -213,7 +216,7 @@ export function agenda({bank,state,labs=[],workshops=[],simulations=[]},schedule
       const key=dayKey('target')
       const topic=log[key]?.topic||weakest.id
       const missed=data[topic].wrong
-      const n=budget>=90?5:3
+      const n=log[key]?.count||(budget>=90?5:3)
       const earlier=queue(bank,state,date).filter(id=>bank.byId[id].th===topic&&state.records[id].day<date).slice(0,Math.floor(n/2))
       const items=[...new Set([...earlier,...focusedIds(bank,state,topic,n)])].slice(0,n)
       const awaiting=baseline&&!log[dayKey('baseline')]&&!log[key]
@@ -239,7 +242,7 @@ export function agenda({bank,state,labs=[],workshops=[],simulations=[]},schedule
       add({key:'lab:'+target.slug+':'+target.index,title:target.title,topic:focus,kind:'lab',time:15,
         description:'Solve one exercise in this lab module.',done:labDone(labs,target),href:labUrl(target)})
     }
-    const count=unit==='final'?6:budget>=120?15:5
+    const count=log[dayKey('mixed')]?.count||(unit==='final'?6:budget>=120?15:5)
     if(unit!=='mock'||budget<90) add(daily('mixed','Mix the exam domains','Switch topics across '+count+' decisions. Look for the constraint that changes the answer.',count*2,mixed(bank,state,count,false,date)))
     if(day.topics.length) {
       const selected=state.plan.focus==='pipelines'&&!focus.startsWith('3.')?['3.4','3.5','3.6'][day.index%3]:focus

@@ -9,6 +9,8 @@ import {Brief, Evidence, Answers, Explanation, narration} from './Question'
 import {NextStep} from '../study/Plan'
 import {shortDate} from '../study/planner.mjs'
 import {remedy} from '../study/remedies.mjs'
+import Debrief from './Debrief.jsx'
+import {reviewList} from './debrief.mjs'
 
 function ReviewBody({q,item}) {
   const {bank}=useApp()
@@ -42,10 +44,13 @@ function ReviewItem({item,q,index,right}) {
 }
 
 export function Result() {
-  const {sub,state,bank,start}=useApp()
+  const {sub,detail,state,bank,start}=useApp()
   const h=state.history.find(x=>String(x.start)===sub)
   const [filter,choose]=useState('all')
   if(!h) return <a className="link" href="#/progress">View recent sessions</a>
+  const list=reviewList(bank,h)
+  const remaining=list.length-(h.reviewed||0)
+  if(detail==='review'&&list.length) return <Debrief session={h} list={list}/>
   const correct=x=>isRight(bank.byId[x.id],x.selected)
   const wrong=h.items.filter(x=>!correct(x))
   const flags=h.items.filter(x=>x.flagged)
@@ -67,6 +72,7 @@ export function Result() {
     <section className="panel pad stack">
       <h2>{h.title} · {score}% correct</h2>
       <Meter value={score}/>
+      {h.pathKey?.startsWith('baseline:')&&<small>This sample helps choose focused practice. It cannot predict your exam score.</small>}
       <p>{h.score} of {h.items.length} correct. {focus.missed?
         'Start with '+topic.name+'. You missed '+focus.missed+' of '+focus.total+' on this topic.':
         practice?'Revisit the decision you marked for review.':'You got them all. Try a new challenge or come back for spaced review.'}</p>
@@ -77,6 +83,14 @@ export function Result() {
       {mock&&<small>{h.finished-h.start>=4800000?'Time expired. ':'Elapsed time '+duration(Math.floor((h.finished-h.start)/1000))+'. '}
         {incomplete.length>0&&incomplete.length+' incomplete. '}This is a raw practice result. Microsoft uses scaled scores.</small>}
       {unsure.length>0&&<div>{unsure.length} marked unsure, including {unsure.filter(correct).length} correct. {!h.fromNotebook&&<a className="link" href="#/study/review">Open review notebook</a>}</div>}
+      {h.pathKey&&!mock&&<NextStep/>}
+      {remaining>0&&<div className="cp-debrief between wrap">
+        <div><strong>Revisit {remaining} {remaining===1?'decision':'decisions'}</strong>
+          <small>Explain your reasoning, then compare with the answer.</small></div>
+        <a className={mock?'primary':'secondary'} href={'#/result/'+h.start+'/review'}>
+          {h.reviewed?'Resume review':'Start guided review'}</a>
+      </div>}
+      {list.length>0&&!remaining&&<div className="row"><CheckCircle2 className="green" size={18}/>Guided review complete</div>}
       {h.fromNotebook&&<div className="sp-next between wrap">
         <a href="#/study/review" className="link">Return to review notebook</a>
         {nextId&&reviewIds(bank,state.records).has(nextId)&&<small>Scheduled for {shortDate(state.records[nextId].due)}</small>}
@@ -85,7 +99,7 @@ export function Result() {
         <span>{d.name}</span><Meter value={percent(d.correct,d.count)}/><strong>{d.correct} / {d.count}</strong>
       </div>)}</div>}
       <div className="row">
-        {!!wrong.length&&<button className="primary" onClick={()=>start({title:'Retry missed questions',mode:'retry',ids:wrong.map(x=>x.id)})}><RotateCcw size={16}/>Retry missed ({wrong.length})</button>}
+        {!!wrong.length&&<button className={h.pathKey||mock?'secondary':'primary'} onClick={()=>start({title:'Retry missed questions',mode:'retry',ids:wrong.map(x=>x.id)})}><RotateCcw size={16}/>Retry missed ({wrong.length})</button>}
         {!!focus.ids.length&&<button className="secondary" onClick={()=>start({title:topic.name,mode:'retry',ids:focus.ids})}>
           Try {focus.ids.length} new {focus.missed?'question':'challenge'}{focus.ids.length>1?'s':''}
         </button>}
@@ -93,7 +107,7 @@ export function Result() {
         <a className="link" href="#/practice">More practice</a>
       </div>
       {sim&&<SimulationLink sim={sim}/>}
-      {h.pathKey&&<NextStep/>}
+      {h.pathKey&&mock&&!remaining&&<NextStep/>}
     </section>
     <PanelTop title="Answer review">
       <select aria-label="Filter answers" value={filter} onChange={event=>choose(event.target.value)}>

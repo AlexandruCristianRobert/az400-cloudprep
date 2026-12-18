@@ -161,6 +161,12 @@ dialog:has(.cp-illustration) {width:min(94vw,1050px)}
 .cp-scores>div {display:grid;grid-template-columns:minmax(0,1fr) 26% 62px;align-items:center;gap:10px}
 .cp-scores strong {text-align:right;font-size:14px}
 .cp-results>.panelTop {margin-bottom:0}
+.cp-debrief {padding-block:15px;border-block:1px solid var(--border);gap:14px}
+.cp-debrief small {display:block;margin-top:3px}
+.cp-original {background:#f0f5fc;border-radius:12px;padding:14px 18px}
+.cp-original ol,.cp-reflect details ol {padding-left:22px;margin-top:8px;line-height:1.55}
+.cp-reflect textarea {width:100%;margin-top:8px;min-height:110px;resize:vertical;line-height:1.5;padding:12px;border:1px solid #aebed9;border-radius:9px}
+.cp-reflect button {width:fit-content}
 .cp-sim-link img {width:min(25%,80px);height:auto;aspect-ratio:16/9;border-radius:8px}
 .cp-progress-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,324px),1fr));column-gap:26px}
 .cp-results .cp-sim-link {border-top:1px solid var(--border);padding-bottom:0}

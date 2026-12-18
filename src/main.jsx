@@ -33,6 +33,10 @@ const initial = {records:{}, days:{}, saved:[], learned:[], history:[], goal:20,
 function read(k, fallback) {
   try {return JSON.parse(localStorage.getItem(k)) ?? fallback} catch {return fallback}
 }
+function loadProgress(bank,data) {
+  try {return initializePlan(restorePractice(bank,{...initial,...data}))}
+  catch {return initializePlan(initial)}
+}
 
 function Sidebar({current,show,close}) {
   const {state,modal} = useApp()
@@ -88,7 +92,8 @@ function Overlay({kind,close}) {
 }
 
 function App({bank}) {
-  const [state,setState] = useState(()=>initializePlan(restorePractice(bank,{...initial,...(read(key,null)??read('cloudprep.az400.v1',{}))})))
+  const [state,setState] = useState(()=>loadProgress(bank,read(key,null)??read('cloudprep.az400.v1',{})))
+  const synchronized=useRef(null)
   const [path,setPath] = useState(location.hash)
   const [open,menu] = useState(false)
   const opener=useRef(null)
@@ -109,9 +114,33 @@ function App({bank}) {
   const [issue,warn] = useState(false)
   const [tick,refresh] = useState(Date.now())
   const update = patch => setState(prev=>({...prev,...(typeof patch==='function'?patch(prev):patch)}))
-  useEffect(()=>{
-    try {localStorage.setItem(key,JSON.stringify(state))} catch {warn(true)}
+  useLayoutEffect(()=>{
+    const text=JSON.stringify(state)
+    if(text===synchronized.current) return
+    try {
+      localStorage.setItem(key,text)
+      synchronized.current=text
+      warn(false)
+    } catch {warn(true)}
   },[state])
+  // A second tab may be open on the plan or following the same session.
+  // Use only the latest local write. Do not echo it back to the sender.
+  useEffect(()=>{
+    function receive(event) {
+      if(event.key!==key&&event.key!==null) return
+      try {
+        if(event.storageArea!==localStorage) return
+        const text=localStorage.getItem(key)
+        if(text!==event.newValue||text===synchronized.current) return
+        const next=loadProgress(bank,text?JSON.parse(text):initial)
+        synchronized.current=JSON.stringify(next)
+        setState(next)
+        if(!text) {ask(null);modal('')}
+      } catch {warn(true)}
+    }
+    window.addEventListener('storage',receive)
+    return ()=>window.removeEventListener('storage',receive)
+  },[bank])
   useEffect(()=>{
     function navigate() {
       menu(false);modal('');ask(null);setPath(location.hash);window.scrollTo(0,0)

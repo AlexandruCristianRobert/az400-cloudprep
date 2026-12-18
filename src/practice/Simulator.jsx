@@ -1,6 +1,7 @@
 import React, {useState} from 'react'
 import {ArrowRight,BookOpen,Check,ChevronRight,CircleCheck,Lightbulb,Plane,Play,RotateCcw} from 'lucide-react'
 import {Back,useApp} from '../shared'
+import {NextStep,useDay} from '../study/Plan'
 import {checks,planBuild,routeTraffic,trafficSteps,assessRollout,initialQuery,queryFields,parseQuery,toQuery,runQuery,samples} from './simulations.mjs'
 import {Evidence,Reference} from './Question'
 import {Illustration} from './Illustration'
@@ -189,6 +190,8 @@ function Query({level,draft,edit,report}) {
 const labs={factory:Build,airfield:Canary,server:Query,depot:Board,circuit:Branch,access:Access}
 export function Simulator({sim}) {
   const {bank,state,update}=useApp()
+  const {tasks}=useDay()
+  const assigned=tasks.some(t=>t.key==='sim:'+sim.id)
   const progress=state.simulations?.[sim.id]||{}
   const index=progress.index||0
   const level=sim.levels[index]
@@ -216,6 +219,7 @@ export function Simulator({sim}) {
   return <div className="cp-simulator stack">
     <div className="between wrap">
       <Back to="practice/simulations">Simulations</Back>
+      {assigned&&<a href="#/study" className="link">Today’s plan <ArrowRight size={16}/></a>}
       <span className="row"><CircleCheck size={17}/>{done} / {sim.levels.length} solved</span>
     </div>
     <div className="sim-heading">
@@ -248,6 +252,7 @@ export function Simulator({sim}) {
           <a className="link" href="#/practice/simulations">More simulations <ArrowRight size={17}/></a>)}
       </div>}
     </section>
+    {assigned&&done===sim.levels.length&&<NextStep/>}
     <div className="between wrap">
       <a className="link" href={'#/study/'+sim.theme}><BookOpen size={16}/>{bank.topics[sim.theme].name}</a>
       <Reference id={sim.reference}/>

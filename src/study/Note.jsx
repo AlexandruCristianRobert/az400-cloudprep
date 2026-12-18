@@ -1,17 +1,17 @@
 import React,{useState} from 'react'
 import {useApp} from '../shared'
 
-export function Note({id}) {
+export function Note({id,draft=''}) {
   const {state,update}=useApp()
   const current=state.notes?.[id]||''
-  const [note,write]=useState(current)
+  const [note,write]=useState(current||draft)
   const [saved,report]=useState(false)
   const save=text=>{
     update(s=>({notes:{...s.notes,[id]:text.trim()||undefined}}))
     write(text.trim())
     report(true)
   }
-  return <details className="sp-note">
+  return <details className="sp-note" open={draft.trim()?true:undefined}>
     <summary>{current?'My rule':'Write a rule to remember'}</summary>
     <label>What clue would change your answer next time?
       <textarea maxLength={420} value={note} onChange={e=>{write(e.target.value);report(false)}} placeholder="If I see …, I’ll check … because …"/>

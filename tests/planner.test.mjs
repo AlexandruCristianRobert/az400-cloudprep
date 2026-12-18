@@ -54,6 +54,18 @@ test('a late learner only gets one catch-up task and the completed slot stays pu
   assert.equal(tasks().find(t=>t.carry)?.topic,'3.4')
 })
 
+test('one compressed day leaves the rest of the calendar and completed diagnostic scores intact',()=>{
+  const person={...state,dailyMinutes:{[day]:30,'2026-12-30':240},studyLog:{['baseline:'+day]:{score:8,count:10}}}
+  const previous=agenda({...app,state:person},schedule)
+  assert.equal(previous.budget,30)
+  assert.equal(previous.next.key,'topic:3.4')
+  const diagnostic=previous.optional.find(t=>t.key==='baseline:'+day)
+  assert.equal(diagnostic.done,true)
+  assert.equal(diagnostic.time,20)
+  assert.equal(agenda({...app,state:person},schedule,schedule.days[1]).budget,180)
+  assert.equal(agenda({...app,state:person},schedule,schedule.days.at(-1)).budget,45)
+})
+
 test('earlier days do not inherit today’s due queue, and mixed practice includes due and fresh work',()=>{
   const date='2026-12-22'
   const records=Object.fromEntries(diagnostic.map(id=>[id,{day,due:date,right:true}]))
@@ -184,6 +196,6 @@ test('every lab shortcut points at real exercises and requires at least one solv
     assert.equal(labDone([{slug:lab.slug,completed:[]}],lab),false)
     assert.equal(labDone([{slug:lab.slug,completed:[ids[0]]}],lab),true)
   }
-  assert.equal(labs.length,58)
+  assert.equal(labs.length,59)
   assert.equal(sources.size,20)
 })

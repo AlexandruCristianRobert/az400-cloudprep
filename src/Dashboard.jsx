@@ -60,7 +60,7 @@ export function Dashboard() {
         <h2>{active?.title||day.title}</h2>
         <p>{active?'Resume on question '+(active.index+1)+' of '+active.items.length+'.':day.goal}</p>
         <div className="buttons"><Launch next={plan.next} home/>
-          <span className="meta"><Clock3 size={16}/>{active?(active.mode==='mock'?'Timed':'Self-paced'):minutes(plan.total)+' · '+plan.finished+'/'+plan.tasks.length+' done'}</span>
+          <span className="meta"><Clock3 size={16}/>{active?(active.mode==='mock'?'Timed':'Self-paced'):minutes(plan.elapsed)+' · '+plan.finished+'/'+plan.tasks.length+' done'}</span>
         </div>
       </div>
       <img className="heroArt" alt="" src="./cloud.webp" fetchPriority="high"/>

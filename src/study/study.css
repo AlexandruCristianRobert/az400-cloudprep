@@ -53,6 +53,11 @@
 .sp-tasks,.sp-list,.sp-page,.sp-practice{padding:var(--sp-pad)}
 .sp-tasks .meter{margin:16px 0 12px;height:5px}
 .sp-tasks .meter>span{background:var(--sp-teal)}
+.sp-day-time>.link{min-height:36px;font-size:14px}
+.sp-day-time:has(.sp-day-options){width:100%}
+.sp-day-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));align-items:center;gap:12px;background:var(--sp-pale);padding:14px;border-radius:12px;margin:6px 0 14px}
+.sp-day-options select{width:100%;margin-top:5px}
+.sp-tasks .sp-count{display:block;margin-top:8px}
 .sp-tasks .sp-rest{font-size:14px;margin-bottom:16px}
 .sp-tasks .sp-block{border-top:1px solid var(--sp-line);margin:0;padding:14px 0}
 .sp-block>summary{color:#324866;font-size:15px;line-height:1.55}

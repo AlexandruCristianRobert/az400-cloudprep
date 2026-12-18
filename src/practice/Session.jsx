@@ -64,7 +64,11 @@ export function Session() {
       response.current.scrollIntoView({block:response.current.offsetHeight>innerHeight?'start':'nearest'})
     }
   },[item?.checked,item?.id])
-  if(!s) return <a className="link" href="#/practice">Choose a practice set</a>
+  if(!s) return <div className="panel pad stack">
+    <h2>No session is running</h2>
+    {state.history[0]&&<a className="link" href={'#/result/'+state.history[0].start}>View latest results <ArrowRight size={16}/></a>}
+    <a className="link" href="#/practice">Choose a practice set</a>
+  </div>
 
   const q=bank.byId[item.id]
   const end=s.index===s.items.length-1

@@ -151,10 +151,37 @@ function Task({task,current}) {
   </li>
 }
 
-export function Tasks({plan}) {
+function DayBudget({day}) {
+  const {state,update,schedule}=useApp()
+  const [editing,edit]=useState(false)
+  const date=day.date
+  if(date<schedule.today.date||['exam','final'].includes(day.id)) return null
+  const value=state.dailyMinutes?.[date]
+  function change(time) {
+    update(prev=>({dailyMinutes:{...prev.dailyMinutes,[date]:time||undefined}}))
+  }
+  return <div className="sp-day-time">
+    <button className="link" aria-expanded={editing} onClick={()=>edit(!editing)}>
+      <Clock3 size={15}/>{value?minutes(value)+' available this day':'Adjust this day'}
+    </button>
+    {editing&&<div className="sp-day-options">
+      <label>Time on {shortDate(date)}
+        <select value={value||''} onChange={event=>change(+event.target.value)}>
+          <option value="">Usual time · {minutes(state.plan.minutes)}</option>
+          {budgets.filter(n=>n!==state.plan.minutes).map(n=><option value={n} key={n}>{minutes(n)}</option>)}
+          {value===state.plan.minutes&&<option value={value}>{minutes(value)}</option>}
+        </select>
+      </label>
+      <small role="status">Only this date changes. Extra work moves to the optional list. Your answers stay saved.</small>
+    </div>}
+  </div>
+}
+
+export function Tasks({plan,day}) {
   const {blocks,next}=plan
   return <section className="sp-tasks panel">
-    <div className="between wrap"><h2>Study sequence</h2><small>{plan.finished} of {plan.tasks.length} assignments done · {minutes(plan.elapsed)} planned</small></div>
+    <div className="between wrap"><h2>Study sequence</h2><DayBudget key={day.date} day={day}/></div>
+    <small className="sp-count" role="status">{plan.finished} of {plan.tasks.length} assignments done · {minutes(plan.elapsed)} planned</small>
     <Meter value={percent(plan.finished,plan.tasks.length)}/>
     {blocks.length<2?<ol className="sp-sequence">{plan.tasks.map(t=><Task task={t} current={next===t} key={t.key}/>)}</ol>:<>
       <p className="sp-rest">Take 5 minutes between blocks. Breaks are included in the estimate.</p>
@@ -233,7 +260,7 @@ export function Today({day}) {
       </div>
       <Prediction key={day.date} day={day}/>
     </section>
-    <div className="sp-agenda"><Tasks plan={plan}/><Coach/></div>
+    <div className="sp-agenda"><Tasks plan={plan} day={day}/><Coach/></div>
   </div>
 }
 
@@ -243,7 +270,7 @@ export function Schedule() {
   return <section className="panel sp-list">
     <div className="between wrap">
       <div><h2>{schedule.status==='active'?'Your plan to '+niceDate(state.exam):schedule.status==='open'?'Your 13-day rotation':'Your schedule'}</h2>
-      <p>{minutes(state.plan.minutes)} available each day. {state.plan.focus==='pipelines'?'Pipelines first.':'Alternating domains.'} Estimates leave room for breaks.</p></div>
+      <p>Usually {minutes(state.plan.minutes)} per day. {state.plan.focus==='pipelines'?'Pipelines first.':'Alternating domains.'} Estimates include breaks. Open a day to adjust its time.</p></div>
       <button className="secondary" onClick={()=>modal('date')}><SlidersHorizontal size={16}/>Edit plan</button>
     </div>
     <ol className="sp-calendar">{schedule.days.map(day=>{
