@@ -23,8 +23,8 @@ const listen=process.argv.includes('--listen')
 const paced=process.argv.includes('--paced')
 let played=0
 const chapter=process.env.STUDY_ONLY
-const server=await preview({base:'/cloudprep/',build:{outDir:root},preview:{host:'127.0.0.1',port:44213}})
-const base=server.resolvedUrls.local[0]
+const server=process.env.TEST_SITE?null:await preview({base:'/cloudprep/',build:{outDir:root},preview:{host:'127.0.0.1',port:44213}})
+const base=process.env.TEST_SITE||server.resolvedUrls.local[0]
 const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome'})
 const errors=[]
 const page=await browser.newPage({viewport:{width:1366,height:850},reducedMotion:'reduce',timezoneId:'Europe/Bucharest'})
@@ -332,5 +332,5 @@ try {
   throw error
 } finally {
   await browser.close()
-  await server.close()
+  await server?.close()
 }

@@ -17,8 +17,8 @@ const live=process.argv.includes('--live')
 const root=process.env.TEST_DIST||'dist'
 const bank=JSON.parse(readFileSync(join(root,'data/bank.json')))
 const byId=Object.fromEntries(bank.questions.map(q=>[q.id,q]))
-const server=await preview({base:'/cloudprep/',build:{outDir:root},preview:{host:'127.0.0.1',port:44291}})
-const base=server.resolvedUrls.local[0]
+const server=process.env.TEST_SITE?null:await preview({base:'/cloudprep/',build:{outDir:root},preview:{host:'127.0.0.1',port:44291}})
+const base=process.env.TEST_SITE||server.resolvedUrls.local[0]
 const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome'})
 const page=await browser.newPage({viewport:{width:1366,height:850},timezoneId:'Europe/Bucharest'})
 page.setDefaultTimeout(15000)
@@ -360,5 +360,5 @@ try {
   throw error
 } finally {
   await browser.close()
-  await server.close()
+  await server?.close()
 }

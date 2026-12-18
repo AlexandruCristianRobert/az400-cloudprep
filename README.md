@@ -49,7 +49,7 @@ npm run build
 npm run preview
 ```
 
-With Google Chrome installed, run `node tests/browser.mjs` after building to exercise the packaged site in a temporary browser context. Set `TEST_SITE` to an HTTPS base URL ending in a slash to run the same checks against a deployment.
+With Google Chrome installed, run `node tests/browser.mjs` after building to exercise the packaged site in a temporary browser context. To check a deployment, set `TEST_SITE` to its HTTPS base URL ending in a slash. The browser, first-day and study-browser scripts support this option. Build the matching release locally first so the checks have the expected data.
 
 For the study route, run these browser checks after building. Each opens an isolated Chrome context.
 
